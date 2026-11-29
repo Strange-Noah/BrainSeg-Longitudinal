@@ -68,7 +68,7 @@ def sweep(ds,groups,writer,bucket,fit,params,plans,data,args):
     design=make_calibration(ds,groups,writer,bucket) if args.mode=="calibrate" else None
     if args.mode=="calibrate":
         rows=[(i,[groups[j][k:k+2]]) for i,(j,k) in enumerate(design)]
-        choices=CANDIDATES
+        choices={args.candidate:CANDIDATES[args.candidate]} if args.candidate else CANDIDATES
     else:
         frozen=json.loads(read_private(writer,bucket,f"{PREFIX}/spatial/{fit['plans_sha256']}/selection.json"))
         rows=[(i,[rows]) for i,rows in enumerate(groups)]
@@ -82,12 +82,18 @@ def sweep(ds,groups,writer,bucket,fit,params,plans,data,args):
         for group in units:
             a=load(ds,group[0],root,0)
             for j,row in enumerate(group[1:],1):
+                if j-1 < args.pair:
+                    a=load(ds,row,root,j)
+                    continue
+                if args.pair >= 0 and j-1 != args.pair:
+                    break
                 b=load(ds,row,root,j)
                 record={name:evaluate_pair(plans,params["configuration"],data,sp,a,b,root,fit["transferred"])
                         for name,sp in choices.items()}
                 records.append(record)
                 a=b
-        save_once(writer,bucket,f"{prefix}/unit-{index:02}.json",
+        suffix=f"-{args.candidate}" if args.candidate else f"-pair-{args.pair}" if args.pair>=0 else ""
+        save_once(writer,bucket,f"{prefix}/unit-{index:02}{suffix}.json",
                   dict(results=records,science_sha=os.environ["NOVO_SOURCE_SHA"],intensity_sha256=fit["plans_sha256"],
                        cohort="train" if args.mode=="calibrate" else "validation",sampling=DESIGN if design else "all adjacent"))
         for f in ds.cache.iterdir(): f.unlink()
@@ -184,9 +190,22 @@ def reduce(writer,bucket,fit,params,plans,args):
     output={}
     n=PAIR_COUNT if mode=="calibrate" else 45
     for i in range(n):
-        record=json.loads(read_private(writer,bucket,f"{folder}/{mode}/unit-{i:02}.json"))
-        for row in record["results"]:
+        stem=f"{folder}/{mode}/unit-{i:02}"
+        try:
+            records=[json.loads(read_private(writer,bucket,stem+".json"))]
+        except writer.exceptions.NoSuchKey:
+            suffixes=CANDIDATES if mode=="calibrate" else (f"pair-{j}" for j in range(3))
+            records=[]
+            for name in suffixes:
+                try:
+                    records.append(json.loads(read_private(writer,bucket,stem+f"-{name}.json")))
+                except writer.exceptions.NoSuchKey:
+                    if mode=="calibrate":
+                        raise
+        for row in (row for r in records for row in r["results"]):
             for name,values in row.items(): output.setdefault(name,[]).append(values)
+    if mode=="calibrate" and (set(output)!=set(CANDIDATES) or set(map(len,output.values()))!={PAIR_COUNT}):
+        raise ValueError("Expected complete cases in every Train arm")
     if mode=="validate" and set(map(len,output.values()))!={114}:
         raise ValueError("Expected full frozen validation coverage")
     arms={k:arm_summary(values,sources) for k,values in output.items()}
@@ -218,6 +237,8 @@ def main():
     p.add_argument("mode",choices=("calibrate","select","validate","report"))
     p.add_argument("--first",type=int,default=0)
     p.add_argument("--count",type=int,default=0)
+    p.add_argument("--candidate",choices=CANDIDATES)
+    p.add_argument("--pair",type=int,choices=range(3),default=-1)
     args=p.parse_args()
     torch.set_num_threads(2)
     writer,bucket=connect(output=True)
