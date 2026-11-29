@@ -88,11 +88,13 @@ def sweep(ds,groups,writer,bucket,fit,params,plans,data,args):
                 if args.pair >= 0 and j-1 != args.pair:
                     break
                 b=load(ds,row,root,j)
-                record={name:evaluate_pair(plans,params["configuration"],data,sp,a,b,root,fit["transferred"])
+                record={name:evaluate_pair(plans,params["configuration"],data,sp,a,b,root,fit["transferred"],component_part=args.component_part)
                         for name,sp in choices.items()}
                 records.append(record)
                 a=b
         suffix=f"-{args.candidate}" if args.candidate else f"-pair-{args.pair}" if args.pair>=0 else ""
+        if args.component_part is not None:
+            suffix+=f"-component-{args.component_part}"
         save_once(writer,bucket,f"{prefix}/unit-{index:02}{suffix}.json",
                   dict(results=records,science_sha=os.environ["NOVO_SOURCE_SHA"],intensity_sha256=fit["plans_sha256"],
                        cohort="train" if args.mode=="calibrate" else "validation",sampling=DESIGN if design else "all adjacent"))
@@ -202,6 +204,26 @@ def reduce(writer,bucket,fit,params,plans,args):
                 except writer.exceptions.NoSuchKey:
                     if mode=="calibrate":
                         raise
+                    pieces=[]
+                    for part in range(4):
+                        try:
+                            pieces.append(json.loads(read_private(writer,bucket,stem+f"-{name}-component-{part}.json")))
+                        except writer.exceptions.NoSuchKey:
+                            if pieces:
+                                raise
+                            break
+                    if pieces:
+                        if len(pieces)!=4:
+                            raise ValueError("Incomplete per-component recovery")
+                        combined=pieces[0]
+                        for extra in pieces[1:]:
+                            if len(combined["results"])!=len(extra["results"]):
+                                raise ValueError("Pair recovery lengths differ")
+                            for row,other in zip(combined["results"],extra["results"]):
+                                for arm in row:
+                                    for field in ("history","target_oracle"):
+                                        row[arm][field].extend(other[arm][field])
+                        records.append(combined)
         for row in (row for r in records for row in r["results"]):
             for name,values in row.items(): output.setdefault(name,[]).append(values)
     if mode=="calibrate" and (set(output)!=set(CANDIDATES) or set(map(len,output.values()))!={PAIR_COUNT}):
@@ -239,7 +261,10 @@ def main():
     p.add_argument("--count",type=int,default=0)
     p.add_argument("--candidate",choices=CANDIDATES)
     p.add_argument("--pair",type=int,choices=range(3),default=-1)
+    p.add_argument("--component-part",type=int,choices=range(4))
     args=p.parse_args()
+    if args.component_part is not None and (args.mode!="validate" or args.pair<0 or args.count!=1):
+        p.error("Component recovery applies to a single validation pair")
     torch.set_num_threads(2)
     writer,bucket=connect(output=True)
     reader,canonical=connect()

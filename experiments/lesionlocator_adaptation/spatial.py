@@ -100,7 +100,7 @@ def preprocess(pre,manager,config,data,visit,prompt=None):
     return x,np.maximum(m,0),props
 
 
-def evaluate_pair(base,name,data,spacing,history,target,root,normalization=None,metrics=True):
+def evaluate_pair(base,name,data,spacing,history,target,root,normalization=None,metrics=True,component_part=None):
     m,c=config_for(base,name,spacing,normalization)
     pre=c.preprocessor_class(verbose=False)
     x0,h,p0=preprocess(pre,m,c,data,history,history["instances"])
@@ -161,7 +161,7 @@ def evaluate_pair(base,name,data,spacing,history,target,root,normalization=None,
     reverse=overlap_counts(tnative,l0_native)
     history_rows=[]
     for identity in np.unique(hnative):
-        if identity==0: continue
+        if identity==0 or (component_part is not None and int(identity)%4!=component_part): continue
         matches=by_overlap.get(identity,{})
         proxy=next(iter(matches)) if len(matches)==1 else None
         if proxy is not None and len(reverse[proxy])!=1:
@@ -177,7 +177,7 @@ def evaluate_pair(base,name,data,spacing,history,target,root,normalization=None,
         history_rows.append(row)
     result["history"]=history_rows
     result["target_oracle"]=[dict(id=int(i),roi=roi(t[0]==i,anat[1],t[0]==i,spacing))
-                             for i in np.unique(tnative) if i]
+                             for i in np.unique(tnative) if i and (component_part is None or int(i)%4==component_part)]
     if metrics:
         retained=np.zeros_like(h)
         recovered=np.zeros_like(h)
