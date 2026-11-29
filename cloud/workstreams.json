@@ -11,7 +11,7 @@
   },
   "lesionlocator": {
     "branch": "model/longitudinal-tracking",
-    "source_sha": "616e7ffd5f0ea1ac1f17017d6a8cf4498202e153",
+    "source_sha": "3e4bed4dc4d32f08df7f82bfaacb480dbfa14814",
     "authorized_actor": "Strange-Noah",
     "entrypoint": "experiments.lesionlocator_benchmark.orchestrate",
     "dataset": "mathewzhou/novo-lesionlocator-input",
