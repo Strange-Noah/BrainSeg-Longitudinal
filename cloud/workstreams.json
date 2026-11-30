@@ -11,12 +11,12 @@
   },
   "lesionlocator": {
     "branch": "model/longitudinal-tracking",
-    "source_sha": "3e4bed4dc4d32f08df7f82bfaacb480dbfa14814",
+    "source_sha": "b80e4babeaae14dfcdab5f3a5370d8d6fe51ef29",
     "authorized_actor": "Strange-Noah",
     "entrypoint": "experiments.lesionlocator_benchmark.orchestrate",
-    "dataset": "mathewzhou/novo-lesionlocator-input",
-    "kernel": "mathewzhou/novo-lesionlocator",
-    "auto_recover": false,
+    "dataset": "mathewzhou/novo-lesionlocator-bmets-input",
+    "kernel": "mathewzhou/novo-lesionlocator-bmets",
+    "auto_recover": true,
     "formal_enabled": false
   }
 }

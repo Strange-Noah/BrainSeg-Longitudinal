@@ -22,8 +22,8 @@ See [dataset protocol](protocol/v1/README.md),
 
 ## Research workstreams
 
-- [U-Net 2.5D / Kaggle](https://github.com/Strange-Noah/BrainTumour-CNNViT-Segmentation/tree/model/unet25d-kaggle)
-- [Swin UNETR](https://github.com/Strange-Noah/BrainTumour-CNNViT-Segmentation/tree/swinunetr-baseline)
+- [U-Net 2.5D / Kaggle](https://github.com/Strange-Noah/BrainSeg-Longitudinal/tree/model/unet25d-kaggle)
+- [Swin UNETR](https://github.com/Strange-Noah/BrainSeg-Longitudinal/tree/swinunetr-baseline)
 
 Additional workstreams are registered as contributors establish them.
 
@@ -36,7 +36,7 @@ shared longitudinal segmentation baseline.
 
 [Historical Hugging Face demonstration](https://huggingface.co/spaces/TLOMMP/brain-tumour-segmentation)
 
-[Archived source and experimental results](https://github.com/Strange-Noah/BrainTumour-CNNViT-Segmentation/tree/summer-archive)
+[Archived source and experimental results](https://github.com/Strange-Noah/BrainSeg-Longitudinal/tree/summer-archive)
 
 The summer model was trained for its original brain tumour task;
 it is not the current UCSD brain metastasis baseline.
