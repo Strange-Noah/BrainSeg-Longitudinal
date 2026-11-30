@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from threading import Event, Thread
 import time
 from urllib.request import Request, urlopen
 
@@ -50,6 +51,18 @@ def publish(folder, grant):
     return digest
 
 
+def sample_device(device,stop,observations):
+    while not stop.is_set():
+        if device.type=="cuda":
+            q=subprocess.run(["nvidia-smi","-i",str(device.index),
+                  "--query-gpu=utilization.gpu,memory.used","--format=csv,noheader,nounits"],
+                  capture_output=True,text=True,timeout=10)
+            if q.returncode==0:
+                util,mem=[int(x.strip()) for x in q.stdout.strip().split(",")]
+                observations.append(dict(unix=time.time(),utilization_pct=util,memory_used_mib=mem))
+        stop.wait(10)
+
+
 def process(package, indexed_jobs, device, weights, deadline, smoke=False, model=None):
     import numpy as np
     import torch
@@ -85,10 +98,19 @@ def process(package, indexed_jobs, device, weights, deadline, smoke=False, model
                 list(pool.map(lambda args: fetch(*args), transfers))
             net_seconds = time.monotonic() - started
             fetch(job["l0"], inp/"baseline.json")
-            report = process_patient(model, package["runtime"], visits,
-                                      json.loads((inp/"baseline.json").read_text()),
-                                      out, device, device.type == "cpu", smoke)
-            report.update(source_sha=package["source_sha"], campaign=package["campaign"],
+            telemetry=[]
+            stop=Event()
+            monitor=Thread(target=sample_device,args=(device,stop,telemetry),daemon=True)
+            monitor.start()
+            try:
+                report = process_patient(model, package["runtime"], visits,
+                                          json.loads((inp/"baseline.json").read_text()),
+                                          out, device, device.type == "cpu", smoke)
+            finally:
+                stop.set()
+                monitor.join(timeout=12)
+            report["gpu_samples"]=telemetry
+            report.update(plans_sha256=package["runtime"]["plans_sha256"], source_sha=package["source_sha"], campaign=package["campaign"],
                           checkpoint_sha256=package["runtime"]["checkpoint_sha256"],
                           index=job["index"], smoke=smoke, io_seconds=net_seconds,
                           total_seconds=time.monotonic()-started, device=str(device),
@@ -100,6 +122,7 @@ def process(package, indexed_jobs, device, weights, deadline, smoke=False, model
             digest = publish(out, job["output"])
             print(json.dumps({"event":"private_readback", "smoke":smoke, "pairs":len(report["pairs"]),
                               "session_seconds":round(time.monotonic()-started, 2),
+                              "worker":str(device),"gpu_samples":len(telemetry),
                               "sha256":digest}), flush=True)
     return model
 
@@ -128,9 +151,12 @@ def main():
     model = Path(sys.argv[4])
     indices = package["geometry"] if mode == "geometry" else package["formal"]
     resident = None
-    if mode == "gpu" and device.index == 0:
+    if mode == "gpu" and device.index == 0 and package["smoke"]:
         resident = process(package, package["smoke"], device, model, deadline, smoke=True)
         (model.parent/"smoke-pass").touch()
+        print(json.dumps({"event":"smoke_pass","plans_sha256":package["runtime"]["plans_sha256"],
+                          "spacing":package["runtime"]["adaptation"]["spacing"],
+                          "z_threshold_vox":60}),flush=True)
     elif mode == "gpu" and not package["smoke"]:
         pass
     elif mode == "gpu":
@@ -138,7 +164,21 @@ def main():
             if time.time()+300 >= deadline:
                 raise RuntimeError("Smoke did not complete")
             time.sleep(5)
-    selected = indices if device.type == "cpu" else indices[device.index::torch.cuda.device_count()]
+    if device.type == "cuda":
+        # Each first-tier patient is claimed once. A worker only advances to the
+        # second tier after every first-tier patient has been claimed.
+        def claim():
+            queue = model.parent/"claims"
+            queue.mkdir(exist_ok=True)
+            for job in indices:
+                try:
+                    (queue/str(job["index"])).touch(exist_ok=False)
+                except FileExistsError:
+                    continue
+                yield job
+        selected = claim()
+    else:
+        selected = indices
     process(package, selected, device, model, deadline, model=resident)
 
 

@@ -28,7 +28,7 @@ def run():
         env.update(HOME=str(root), MPLBACKEND="Agg", PYTHONUNBUFFERED="1",
                    OMP_NUM_THREADS="2", MKL_NUM_THREADS="2")
         subprocess.run(["git","clone","--quiet","--filter=blob:none","--no-checkout",
-                        "https://github.com/Strange-Noah/BrainTumour-CNNViT-Segmentation.git", "project"],
+                        "https://github.com/Strange-Noah/BrainSeg-Longitudinal.git", "project"],
                        cwd=root, env=env, check=True)
         checkout = root/"project"
         subprocess.run(["git","checkout","--quiet","--detach", SOURCE_SHA],

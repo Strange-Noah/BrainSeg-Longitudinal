@@ -23,7 +23,7 @@ def describe_tensor(t):
             "finite": bool(torch.isfinite(t).all())}
 
 
-def run_case(predictor, baseline, followup, prompt, output, stable_id, save_field=False):
+def run_case(predictor, baseline, followup, prompt, output, stable_id, save_field=False, followup_cache=None):
     """One original model step. Only the historical prompt enters this API."""
     h, f, p = map(nib.load, (baseline, followup, prompt))
     if h.shape != p.shape or not np.allclose(h.affine, p.affine, atol=1e-4, rtol=0):
@@ -61,8 +61,17 @@ def run_case(predictor, baseline, followup, prompt, output, stable_id, save_fiel
 
     def observe_case(self, *args, **kwargs):
         t = time.monotonic()
-        x, y, props = orig_case(self, *args, **kwargs)
-        if str(args[0][0]) == str(followup):
+        is_target = str(args[0][0]) == str(followup)
+        if is_target and args[1] is not None:
+            raise AssertionError("Target annotation entered inference")
+        reuse = is_target and followup_cache is not None
+        if reuse and followup_cache:
+            x, y, props = followup_cache[0]
+        else:
+            x, y, props = orig_case(self, *args, **kwargs)
+            if reuse:
+                followup_cache.append((x,y,props))
+        if is_target:
             if args[1] is not None:
                 raise AssertionError("Target annotation entered inference")
             context["target_properties"] = props
@@ -113,12 +122,16 @@ def run_case(predictor, baseline, followup, prompt, output, stable_id, save_fiel
                          axis_compatibility_fix=fix,
                          warp_empty=not bool(log["T5_work"]["nonzero"]))
         context["spatial_padding_fix"] = fix
+        if getattr(predictor, "bmets_adaptation", False):
+            return original_pad(tensor)
         if fix:
             # Upstream places the H/W pairs in the C/N slots of the F.pad list.
             return pad_spatial(tensor, widths), True, widths
         return original_pad(tensor)
 
     def undo_pad(tensor, padded, widths):
+        if getattr(predictor, "bmets_adaptation", False):
+            return original_unpad(tensor, padded, widths)
         return unpad_spatial(tensor, widths) if context["spatial_padding_fix"] else original_unpad(tensor, padded, widths)
 
     def on_roi_logits(_, args, output):

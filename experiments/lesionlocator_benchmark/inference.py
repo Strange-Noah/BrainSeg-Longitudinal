@@ -60,6 +60,7 @@ def evaluate_pass(predictor, history, target, prompt_ids, prompts, accepted, out
     pre = predictor.configuration_manager.preprocessor_class(verbose=False)
     plans, conf, data = predictor.plans_manager, predictor.configuration_manager, predictor.dataset_json
     diagnostic = None
+    followup_cache = []
     for identity in prompt_ids:
         prompt = prompts.get(identity)
         status = "no_previous_prediction"
@@ -67,7 +68,7 @@ def evaluate_pass(predictor, history, target, prompt_ids, prompts, accepted, out
         trace = None
         warp = final = None
         if prompt is not None:
-            final = run_case(predictor, history["image"], target["image"], prompt, folder, identity, save_field=smoke and identity==prompt_ids[0])
+            final = run_case(predictor, history["image"], target["image"], prompt, folder, identity, save_field=smoke and identity==prompt_ids[0], followup_cache=followup_cache)
             trace = json.loads((folder/"trace.json").read_text())
             warp = folder/"warp.nii.gz"
             if not warp.exists():
@@ -148,7 +149,7 @@ def process_patient(model, active, files, l0, root, device, geometry_only, smoke
         accepted = l0["direct_l0"][index-1]
         if (accepted["historical"], accepted["followup"]) != (files[index-1]["exam"], file["exam"]):
             raise ValueError("Accepted baseline belongs to a different validation pair")
-        if geometry_only or smoke:
+        if geometry_only:
             gp = pair_dir/"geometry"
             gp.mkdir()
             geometry = run_pair(plans, conf, data, active, previous, current, gp, device)
@@ -179,8 +180,10 @@ def process_patient(model, active, files, l0, root, device, geometry_only, smoke
 
 
 def predictor(model, active, device):
-    p = LesionLocatorSegTracker(str(model), (0,), device)
-    p.use_mirroring = False
+    from experiments.lesionlocator_adaptation.geometry_contract import prepare_tracker
+
+    p = prepare_tracker(model, active["adaptation"], device)
+    p.bmets_adaptation = True
     if list(p.network.input_shape) != active["registration_shape"] or p.trainer_name != active["trainer"]:
         raise ValueError("Loaded model does not match official inspected configuration")
     return p
