@@ -64,3 +64,18 @@ Do not create redundant benchmarks or new infrastructure projects
 when narrowly scoped changes suffice.
 
 Repository organization work does not authorize model training.
+
+### Logical workstreams and branch lifecycle
+
+- The owner's canonical model branches are `model/unet25d-kaggle` and `model/longitudinal-tracking`. Each represents one enduring workstream.
+- Model versions belong in commits, experiment directories, configuration manifests, immutable references and reports.
+- Temporary branches serve a specific review, protection or integration need. Verify preservation and execution dependencies, close superseded PRs, and remove unnecessary temporary branches before final handoff.
+- Verify the actual remote branch inventory before closing a maintenance task. Prefer fast-forward integration. Preserve exact-source authorization, teammate ownership and the frozen summer archive.
+
+### Authorized compute and unattended execution
+
+- Repository maintenance grants no new training or compute authority.
+- For explicitly authorized GPU work, select settings using measured throughput, utilization, memory and I/O. Reuse safe preprocessing, transfers and model initialization.
+- Run essential startup checks within the authorized run. Observe approximately ten minutes of actual healthy computation and then leave cloud execution unattended.
+- Retain immutable committed results. Recover unfinished units within the approved experiment, exact source, resources and compute budget.
+- Stop on completion, a genuine technical blocker or a budget limit. Use existing scoped authorization and avoid redundant benchmarks or infrastructure.
