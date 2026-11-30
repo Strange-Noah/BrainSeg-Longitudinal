@@ -1,0 +1,44 @@
+{
+  "partition": "calibrate",
+  "patients": 12,
+  "selected": "depth_1",
+  "spacing": [
+    1.0,
+    0.841796875,
+    0.841796875
+  ],
+  "pareto": [
+    "depth_1",
+    "depth_1_5",
+    "depth_2",
+    "official",
+    "paper_geometry"
+  ],
+  "plans_sha256": "70be3284157a1122dd8c49b33ad1f852a970a2b6888f400b16b34b487d75fa93",
+  "intensity": {
+    "mean": 3262.2035461742385,
+    "percentile_00_5": 196.0,
+    "percentile_99_5": 12817.0,
+    "std": 2025.7086250591376
+  },
+  "z_threshold_mm": 60.0,
+  "model_sha256": "f00f2e71392a88f922fcdfa852b71c9fdbdf9c14c33472a21c104398f2266596",
+  "rule": "nonworse G4/G3 losses and L0 p05 coverage, Pareto, preservation then patch-context tie-break",
+  "dataset_sha256": "ffd564559cce4b82338dd224683341528331a7944fb87888c62ff0a97b79f61d",
+  "registration": [
+    175,
+    175,
+    175
+  ],
+  "unet": [
+    96,
+    256,
+    256
+  ],
+  "reader": "SimpleITKIO",
+  "configuration": "3d_fullres",
+  "validation_pairs": 114,
+  "manifest_sha256": "040ec6c523d5beae43a30b64fede2bee226e1a08e8c14b2cca8043b01b9c39f4",
+  "method_source": "616e7ffd5f0ea1ac1f17017d6a8cf4498202e153",
+  "validation_recovery_source": "3e4bed4dc4d32f08df7f82bfaacb480dbfa14814"
+}
