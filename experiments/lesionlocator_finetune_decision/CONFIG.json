@@ -1,0 +1,20 @@
+{
+  "manifest_sha256": "040ec6c523d5beae43a30b64fede2bee226e1a08e8c14b2cca8043b01b9c39f4",
+  "split_sha256": "57f5af55141e16ecb0b85fdda63cc355175d9b35271126784eb22766698b36f0",
+  "checkpoint_sha256": "f00f2e71392a88f922fcdfa852b71c9fdbdf9c14c33472a21c104398f2266596",
+  "plans_sha256": "70be3284157a1122dd8c49b33ad1f852a970a2b6888f400b16b34b487d75fa93",
+  "upstream_sha": "ef073baaa0dcba8dd036ec5a29f130db18c9d580",
+  "label": 3,
+  "connectivity": 26,
+  "work_spacing_mm": [1, 0.841796875, 0.841796875],
+  "registration_grid": [175, 175, 175],
+  "unet_patch": [96, 256, 256],
+  "z_window": 60,
+  "normalization": [196, 12817, 3262.2035461742385, 2025.7086250591376],
+  "bootstrap_resamples": 20000,
+  "seed": 20261202,
+  "extended_percentiles": [90, 95, 99],
+  "primary_percentile": 95,
+  "margin_percentile": 10,
+  "coverage": {"train": [210, 746, 536], "validation": [45, 159, 114]}
+}
