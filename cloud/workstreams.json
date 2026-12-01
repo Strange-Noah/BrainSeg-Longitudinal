@@ -48,5 +48,15 @@
     "kernel": "mathewzhou/novo-lesionlocator-decision",
     "auto_recover": false,
     "formal_enabled": false
+  },
+  "lesionlocator-decision-execution": {
+    "branch": "model/longitudinal-tracking",
+    "source_sha": "34c667c610028e1ea24df3b908912500b5216897",
+    "authorized_actor": "Strange-Noah",
+    "entrypoint": "experiments.lesionlocator_finetune_decision.oracle_queue",
+    "dataset": "mathewzhou/novo-lesionlocator-decision-input",
+    "kernel": "mathewzhou/novo-lesionlocator-decision",
+    "auto_recover": false,
+    "formal_enabled": false
   }
 }
