@@ -64,3 +64,17 @@ T6 mean native union GT coverage was 100.00% (413 measured) originally and 81.14
 ## Handoff
 
 The [GPU run](https://www.kaggle.com/code/mathewzhou/novo-lesionlocator-bmets-46399876854) and [recovery bridge](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/workflows/kaggle-benchmark.yml) retain the execution and recovery history. Medical data, individual reports, signed grants, logs containing case details, and detailed telemetry remain private. No new training, paid compute, sealed-test evaluation, or additional scientific condition was introduced.
+
+## Final interpretation and long-tail completion
+
+Kaggle returned `COMPLETE`. The terminal log spans 41,280.75 seconds (11 h 28 min), within the 12 h session limit. Both workers produced committed formal results. CUDA 0 contributed 19 patients and 50 pairs, and CUDA 1 contributed 26 patients and 64 pairs. The last patient's 2 pairs committed at 41,274.19 s, 3 h 38 min after the preceding patient commit. Logs continued to emit actual instance inference during this gap. That gap measures the interval between commits. The saved formal worker times totaled 67,706.87 seconds (18.81 worker-hours). At the terminal quota read the provider displayed 11.47 h used and 18.53 h remaining in the active free quota window. No second GPU submission was required.
+
+On the 234 same-grid reference proxies in the paired cohort, mean Dice was 0.3935 for L0 in both runs, 0.1001 → 0.1553 for Warp, and 0.0020 → 0.0772 for Final. All-case adapted upper clipping in enhancing tissue was 0.219% across 1,842,482 voxels, and lower clipping was 0.077%. The median absolute normalized lesion–shell mean contrast across 144 eligible exams was 0.3897. The independent N2 verification uses its own 5 mm shell and reports the corresponding intensity diagnosis separately.
+
+Adaptation reduced early prompt loss and increased foreground output. On the common cohort, the local U-Net empty rate fell from 76.17% to 22.53%, and the Final target detections rose from 6 to 82 of 426. The additional detections came with 519 additional unmatched Final components. Full-cohort L0 still delivered higher sensitivity and lower FP/pair than the adapted Final model. For L2, the positive-pair Dice improved in the common cohort while the overall Dice declined under the empty–empty convention. The rise in false positives on GT-empty cases supports that distinction. The paired evidence evaluates the combined configuration and does not identify which change caused any given effect.
+
+Compared with the paired 98-pair slice, the full 114-pair adapted cohort adds 16 pairs and 171 target components. This explains why the all-case summary and paired summary use different denominators. No missing case is coded as an empty prediction. In this experiment, full cohort means the frozen validation partition.
+
+[Terminal run](https://www.kaggle.com/code/mathewzhou/novo-lesionlocator-bmets-46399876854) · [Full R2 checksum audit](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46521860641) · [Completion-path verification](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46522563089)
+
+The completion-path check independently recovered 45/159/114, found zero remaining patients and made no GPU submission. The final remote inventory contains eight branches, with automatic temporary head deletion enabled and repository ID 1345396724 preserved.
