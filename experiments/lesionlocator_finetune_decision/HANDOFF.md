@@ -1,0 +1,10 @@
+# Execution handoff
+
+The study runs on `model/longitudinal-tracking`. [Study configuration](CONFIG.json) pins the dataset, split, official checkpoint and adapted geometry.
+
+- E0 Train pilot readback verified 3 patients, 8 exams, 5 pairs and 5 Strict identities. Validation pilot verified 3 patients, 9 exams, 6 pairs and 19 Strict identities. [Train](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46762523982) · [Validation](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46762523449)
+- Full inventories use disjoint ranges and write-once per-patient receipts. Train batches [1](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46763058107), [2](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46763058189), [3](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46763065058), [4](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46763066642), [5](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46763073282). [Validation](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46763075210).
+- [E0 aggregate and Train-only Extended freeze](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46763629396) waits for the complete inventory, then checks every archived patient hash and the historical 234 common Strict identities.
+- [E1 real Strict oracle pilot](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46763629262) exercises archived native geometry. [Static E4 evidence](E4_STATIC_AUDIT.md) records the independently read back official checkpoint schema and upstream training review.
+
+The protected main routes credential-bearing CPU jobs to immutable study commits. E2 propagation selection uses Train calibration and complete Validation confirmation. E3 formal inference requires the persisted propagation freeze, frozen diagnosis IDs and the same-session equivalence smoke. As each result becomes available, validate its provenance and actual coverage before dispatching dependent work.
