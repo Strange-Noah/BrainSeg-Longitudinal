@@ -1,5 +1,22 @@
 name: Authorized project CPU execution
 on:
+  workflow_call:
+    inputs:
+      workstream:
+        type: string
+        required: true
+      source_sha:
+        type: string
+        required: true
+      entrypoint:
+        type: string
+        required: true
+      arguments:
+        type: string
+        required: true
+      requirements:
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       workstream:
