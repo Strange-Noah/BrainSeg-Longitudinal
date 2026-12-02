@@ -86,7 +86,7 @@
     "entrypoint": "experiments.lesionlocator_finetune_decision.decision_dispatch",
     "dataset": "mathewzhou/novo-lesionlocator-decision-input",
     "kernel": "mathewzhou/novo-lesionlocator-decision",
-    "auto_recover": true,
+    "auto_recover": false,
     "formal_enabled": false
   }
 }
