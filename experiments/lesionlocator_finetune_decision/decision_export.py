@@ -11,6 +11,7 @@ from experiments.lesionlocator_benchmark.baseline import save_once
 from .decision_figures import archive, volume_band
 from .reference import CONFIG_SHA, read_private
 from .resume import root
+from .closeout_metrics import supplemental
 
 GPU_SOURCE = "0d15c4738bba0c316f21244a11c099e40ec5d3f2"
 PROPAGATION_SOURCE = "ccb85caeb932699aaac889385d1c6d88c9fb6c44"
@@ -85,10 +86,11 @@ def run():
     if (evidence["counts"]["strict/diagnostic_instances"], evidence["counts"]["extended_only/diagnostic_instances"]) != (32,16):
         raise ValueError("Incomplete diagnostic evaluation")
     figures = archive(client,bucket,campaign)
+    evidence.update(supplemental(client, bucket, campaign, reports))
     result = {**evidence,"complete":True,"source_sha":os.environ["NOVO_SOURCE_SHA"],
-              "terminal_sha256":terminal_sha,"e3_aggregate_sha256":completion_sha,"diagnostic_sha256":subset_sha,
+              "formal":complete,"terminal_sha256":terminal_sha,"e3_aggregate_sha256":completion_sha,"diagnostic_sha256":subset_sha,
               "figures":[{"basename":f["key"].rsplit("/",1)[-1],"sha256":f["sha256"],"bytes":f["bytes"]} for f in figures]}
-    save_once(client,bucket,campaign+"/reports/aggregate-export.json",result)
+    save_once(client,bucket,campaign+"/reports/final-aggregate-export.json",result)
     print(json.dumps(result,allow_nan=False))
 
 
