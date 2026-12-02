@@ -47,3 +47,9 @@ Kaggle reported RUNNING on the first authenticated snapshot. CUDA forward, equiv
 The initial supervision covered 11 minutes 11 seconds from the first formal CUDA forward. Both T4 workers ran formal inference. The same-session smoke matched the official concatenated input exactly, had zero maximum embedded-logit difference, and produced identical native binary masks. The [independent smoke recovery](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46822987488) verified its SHA-256.
 
 One patient and three follow-up pairs reached durable R2 storage during the initial window. The [independent formal readback](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46824284858) verified that archive. The sampled logs contained no numerical or OOM errors. Live log access had intermittent connection errors. The [scheduled private recovery](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/workflows/kaggle-benchmark.yml) handles subsequent archives and terminal coverage.
+
+## Formal coverage and terminal export
+
+The [independent R2 collection](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46861539855) recovered **44 of 45 patient archives** at 2026-12-02 18:30:06 Asia/Shanghai. Kaggle's logged upload and readback events cover **112 of 114 adjacent pairs**. The remaining two-pair case had a confirmed formal CUDA forward at 16:25:48 Asia/Shanghai. At the subsequent authenticated check Kaggle still reported RUNNING. The bounded log read found no computational error and ended with an intermittent connection error.
+
+The active notebook remains the sole E3 execution. Full-cohort evaluation and E4 decision require the remaining archive, full coverage and the terminal provider receipt. The [registered CPU export](https://github.com/Strange-Noah/BrainSeg-Longitudinal/pull/75) operates on those completed receipts and archives the private diagnostic figures and aggregate resource findings.
