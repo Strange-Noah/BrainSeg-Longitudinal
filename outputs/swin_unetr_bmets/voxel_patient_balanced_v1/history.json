@@ -1,0 +1,233 @@
+[
+  {
+    "epoch": 1,
+    "train_loss_mean": 1.1828461593820965,
+    "validation_patient_macro_dice": 0.104628977402093,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 2,
+    "train_loss_mean": 0.9986105707871051,
+    "validation_patient_macro_dice": 0.05720954434497509,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 3,
+    "train_loss_mean": 0.9238795567373808,
+    "validation_patient_macro_dice": 0.08537379629889819,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 4,
+    "train_loss_mean": 0.8579938586691429,
+    "validation_patient_macro_dice": 0.09969847186376792,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 5,
+    "train_loss_mean": 0.77059876404443,
+    "validation_patient_macro_dice": 0.11505540306352152,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 6,
+    "train_loss_mean": 0.7452028438588729,
+    "validation_patient_macro_dice": 0.1767813010985055,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 7,
+    "train_loss_mean": 0.7124291259755478,
+    "validation_patient_macro_dice": 0.12166406016538599,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 8,
+    "train_loss_mean": 0.6730327270175992,
+    "validation_patient_macro_dice": 0.21330566587669256,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 9,
+    "train_loss_mean": 0.6688379963045945,
+    "validation_patient_macro_dice": 0.2078079423932765,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 10,
+    "train_loss_mean": 0.6613686641093953,
+    "validation_patient_macro_dice": 0.2614502385077437,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 11,
+    "train_loss_mean": 0.6496378181367394,
+    "validation_patient_macro_dice": 0.19862673961038801,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 12,
+    "train_loss_mean": 0.6448768340350796,
+    "validation_patient_macro_dice": 0.18787134155335786,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 13,
+    "train_loss_mean": 0.6510128385210086,
+    "validation_patient_macro_dice": 0.26887350850897296,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 14,
+    "train_loss_mean": 0.643704076190217,
+    "validation_patient_macro_dice": 0.2289764683640828,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 15,
+    "train_loss_mean": 0.6240830975996665,
+    "validation_patient_macro_dice": 0.219759953034449,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 16,
+    "train_loss_mean": 0.6069834289408161,
+    "validation_patient_macro_dice": 0.2798971098850968,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 17,
+    "train_loss_mean": 0.5972002056794335,
+    "validation_patient_macro_dice": 0.24200665747069267,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 18,
+    "train_loss_mean": 0.6182958971828861,
+    "validation_patient_macro_dice": 0.22679467638443138,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 19,
+    "train_loss_mean": 0.6201716344853508,
+    "validation_patient_macro_dice": 0.2749394725820769,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 20,
+    "train_loss_mean": 0.6076849405990848,
+    "validation_patient_macro_dice": 0.29638446370113253,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  },
+  {
+    "epoch": 21,
+    "train_loss_mean": 0.5850738677728032,
+    "validation_patient_macro_dice": 0.29528452210570894,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "voxel_patient_balanced",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.0
+  }
+]

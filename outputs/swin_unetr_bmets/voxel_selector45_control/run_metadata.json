@@ -2,7 +2,7 @@
   "checkpoint_ref": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\outputs\\swin_unetr_bmets\\voxel_selector45_control\\best_checkpoint.pt",
   "framework_version": "torch=2.15.0+cu132; monai=1.6.1",
   "source": {
-    "git_sha": "be6d434702ca7434e98460bcf3e07f0d2e8eaa95",
+    "git_sha": "5752e89ab1bf58c5e5a435e1ea459b0c2efadb7d",
     "working_tree_dirty": true,
     "experiment_code_sha256": "67458e13cbd7472a42f29b15078c1f6a81a283a4719578408c45e32fc0a4ee75"
   },
@@ -45,6 +45,6 @@
     "amp": "CUDA float16",
     "split_sha256": "57f5af55141e16ecb0b85fdda63cc355175d9b35271126784eb22766698b36f0",
     "manifest_sha256": "040ec6c523d5beae43a30b64fede2bee226e1a08e8c14b2cca8043b01b9c39f4",
-    "epoch": 2
+    "epoch": 19
   }
 }

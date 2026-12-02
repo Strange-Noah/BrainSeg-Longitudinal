@@ -1,0 +1,886 @@
+{
+  "partition": "validation",
+  "visit_count": 159,
+  "patient_count": 45,
+  "bins_mm3": [
+    27.0
+  ],
+  "split_sha256": "57f5af55141e16ecb0b85fdda63cc355175d9b35271126784eb22766698b36f0",
+  "manifest_sha256": "040ec6c523d5beae43a30b64fede2bee226e1a08e8c14b2cca8043b01b9c39f4",
+  "matching": "26-connected components; one-to-one match on any positive voxel overlap",
+  "bins": [
+    {
+      "range_mm3": "<27",
+      "lesions": 736,
+      "matched": 87,
+      "pooled_sensitivity": 0.11820652173913043,
+      "patient_macro_sensitivity": 0.10256028208450023,
+      "patients_with_bin_lesions": 36
+    },
+    {
+      "range_mm3": ">=27",
+      "lesions": 502,
+      "matched": 304,
+      "pooled_sensitivity": 0.6055776892430279,
+      "patient_macro_sensitivity": 0.6460098958907703,
+      "patients_with_bin_lesions": 44
+    }
+  ],
+  "patients": [
+    {
+      "patient_id": "BMETS0003",
+      "visits": 2,
+      "false_positives_mean_per_visit": 163.5,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 6,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 7,
+          "matched": 4,
+          "sensitivity": 0.5714285714285714
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0008",
+      "visits": 3,
+      "false_positives_mean_per_visit": 45.666666666666664,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 8,
+          "matched": 1,
+          "sensitivity": 0.125
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 7,
+          "matched": 5,
+          "sensitivity": 0.7142857142857143
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0021",
+      "visits": 4,
+      "false_positives_mean_per_visit": 1.75,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 14,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 22,
+          "matched": 7,
+          "sensitivity": 0.3181818181818182
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0030",
+      "visits": 4,
+      "false_positives_mean_per_visit": 13.25,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 0,
+          "matched": 0,
+          "sensitivity": null
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 7,
+          "matched": 6,
+          "sensitivity": 0.8571428571428571
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0034",
+      "visits": 4,
+      "false_positives_mean_per_visit": 19.25,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 5,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 6,
+          "matched": 2,
+          "sensitivity": 0.3333333333333333
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0035",
+      "visits": 4,
+      "false_positives_mean_per_visit": 0.75,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 12,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 4,
+          "matched": 2,
+          "sensitivity": 0.5
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0043",
+      "visits": 4,
+      "false_positives_mean_per_visit": 70.5,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 18,
+          "matched": 1,
+          "sensitivity": 0.05555555555555555
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 15,
+          "matched": 7,
+          "sensitivity": 0.4666666666666667
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0057",
+      "visits": 2,
+      "false_positives_mean_per_visit": 22.0,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 1,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 2,
+          "matched": 1,
+          "sensitivity": 0.5
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0059",
+      "visits": 4,
+      "false_positives_mean_per_visit": 54.5,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 10,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 15,
+          "matched": 10,
+          "sensitivity": 0.6666666666666666
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0064",
+      "visits": 2,
+      "false_positives_mean_per_visit": 161.5,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 0,
+          "matched": 0,
+          "sensitivity": null
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 2,
+          "matched": 2,
+          "sensitivity": 1.0
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0067",
+      "visits": 4,
+      "false_positives_mean_per_visit": 54.25,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 3,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 7,
+          "matched": 3,
+          "sensitivity": 0.42857142857142855
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0070",
+      "visits": 2,
+      "false_positives_mean_per_visit": 84.5,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 17,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 13,
+          "matched": 7,
+          "sensitivity": 0.5384615384615384
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0088",
+      "visits": 4,
+      "false_positives_mean_per_visit": 123.25,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 6,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 5,
+          "matched": 4,
+          "sensitivity": 0.8
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0103",
+      "visits": 4,
+      "false_positives_mean_per_visit": 143.25,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 19,
+          "matched": 4,
+          "sensitivity": 0.21052631578947367
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 20,
+          "matched": 20,
+          "sensitivity": 1.0
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0112",
+      "visits": 4,
+      "false_positives_mean_per_visit": 21.0,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 12,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 27,
+          "matched": 18,
+          "sensitivity": 0.6666666666666666
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0115",
+      "visits": 4,
+      "false_positives_mean_per_visit": 43.0,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 4,
+          "matched": 1,
+          "sensitivity": 0.25
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 0,
+          "matched": 0,
+          "sensitivity": null
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0116",
+      "visits": 4,
+      "false_positives_mean_per_visit": 17.25,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 9,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 9,
+          "matched": 3,
+          "sensitivity": 0.3333333333333333
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0121",
+      "visits": 4,
+      "false_positives_mean_per_visit": 35.5,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 2,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 5,
+          "matched": 5,
+          "sensitivity": 1.0
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0124",
+      "visits": 4,
+      "false_positives_mean_per_visit": 14.0,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 0,
+          "matched": 0,
+          "sensitivity": null
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 5,
+          "matched": 4,
+          "sensitivity": 0.8
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0126",
+      "visits": 4,
+      "false_positives_mean_per_visit": 22.75,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 18,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 49,
+          "matched": 29,
+          "sensitivity": 0.5918367346938775
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0130",
+      "visits": 3,
+      "false_positives_mean_per_visit": 115.0,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 0,
+          "matched": 0,
+          "sensitivity": null
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 3,
+          "matched": 3,
+          "sensitivity": 1.0
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0131",
+      "visits": 4,
+      "false_positives_mean_per_visit": 161.75,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 6,
+          "matched": 1,
+          "sensitivity": 0.16666666666666666
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 3,
+          "matched": 3,
+          "sensitivity": 1.0
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0140",
+      "visits": 4,
+      "false_positives_mean_per_visit": 15.75,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 0,
+          "matched": 0,
+          "sensitivity": null
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 4,
+          "matched": 2,
+          "sensitivity": 0.5
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0142",
+      "visits": 4,
+      "false_positives_mean_per_visit": 60.5,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 14,
+          "matched": 4,
+          "sensitivity": 0.2857142857142857
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 12,
+          "matched": 7,
+          "sensitivity": 0.5833333333333334
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0144",
+      "visits": 4,
+      "false_positives_mean_per_visit": 49.5,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 2,
+          "matched": 1,
+          "sensitivity": 0.5
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 3,
+          "matched": 1,
+          "sensitivity": 0.3333333333333333
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0148",
+      "visits": 4,
+      "false_positives_mean_per_visit": 43.0,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 20,
+          "matched": 3,
+          "sensitivity": 0.15
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 12,
+          "matched": 8,
+          "sensitivity": 0.6666666666666666
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0166",
+      "visits": 4,
+      "false_positives_mean_per_visit": 75.75,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 0,
+          "matched": 0,
+          "sensitivity": null
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 2,
+          "matched": 2,
+          "sensitivity": 1.0
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0177",
+      "visits": 4,
+      "false_positives_mean_per_visit": 1.0,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 20,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 24,
+          "matched": 1,
+          "sensitivity": 0.041666666666666664
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0191",
+      "visits": 4,
+      "false_positives_mean_per_visit": 99.5,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 2,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 17,
+          "matched": 15,
+          "sensitivity": 0.8823529411764706
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0192",
+      "visits": 2,
+      "false_positives_mean_per_visit": 105.5,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 0,
+          "matched": 0,
+          "sensitivity": null
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 2,
+          "matched": 2,
+          "sensitivity": 1.0
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0197",
+      "visits": 4,
+      "false_positives_mean_per_visit": 191.5,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 14,
+          "matched": 5,
+          "sensitivity": 0.35714285714285715
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 9,
+          "matched": 8,
+          "sensitivity": 0.8888888888888888
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0215",
+      "visits": 4,
+      "false_positives_mean_per_visit": 55.0,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 0,
+          "matched": 0,
+          "sensitivity": null
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 3,
+          "matched": 2,
+          "sensitivity": 0.6666666666666666
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0225",
+      "visits": 2,
+      "false_positives_mean_per_visit": 87.0,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 2,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 5,
+          "matched": 4,
+          "sensitivity": 0.8
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0230",
+      "visits": 3,
+      "false_positives_mean_per_visit": 141.66666666666666,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 299,
+          "matched": 58,
+          "sensitivity": 0.1939799331103679
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 46,
+          "matched": 39,
+          "sensitivity": 0.8478260869565217
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0232",
+      "visits": 4,
+      "false_positives_mean_per_visit": 17.5,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 2,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 4,
+          "matched": 1,
+          "sensitivity": 0.25
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0238",
+      "visits": 2,
+      "false_positives_mean_per_visit": 146.5,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 6,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 6,
+          "matched": 5,
+          "sensitivity": 0.8333333333333334
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0243",
+      "visits": 3,
+      "false_positives_mean_per_visit": 165.33333333333334,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 115,
+          "matched": 1,
+          "sensitivity": 0.008695652173913044
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 13,
+          "matched": 4,
+          "sensitivity": 0.3076923076923077
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0247",
+      "visits": 4,
+      "false_positives_mean_per_visit": 0.25,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 3,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 10,
+          "matched": 2,
+          "sensitivity": 0.2
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0252",
+      "visits": 4,
+      "false_positives_mean_per_visit": 149.0,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 43,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 57,
+          "matched": 28,
+          "sensitivity": 0.49122807017543857
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0267",
+      "visits": 4,
+      "false_positives_mean_per_visit": 144.25,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 4,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 12,
+          "matched": 10,
+          "sensitivity": 0.8333333333333334
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0270",
+      "visits": 4,
+      "false_positives_mean_per_visit": 40.5,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 2,
+          "matched": 0,
+          "sensitivity": 0.0
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 4,
+          "matched": 3,
+          "sensitivity": 0.75
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0277",
+      "visits": 4,
+      "false_positives_mean_per_visit": 108.75,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 9,
+          "matched": 2,
+          "sensitivity": 0.2222222222222222
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 13,
+          "matched": 6,
+          "sensitivity": 0.46153846153846156
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0281",
+      "visits": 2,
+      "false_positives_mean_per_visit": 180.0,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 3,
+          "matched": 2,
+          "sensitivity": 0.6666666666666666
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 4,
+          "matched": 4,
+          "sensitivity": 1.0
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0284",
+      "visits": 4,
+      "false_positives_mean_per_visit": 144.5,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 6,
+          "matched": 3,
+          "sensitivity": 0.5
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 5,
+          "matched": 5,
+          "sensitivity": 1.0
+        }
+      ]
+    },
+    {
+      "patient_id": "BMETS0289",
+      "visits": 3,
+      "false_positives_mean_per_visit": 7.0,
+      "bins": [
+        {
+          "range_mm3": "<27",
+          "lesions": 0,
+          "matched": 0,
+          "sensitivity": null
+        },
+        {
+          "range_mm3": ">=27",
+          "lesions": 2,
+          "matched": 0,
+          "sensitivity": 0.0
+        }
+      ]
+    }
+  ]
+}
