@@ -277,21 +277,45 @@ def save_checkpoint(model, output, epoch, args, split_sha, manifest_sha,
             "input_order": ["T1", "T1c", "T2", "FLAIR"],
             "normalization": "per-volume z-score over nonzero voxels per modality",
             "sampling": args.sampling,
-            "sampling_details": {
-                "patient_draws_per_epoch": "uniform patient allocation; full training set yields two or three crops per patient",
-                "visit_rotation": "round-robin through each patient's visits by epoch",
-                "lesion_connectivity": 26,
-                "lesion_weight": "clip(sqrt(median visit lesion volume / lesion volume), 0.5, 2.0)",
-                "without_replacement": "per visit within epoch until all components have been sampled",
-                "negative_crop_probability": 0.25,
-            },
+            "sampling_details": (
+                {
+                    "patient_draws_per_epoch": "one draw per training visit",
+                    "crop_center": "70% uniformly selected foreground voxel when foreground exists; otherwise random voxel; 30% random voxel",
+                }
+                if args.sampling == "voxel"
+                else {
+                    "patient_draws_per_epoch": "uniform patient allocation; full training set yields two or three crops per patient",
+                    "visit_rotation": "round-robin through each patient's visits by epoch",
+                    "crop_center": (
+                        "70% uniformly selected foreground voxel when foreground exists; otherwise random voxel; 30% random voxel"
+                        if args.sampling == "voxel_patient_balanced"
+                        else "selected connected lesion component or negative crop"
+                    ),
+                    **(
+                        {
+                            "lesion_connectivity": 26,
+                            "component_selection": (
+                                "inverse-sqrt volume weighted, clipped to 0.5-2.0"
+                                if args.sampling == "lesion_balanced"
+                                else "uniform among available connected components"
+                            ),
+                            "without_replacement": "per visit within epoch until all components have been sampled",
+                            "negative_crop_probability": 0.25,
+                        }
+                        if args.sampling in ("lesion_balanced", "lesion_uniform") else {}
+                    ),
+                }
+            ),
             "local_crop_scale": args.local_crop_scale,
             "local_crop_probability": args.local_crop_probability,
             "support_mask": args.support_mask,
             "support_mask_definition": "largest 26-connected component of the union of nonzero input voxels",
             "loss": args.loss,
             "lesion_weight_statistics": getattr(args, "lesion_weight_stats", None),
-            "lesion_weight_rule": "clip(sqrt(training median lesion volume / lesion volume), 0.5, 2.0), normalized to mean 1 over training positive voxels",
+            "lesion_weight_rule": (
+                "component-volume weights, normalized to mean 1 over training positive voxels"
+                if args.loss == "lesion_weighted_ce" else None
+            ),
             "tversky_alpha_fp": args.tversky_alpha,
             "tversky_beta_fn": args.tversky_beta,
             "validation_selection_visits": args.max_val_visits,
@@ -376,8 +400,8 @@ def main():
                         help="Debug only; 0 uses every visit in the frozen train partition")
     parser.add_argument("--max-val-visits", type=int, default=45,
                         help="Checkpoint-selection visits; 45 selects one fixed visit from each validation patient; 0 uses all visits")
-    parser.add_argument("--sampling", choices=("voxel", "lesion_balanced"), default="voxel",
-                        help="voxel reproduces the initial sampler; lesion_balanced balances patients and samples components")
+    parser.add_argument("--sampling", choices=("voxel", "voxel_patient_balanced", "lesion_balanced", "lesion_uniform"), default="voxel",
+                        help="voxel draws once per visit; voxel_patient_balanced balances patient draws but uses voxel centers; lesion_balanced samples volume-weighted components; lesion_uniform samples components uniformly")
     parser.add_argument("--local-crop-scale", type=float, default=0.75,
                         help="Physical-axis voxel crop fraction for local magnification before resize to --roi")
     parser.add_argument("--local-crop-probability", type=float, default=0.0,
@@ -533,10 +557,10 @@ def main():
                 )
                 if args.support_mask in ("input", "loss") else None
             )
-            support_bounds = acquisition_bounds(sample["images"]) if args.sampling == "lesion_balanced" else None
+            support_bounds = acquisition_bounds(sample["images"]) if args.sampling in ("lesion_balanced", "lesion_uniform") else None
             images = normalize_modalities(sample["images"])
             target = np.asarray(sample["target"], dtype=np.uint8)
-            if args.sampling == "lesion_balanced" or args.loss == "lesion_weighted_ce":
+            if args.sampling in ("lesion_balanced", "lesion_uniform") or args.loss == "lesion_weighted_ce":
                 component_ids, components = component_index(target, sample["reference"].affine)
             else:
                 component_ids = np.zeros_like(target, dtype=np.int32)

@@ -164,17 +164,26 @@ def _center_for_bbox(component, center, crop_shape):
     return np.asarray(adjusted, dtype=int)
 
 
-def _choose_component(labels, components, rng, used_ids):
+def _choose_component(labels, components, rng, used_ids, volume_weighted=True):
+    """Choose an available lesion component and a voxel within it.
+
+    When ``volume_weighted`` is false, each available component has equal
+    probability. In either mode, used components are not repeated until all
+    components in this visit have been sampled.
+    """
     if not components:
         return None, None
     available = [key for key in components if key not in used_ids]
     if not available:
         used_ids.clear()
         available = list(components)
-    volumes = np.asarray([components[key]["volume_mm3"] for key in available], dtype=np.float64)
-    median_volume = max(float(np.median(volumes)), 1e-6)
-    weights = np.clip(np.sqrt(median_volume / np.maximum(volumes, 1e-6)), 0.5, 2.0)
-    component_id = rng.choices(available, weights=weights.tolist(), k=1)[0]
+    if volume_weighted:
+        volumes = np.asarray([components[key]["volume_mm3"] for key in available], dtype=np.float64)
+        median_volume = max(float(np.median(volumes)), 1e-6)
+        weights = np.clip(np.sqrt(median_volume / np.maximum(volumes, 1e-6)), 0.5, 2.0)
+        component_id = rng.choices(available, weights=weights.tolist(), k=1)[0]
+    else:
+        component_id = rng.choice(available)
     used_ids.add(component_id)
     bounds = components[component_id]["bbox"]
     region = tuple(slice(low, high) for low, high in bounds)
@@ -227,11 +236,18 @@ def sample_training_patch(
     used_component_ids = used_component_ids if used_component_ids is not None else set()
     selected_id = None
 
-    if sampling == "lesion_balanced" and components and rng.random() >= negative_probability:
-        selected_id, center = _choose_component(labels, components, rng, used_component_ids)
-    elif sampling == "lesion_balanced":
+    lesion_sampling = sampling in ("lesion_balanced", "lesion_uniform")
+    if lesion_sampling and components and rng.random() >= negative_probability:
+        selected_id, center = _choose_component(
+            labels,
+            components,
+            rng,
+            used_component_ids,
+            volume_weighted=(sampling == "lesion_balanced"),
+        )
+    elif lesion_sampling:
         center = _negative_center(target, roi, rng, support=support, bounds=support_bounds)
-    elif sampling == "voxel":
+    elif sampling in ("voxel", "voxel_patient_balanced"):
         positive = np.argwhere(target > 0)
         if len(positive) and rng.random() < 0.7:
             center = positive[rng.randrange(len(positive))]
