@@ -19,3 +19,29 @@ The E2 selector uses the checksummed E0/E1 receipts and all 114 signed-off geome
 The initial supervision covered 11 minutes 11 seconds from the first formal CUDA forward. Both T4 workers ran formal inference. The same-session smoke matched the official concatenated input exactly, had zero maximum embedded-logit difference, and produced identical native binary masks. The [independent smoke recovery](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46822987488) verified its SHA-256.
 
 One patient and three follow-up pairs reached durable R2 storage during the initial window. The [independent formal readback](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46824284858) verified that archive. The sampled logs contained no numerical or OOM errors. Live log access had intermittent connection errors. The [scheduled private recovery](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/workflows/kaggle-benchmark.yml) handles subsequent archives and terminal coverage.
+
+## Terminal recovery
+
+The sole GPU execution reached Kaggle COMPLETE. Independent SHA-256 collection verified 45 patients, 159 examinations and 114 pairs, with the complete U0–U2 and 32 Strict + 16 Extended-only diagnostic inventory. The existing registered CPU export finished successfully. Remaining formal GPU queue: zero. No additional notebooks were submitted.
+
+- [Terminal collector](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46876077609)
+- [CPU export and diagnostic coverage](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46876795020)
+- [Resource and figure index](RESOURCE_AND_FIGURE_INDEX.md)
+- [Final scientific summary](FINAL_SUMMARY.md)
+
+The terminal receipt prevents future submissions under this campaign. The registry still retains the scheduled recovery route and formal remains disabled. The paired historical bypass interval, final diagnostic plots and explicit full-prefix archive anomaly audit await the reviewed supplemental export.
+
+## Artifact identity
+
+- Manifest SHA-256 `040ec6c523d5beae43a30b64fede2bee226e1a08e8c14b2cca8043b01b9c39f4`.
+- Split SHA-256 `57f5af55141e16ecb0b85fdda63cc355175d9b35271126784eb22766698b36f0`.
+- Official checkpoint SHA-256 `f00f2e71392a88f922fcdfa852b71c9fdbdf9c14c33472a21c104398f2266596`.
+- Adapted plans SHA-256 `70be3284157a1122dd8c49b33ad1f852a970a2b6888f400b16b34b487d75fa93`.
+- Exact GPU source `0d15c4738bba0c316f21244a11c099e40ec5d3f2`.
+- Scientific configuration SHA-256 `f9a10fea0cdf425a8b10a3d2e593586afaae61c21d3c3e8135f5aadee1d01052`.
+- E3 terminal receipt SHA-256 `38f143868425390f2d71432128258a0fdbe537b764f249fa37eeb12c408229b2`.
+- E3 aggregate SHA-256 `57b9c197cd8e7300a36f465a6d4f6d018d81e8b6468b3cd179f2b09fc6527c06`.
+- Diagnostic subset SHA-256 `f5620f140d9bb28d4bd4a93d92c2d5f012dd4eb99805f97b02e3541e735166a7`.
+- Final patient archive SHA-256 `9f762266e7ed71ad39432df7394f8efc9c133a1c861ab4888963ad4970da3cac`.
+
+[Frozen propagation](PROPAGATION_FREEZE.json) · [Configuration](CONFIG.json)

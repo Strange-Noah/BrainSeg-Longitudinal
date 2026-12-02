@@ -53,3 +53,14 @@ One patient and three follow-up pairs reached durable R2 storage during the init
 The [independent R2 collection](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46861539855) recovered **44 of 45 patient archives** at 2026-12-02 18:30:06 Asia/Shanghai. Kaggle's logged upload and readback events cover **112 of 114 adjacent pairs**. The remaining two-pair case had a confirmed formal CUDA forward at 16:25:48 Asia/Shanghai. At the subsequent authenticated check Kaggle still reported RUNNING. The bounded log read found no computational error and ended with an intermittent connection error.
 
 The active notebook remains the sole E3 execution. Full-cohort evaluation and E4 decision require the remaining archive, full coverage and the terminal provider receipt. The [registered CPU export](https://github.com/Strange-Noah/BrainSeg-Longitudinal/pull/75) operates on those completed receipts and archives the private diagnostic figures and aggregate resource findings.
+
+## Terminal recovery
+
+The sole GPU execution reached Kaggle COMPLETE. Independent SHA-256 collection verified 45 patients, 159 examinations and 114 pairs, with the complete U0–U2 and 32 Strict + 16 Extended-only diagnostic inventory. The existing registered CPU export finished successfully. Remaining formal GPU queue: zero. No additional notebooks were submitted.
+
+- [Terminal collector](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46876077609)
+- [CPU export and diagnostic coverage](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46876795020)
+- [Resource and figure index](RESOURCE_AND_FIGURE_INDEX.md)
+- [Final scientific summary](FINAL_SUMMARY.md)
+
+The terminal receipt prevents future submissions under this campaign. The registry still retains the scheduled recovery route and formal remains disabled. The paired historical bypass interval, final diagnostic plots and explicit full-prefix archive anomaly audit await the reviewed supplemental export.
