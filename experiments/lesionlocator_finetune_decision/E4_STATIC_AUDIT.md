@@ -28,3 +28,15 @@ The [CPU isolated U-Net load](https://github.com/Strange-Noah/BrainSeg-Longitudi
 | Segmentation heads | 1,610 | 6,440 |
 
 With the complete U-Net resident, base FP32 parameter, gradient and AdamW state estimates are approximately 390.46 MiB for heads only, 528.37 MiB for decoder plus heads, or 1,561.75 MiB for complete U-Net updates. These estimates leave out activations, deep-supervision logits, runtime workspace and per-device parallel-runtime overhead. The inference model uses no deep supervision. These values are lower bounds on training memory.
+
+## Independent Registration load
+
+The [strict CPU Registration check](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46814056287) verified all Registration checkpoint keys, tensor shapes and dtypes with the official 175³ grid. It found **70,680,916 unique parameters** (282,723,664 bytes) and **411,446,232 runtime buffer bytes** across 70 registered buffers. The runtime buffer total includes non-persistent geometry buffers and is larger than the sum of named buffers stored in the checkpoint.
+
+| FP32 scenario | Parameter, gradient, AdamW and known Registration buffer floor |
+|---|---:|
+| Registration trainable, U-Net absent | 1,470.89 MiB |
+| Registration trainable, frozen U-Net resident | 1,861.33 MiB |
+| Both modules trainable and resident | 3,032.64 MiB |
+
+The 96 × 256 × 256 U-Net patch contains 6,291,456 voxels. One full-resolution FP32 activation channel occupies 24 MiB. One 175³ FP32 volumetric channel occupies approximately 20.44 MiB. The runtime can retain many channels, intermediate layers and gradient tensors. The floors above exclude those activations, deep-supervision tensors, deformation workspaces, casts and distributed communication buffers. Each DDP device carries its own copy of the model. These checks establish module separability and memory lower bounds. They leave the full training peak unmeasured.
