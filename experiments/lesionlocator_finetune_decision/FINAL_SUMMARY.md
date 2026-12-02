@@ -36,3 +36,9 @@ No model training or sealed Test evaluation was part of the study.
 - Final patient archive SHA-256 `9f762266e7ed71ad39432df7394f8efc9c133a1c861ab4888963ad4970da3cac`.
 
 [Frozen propagation](PROPAGATION_FREEZE.json) · [Configuration](CONFIG.json)
+
+## Owner decision and independent acceptance
+
+The exact full-cohort paired union bypass effect is **+0.0432** [95% interval +0.0115, +0.0779] across 45 patients. The bypass comparison does not change the L0 choice or the decision to stop this phase's fine-tuning route. [Supplemental evidence](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46881666601)
+
+The [independent supplemental CPU export](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46881666601) audited the exact E3 `formal/` prefix. It found the expected 45 patient archives and 45 companion receipts, with 45 unique archive SHA-256 values, zero missing or unexpected keys, zero orphaned formal objects and zero remaining formal patients. The broader campaign namespace also contains smoke, input, diagnostic, submission, budget, and report records. The formal-prefix anomaly check did not enumerate or certify that entire namespace. The separate terminal and diagnostic checks verified their named receipts.

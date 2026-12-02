@@ -63,8 +63,13 @@ The sole GPU execution reached Kaggle COMPLETE. Independent SHA-256 collection v
 - [Resource and figure index](RESOURCE_AND_FIGURE_INDEX.md)
 - [Final scientific summary](FINAL_SUMMARY.md)
 
-The terminal receipt prevents future submissions under this campaign. The registry still retains the scheduled recovery route and formal remains disabled. The paired historical bypass interval, final diagnostic plots and explicit full-prefix archive anomaly audit await the reviewed supplemental export.
-
+The terminal receipt prevents future submissions under this campaign. Formal execution remains disabled. See the protected closeout record for the workstream registration status. 
 ## Supplemental runtime verification
 
 [PR #76](https://github.com/Strange-Noah/BrainSeg-Longitudinal/pull/76) was integrated at the owner-approved revision. The [supplemental CPU run](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46879130345) stopped before accessing archives because an indirect import required the Kaggle client. [PR #77](https://github.com/Strange-Noah/BrainSeg-Longitudinal/pull/77) replaces that dependency with the existing R2 SHA-256 verifier and passed required CI. Protected registration of the corrected source is pending. The completed provider session, verified formal cohort, and the accepted P*=L0 decision stand. The paired bypass interval, paired U6 figure and formal-prefix anomaly audit await the corrected CPU run.
+
+## Verified supplemental closeout
+
+The [independent supplemental CPU export](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46881666601) audited the exact E3 `formal/` prefix. It found the expected 45 patient archives and 45 companion receipts, with 45 unique archive SHA-256 values, zero missing or unexpected keys, zero orphaned formal objects and zero remaining formal patients. The broader campaign namespace also contains smoke, input, diagnostic, submission, budget, and report records. The formal-prefix anomaly check did not enumerate or certify that entire namespace. The separate terminal and diagnostic checks verified their named receipts.
+
+The owner accepted the scientific conclusion. No additional experiment, notebook or model update remains scheduled for this workstream.

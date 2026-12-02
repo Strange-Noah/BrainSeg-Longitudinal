@@ -20,4 +20,10 @@ The [CPU export](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/r
 | prompt-refinement-strict.png | a91932e851f05e324a96a2845fe365cfc29719577c11acac40dab9a08ade9952 |
 | prompt-refinement-extended_only.png | 3f07c768bae56fbb88ff0894ec37e585d497f9e44fd3f3709d43b4eac33e182b |
 
-The per-condition U6 values appear in [E3](E3_CONDITIONAL_UNET.md). The paired response and perturbation figures, Strict paired bypass interval, and explicit bucket-wide orphan/duplicate check await the [supplemental CPU export](https://github.com/Strange-Noah/BrainSeg-Longitudinal/pull/76). The [terminal collector](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46876077609) independently checksum-verified all 45 expected formal patient archives.
+The per-condition U6 values appear in [E3](E3_CONDITIONAL_UNET.md). The [terminal collector](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46876077609) independently checksum-verified all 45 expected formal patient archives.
+
+## U6 paired diagnostics
+
+In private R2, `prompt-dependence.png` contains both the 0/2/5/10 mm shift response and the paired Prompt-null, MRI-null and Same-scan comparisons to Control, stratified by Strict and Extended-only. SHA-256 `f82ce42a75d1cfaa3f441d74b1572e71fc35624d58ca29a8503fc043d38566c6`, 154,743 bytes. The CPU exporter independently verified the figure bytes.
+
+[Supplemental diagnostic export](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46881666601)

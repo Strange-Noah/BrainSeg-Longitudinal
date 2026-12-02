@@ -52,7 +52,7 @@ Formal pair Dice uses the shared empty–empty convention; GT-positive Dice rest
 | Common L1-Final | .1477 | .0974 | .1450 | 82/426 | 19.25% | 5.694 | 29 / 529 | 50.67 (81) | 3040.1 |
 | Common L2 | .0667 | .0751 | .0762 | 66/426 | 15.49% | 4.898 | 53 / 427 | 55.17 (78) | 3907.1 |
 
-The observed U2 minus adapted L1-Final union patient-macro difference is approximately +0.0432 on the full cohort and +0.0520 on the common cohort, based on the displayed historical means. The paired interval requires patient-level joins and remains pending. L2 is a historical autoregressive comparator with a different prompt policy. [Historical adapted benchmark](https://github.com/Strange-Noah/BrainSeg-Longitudinal/blob/e75b9e67829c0ff8e381f18de350ca041bc75d00/experiments/lesionlocator_adaptation/FINAL_ADAPTED_RESULTS.md)
+The observed U2 minus adapted L1-Final union patient-macro difference is approximately +0.0432 on the full cohort and +0.0520 on the common cohort, based on the displayed historical means. L2 is a historical autoregressive comparator with a different prompt policy. [Historical adapted benchmark](https://github.com/Strange-Noah/BrainSeg-Longitudinal/blob/e75b9e67829c0ff8e381f18de350ca041bc75d00/experiments/lesionlocator_adaptation/FINAL_ADAPTED_RESULTS.md)
 
 ## Diagnostic subset
 
@@ -93,3 +93,24 @@ The private refinement figures show prompt Dice versus output, controlled gain, 
 The largest observed CUDA allocation was 4.57 GiB, peak reservation 6.25 GiB, and sampled worker RSS 4.59 GiB. Worker-hours sum across both devices. Per-device patch/inference and native export/compression wall times appear in the terminal CPU export. These timings combine the named work within each interval.
 
 [Technical acceptance](ACCEPTANCE.md) · [Propagation freeze](PROPAGATION_FREEZE.json) · [Execution handoff](HANDOFF.md)
+
+## Exact patient-level historical comparisons
+
+The CPU export joined archived adapted TrackNet and current E3 records within the same patient and frozen follow-up order. Strict bypass joins also required the same historical and target lesion identity. The intervals are paired over patients. Extended-only bypass has no archived identity-matched comparator. L2 remains a historical autoregressive reference.
+
+| Cohort | Contrast | Patients | Δ Dice | 95% paired interval |
+|---|---|---:|---:|---:|
+| all | U1 − U0 union | 45 | -0.0039 | [-0.0077, -0.0001] |
+| all | U2 − U1 union | 45 | -0.1377 | [-0.1950, -0.0822] |
+| all | U2 − U0 union | 45 | -0.1415 | [-0.1981, -0.0869] |
+| all | U2 − L1-Final union | 45 | +0.0432 | [+0.0115, +0.0779] |
+| all | U2 − L1-Final Strict | 41 | +0.0735 | [+0.0352, +0.1174] |
+| common | U1 − U0 union | 38 | -0.0035 | [-0.0081, +0.0007] |
+| common | U2 − U1 union | 38 | -0.1299 | [-0.1926, -0.0674] |
+| common | U2 − U0 union | 38 | -0.1335 | [-0.1953, -0.0722] |
+| common | U2 − L1-Final union | 38 | +0.0520 | [+0.0211, +0.0894] |
+| common | U2 − L1-Final Strict | 36 | +0.0740 | [+0.0316, +0.1235] |
+
+The [independent supplemental CPU export](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46881666601) audited the exact E3 `formal/` prefix. It found the expected 45 patient archives and 45 companion receipts, with 45 unique archive SHA-256 values, zero missing or unexpected keys, zero orphaned formal objects and zero remaining formal patients. The broader campaign namespace also contains smoke, input, diagnostic, submission, budget, and report records. The formal-prefix anomaly check did not enumerate or certify that entire namespace. The separate terminal and diagnostic checks verified their named receipts.
+
+In private R2, `prompt-dependence.png` contains both the 0/2/5/10 mm shift response and the paired Prompt-null, MRI-null and Same-scan comparisons to Control, stratified by Strict and Extended-only. SHA-256 `f82ce42a75d1cfaa3f441d74b1572e71fc35624d58ca29a8503fc043d38566c6`, 154,743 bytes. The CPU exporter independently verified the figure bytes.

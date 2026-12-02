@@ -29,8 +29,7 @@ The sole GPU execution reached Kaggle COMPLETE. Independent SHA-256 collection v
 - [Resource and figure index](RESOURCE_AND_FIGURE_INDEX.md)
 - [Final scientific summary](FINAL_SUMMARY.md)
 
-The terminal receipt prevents future submissions under this campaign. The registry still retains the scheduled recovery route and formal remains disabled. The paired historical bypass interval, final diagnostic plots and explicit full-prefix archive anomaly audit await the reviewed supplemental export.
-
+The terminal receipt prevents future submissions under this campaign. Formal execution remains disabled. See the protected closeout record for the workstream registration status. 
 ## Artifact identity
 
 - Manifest SHA-256 `040ec6c523d5beae43a30b64fede2bee226e1a08e8c14b2cca8043b01b9c39f4`.
@@ -49,3 +48,9 @@ The terminal receipt prevents future submissions under this campaign. The regist
 ## Supplemental runtime verification
 
 [PR #76](https://github.com/Strange-Noah/BrainSeg-Longitudinal/pull/76) was integrated at the owner-approved revision. The [supplemental CPU run](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46879130345) stopped before accessing archives because an indirect import required the Kaggle client. [PR #77](https://github.com/Strange-Noah/BrainSeg-Longitudinal/pull/77) replaces that dependency with the existing R2 SHA-256 verifier and passed required CI. Protected registration of the corrected source is pending. The completed provider session, verified formal cohort, and the accepted P*=L0 decision stand. The paired bypass interval, paired U6 figure and formal-prefix anomaly audit await the corrected CPU run.
+
+## Supplemental closeout acceptance
+
+The [independent supplemental CPU export](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46881666601) audited the exact E3 `formal/` prefix. It found the expected 45 patient archives and 45 companion receipts, with 45 unique archive SHA-256 values, zero missing or unexpected keys, zero orphaned formal objects and zero remaining formal patients. The broader campaign namespace also contains smoke, input, diagnostic, submission, budget, and report records. The formal-prefix anomaly check did not enumerate or certify that entire namespace. The separate terminal and diagnostic checks verified their named receipts.
+
+In private R2, `prompt-dependence.png` contains both the 0/2/5/10 mm shift response and the paired Prompt-null, MRI-null and Same-scan comparisons to Control, stratified by Strict and Extended-only. SHA-256 `f82ce42a75d1cfaa3f441d74b1572e71fc35624d58ca29a8503fc043d38566c6`, 154,743 bytes. The CPU exporter independently verified the figure bytes.

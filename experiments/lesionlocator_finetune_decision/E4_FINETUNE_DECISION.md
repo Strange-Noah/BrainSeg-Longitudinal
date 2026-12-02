@@ -17,3 +17,9 @@ Strict Prompt-null and MRI-null both scored zero mean Dice. The respective nonem
 Independent U-Net and Registration construction, parameter groups, static memory floors, licenses, and supervision counts appear in the [E4 static audit](E4_STATIC_AUDIT.md). The frozen Train Strict references cover 3,671 paired lesions from 193 patients, with 246 additional conservative Extended-only references. These support candidate Conditional U-Net supervision. Unmatched or ambiguous identities require separate adjudication. Registration lacks independently verified deformation targets. Clinical utility and a production memory budget remain open.
 
 [Formal and diagnostic evidence](E3_CONDITIONAL_UNET.md) · [Oracle analysis](E1_REGISTRATION_POTENTIAL.md) · [Propagation selection](E2_PROPAGATION_SELECTION.md) · [Complete private recovery](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46876077609)
+
+## Accepted scientific decision
+
+The owner accepted P*=L0 and the recommendation to stop this phase's LesionLocator fine-tuning route.
+
+The exact full-cohort paired union bypass effect is **+0.0432** [95% interval +0.0115, +0.0779] across 45 patients. The bypass comparison does not change the L0 choice or the decision to stop this phase's fine-tuning route. [Supplemental evidence](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46881666601)
