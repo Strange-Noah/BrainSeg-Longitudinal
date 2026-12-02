@@ -40,3 +40,9 @@ The [strict CPU Registration check](https://github.com/Strange-Noah/BrainSeg-Lon
 | Both modules trainable and resident | 3,032.64 MiB |
 
 The 96 × 256 × 256 U-Net patch contains 6,291,456 voxels. One full-resolution FP32 activation channel occupies 24 MiB. One 175³ FP32 volumetric channel occupies approximately 20.44 MiB. The runtime can retain many channels, intermediate layers and gradient tensors. The floors above exclude those activations, deep-supervision tensors, deformation workspaces, casts and distributed communication buffers. Each DDP device carries its own copy of the model. These checks establish module separability and memory lower bounds. They leave the full training peak unmeasured.
+
+## Future supervision inventory
+
+The frozen Train inventory contains 3,671 Strict pairs of lesion instances from 193 patients and 443 adjacent examinations. The primary Extended rule adds 246 proxies from 56 patients. Strict includes 1,106 targets ≤10 mm³ and 1,892 <27 mm³. Extended-only adds 72 and 121 in those respective size cuts. Strict has 551 instances with target volume at least doubled and 1,254 at least halved. These figures establish a viable pool for conditional segmentation research, with close controls for patient-level splitting and proxy quality.
+
+The pool for supervised Registration is less direct. Mask-pair correspondence supports regional evaluation, while reliable MRI deformation targets and safe labels for ambiguous, new or absent instances remain unverified. The 3,475 unresolved historical instances cannot serve as disappearance negatives by default. See the [frozen reference audit](E0_REFERENCE_AUDIT.md).
