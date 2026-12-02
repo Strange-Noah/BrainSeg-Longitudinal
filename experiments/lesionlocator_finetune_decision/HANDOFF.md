@@ -21,3 +21,15 @@ The E1 pilot matched the inventory's six pairs and 19 Strict proxies and archive
 - [E4 exact U-Net loading](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46764919458) runs on CPU in a credential-free child and records unique parameters. This probe uses inference configuration only.
 
 E2 needs complete candidate evidence before a propagation freeze. E3's formal GPU queue depends on that freeze and on equivalence within its technical smoke. The prior TrackNet results remain the historical comparator.
+
+## Receipt-based continuation
+
+[CPU continuation run](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46811264453) begins with an independent R2 audit. It verified 45 complete Strict Validation patient receipts and three E2 geometry pilot receipts. Extended Validation and both Train calibrations completed through the missing-only queues. The [E1 aggregate](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46811264453/job/143223878544) independently validated 335 Strict and 18 Extended-only Validation identities and both 12-pair Train calibration views.
+
+- [E0 reference audit](E0_REFERENCE_AUDIT.md) documents the aggregate cohort and proxy denominators.
+- [E1 registration potential](E1_REGISTRATION_POTENTIAL.md) documents the observed Oracle scores and patient-bootstrap intervals.
+- [E2 candidate selection and P* freeze](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46812057300) checks the complete upstream receipt before evaluating any selected image-only candidate.
+- [E3 exact source registration](https://github.com/Strange-Noah/BrainSeg-Longitudinal/pull/72) uses a distinct private notebook and a free-only allowance from the current Kaggle period. [Bridge activation](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46813699362) recorded the allowance and the P* dependency. The existing scheduled bridge dispatches only on a complete, checksummed P* freeze. The technical smoke and formal U0–U6 run in the same eligible session.
+- [E4 static audit](E4_STATIC_AUDIT.md) contains the independently verified U-Net build, licensing and parameter-memory estimate. [Registration static probe](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46814056287) separately verifies official Registration construction and storage.
+
+A scheduled collector checks SHA-256 on each newly committed patient archive, verifies all denominators and writes the final aggregate evidence after the provider reaches terminal status. Patient-specific results remain in private R2. Public GitHub reports present aggregate research evidence only.
