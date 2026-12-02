@@ -13,3 +13,9 @@
 The E2 selector uses the checksummed E0/E1 receipts and all 114 signed-off geometric pairs. E3 technical equivalence is verified in the same GPU execution that runs formal inference. That smoke compares the concatenated MRI and prompt, padding, local and embedded logits, and the native binary mask. The collector independently verifies patient archive SHA-256 and the formal 45/159/114 and common 38/98 denominators. Final GPU evidence attaches after those execution receipts exist.
 
 [Reference audit](E0_REFERENCE_AUDIT.md) · [Registration potential](E1_REGISTRATION_POTENTIAL.md) · [Static compatibility](E4_STATIC_AUDIT.md) · [Execution handoff](HANDOFF.md)
+
+## Initial GPU acceptance
+
+The initial supervision covered 11 minutes 11 seconds from the first formal CUDA forward. Both T4 workers ran formal inference. The same-session smoke matched the official concatenated input exactly, had zero maximum embedded-logit difference, and produced identical native binary masks. The [independent smoke recovery](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46822987488) verified its SHA-256.
+
+One patient and three follow-up pairs reached durable R2 storage during the initial window. The [independent formal readback](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46824284858) verified that archive. The sampled logs contained no numerical or OOM errors. Live log access had intermittent connection errors. The [scheduled private recovery](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/workflows/kaggle-benchmark.yml) handles subsequent archives and terminal coverage.
