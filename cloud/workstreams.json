@@ -51,7 +51,7 @@
   },
   "lesionlocator-decision-execution": {
     "branch": "model/longitudinal-tracking",
-    "source_sha": "1d191ebb242ea8011d9868e1b021023fb6ac30a4",
+    "source_sha": "041cd0b9b0add3809bbd0871c89ee4d23159d08e",
     "authorized_actor": "Strange-Noah",
     "entrypoint": "experiments.lesionlocator_finetune_decision.decision_export",
     "dataset": "mathewzhou/novo-lesionlocator-decision-input",
