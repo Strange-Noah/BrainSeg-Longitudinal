@@ -39,9 +39,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        workstream: ${{ fromJSON(github.event_name == 'schedule' && '["unet25d","lesionlocator"]' || format('["{0}"]', inputs.workstream)) }}
+        workstream: ${{ fromJSON(github.event_name == 'schedule' && '["unet25d","lesionlocator","lesionlocator-decision-gpu"]' || format('["{0}"]', inputs.workstream)) }}
     concurrency:
-      group: ${{ matrix.workstream == 'lesionlocator' && 'novo-private-kaggle-lesionlocator' || 'novo-private-kaggle-bridge' }}
+      group: ${{ matrix.workstream == 'lesionlocator-decision-gpu' && 'novo-private-kaggle-lesionlocator-decision' || matrix.workstream == 'lesionlocator' && 'novo-private-kaggle-lesionlocator' || 'novo-private-kaggle-bridge' }}
       cancel-in-progress: false
     environment: tcia-verification
     runs-on: ubuntu-24.04
@@ -76,10 +76,10 @@ jobs:
       - if: steps.route.outputs.enabled == 'true'
         run: python -m pip install -q kaggle==2.2.4 -r cloud/requirements.txt
       - name: LesionLocator CPU publisher dependencies
-        if: steps.route.outputs.enabled == 'true' && matrix.workstream == 'lesionlocator'
+        if: steps.route.outputs.enabled == 'true' && startsWith(matrix.workstream, 'lesionlocator')
         run: python -m pip install -q -r experiments/lesionlocator_benchmark/checkpoint-requirements.txt
       - name: CPU publisher and preparation dependencies
-        if: steps.route.outputs.enabled == 'true' && matrix.workstream != 'lesionlocator'
+        if: steps.route.outputs.enabled == 'true' && !startsWith(matrix.workstream, 'lesionlocator')
         run: |
           python -m pip install -q torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -q -r experiments/unet25d/requirements.txt

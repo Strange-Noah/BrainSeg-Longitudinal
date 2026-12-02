@@ -78,5 +78,15 @@
     "kernel": "mathewzhou/novo-lesionlocator-decision",
     "auto_recover": false,
     "formal_enabled": false
+  },
+  "lesionlocator-decision-gpu": {
+    "branch": "model/longitudinal-tracking",
+    "source_sha": "8675d4587e5bebdf6b07c46e5f3836233b1d77d3",
+    "authorized_actor": "Strange-Noah",
+    "entrypoint": "experiments.lesionlocator_finetune_decision.decision_dispatch",
+    "dataset": "mathewzhou/novo-lesionlocator-decision-input",
+    "kernel": "mathewzhou/novo-lesionlocator-decision",
+    "auto_recover": true,
+    "formal_enabled": false
   }
 }
