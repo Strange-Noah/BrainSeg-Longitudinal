@@ -64,3 +64,7 @@ The sole GPU execution reached Kaggle COMPLETE. Independent SHA-256 collection v
 - [Final scientific summary](FINAL_SUMMARY.md)
 
 The terminal receipt prevents future submissions under this campaign. The registry still retains the scheduled recovery route and formal remains disabled. The paired historical bypass interval, final diagnostic plots and explicit full-prefix archive anomaly audit await the reviewed supplemental export.
+
+## Supplemental runtime verification
+
+[PR #76](https://github.com/Strange-Noah/BrainSeg-Longitudinal/pull/76) was integrated at the owner-approved revision. The [supplemental CPU run](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46879130345) stopped before accessing archives because an indirect import required the Kaggle client. [PR #77](https://github.com/Strange-Noah/BrainSeg-Longitudinal/pull/77) replaces that dependency with the existing R2 SHA-256 verifier and passed required CI. Protected registration of the corrected source is pending. The completed provider session, verified formal cohort, and the accepted P*=L0 decision stand. The paired bypass interval, paired U6 figure and formal-prefix anomaly audit await the corrected CPU run.

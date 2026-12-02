@@ -45,3 +45,7 @@ The terminal receipt prevents future submissions under this campaign. The regist
 - Final patient archive SHA-256 `9f762266e7ed71ad39432df7394f8efc9c133a1c861ab4888963ad4970da3cac`.
 
 [Frozen propagation](PROPAGATION_FREEZE.json) · [Configuration](CONFIG.json)
+
+## Supplemental runtime verification
+
+[PR #76](https://github.com/Strange-Noah/BrainSeg-Longitudinal/pull/76) was integrated at the owner-approved revision. The [supplemental CPU run](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46879130345) stopped before accessing archives because an indirect import required the Kaggle client. [PR #77](https://github.com/Strange-Noah/BrainSeg-Longitudinal/pull/77) replaces that dependency with the existing R2 SHA-256 verifier and passed required CI. Protected registration of the corrected source is pending. The completed provider session, verified formal cohort, and the accepted P*=L0 decision stand. The paired bypass interval, paired U6 figure and formal-prefix anomaly audit await the corrected CPU run.
