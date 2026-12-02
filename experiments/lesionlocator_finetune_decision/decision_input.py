@@ -21,7 +21,7 @@ from .reference import CONFIG, CONFIG_SHA, prefix, read_private
 from .resume import E0, E2_PILOT, geometry_existing, inventory, prior_oracle, read_e0, read_optional, root
 
 GEO_SOURCE = "fd09092babbe0b3e6b83f9e7c7201df317042a7f"
-PSTAR_SOURCE = "a4ef3ec8fc6456a1075c5d4abb1ca3870ae03294"
+PSTAR_SOURCE = "ccb85caeb932699aaac889385d1c6d88c9fb6c44"
 
 
 def propagation(client, bucket):
