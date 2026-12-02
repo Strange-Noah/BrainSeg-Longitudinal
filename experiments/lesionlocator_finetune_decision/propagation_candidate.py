@@ -1,6 +1,7 @@
 """Use the existing Train evidence to constrain one image-only candidate."""
 from collections import Counter
 import json
+from pathlib import Path
 import os
 import tempfile
 
@@ -19,6 +20,7 @@ from .registration import RigidSearch, fit, warp
 from .resume import E0, geometry_existing, inventory, prior_oracle, read_e0, read_optional, root, selection
 
 GAIN = .03
+CANDIDATE_SOURCE = 'a4ef3ec8fc6456a1075c5d4abb1ca3870ae03294'
 
 
 def choose(evidence):
@@ -112,9 +114,20 @@ def score_pair(search, category, old, new, old_visit, new_visit, pair, strict, e
             "candidate_union": evaluate(combined, labels_new > 0, newref.affine), "reference": reference}
 
 
+def selected_candidate(client, bucket):
+    frozen, digest = read_private(client, bucket, root(CANDIDATE_SOURCE)+"/E2/candidate.json")
+    if (frozen["source_sha"], frozen["config_sha256"]) != (CANDIDATE_SOURCE, CONFIG_SHA):
+        raise ValueError("Candidate freeze provenance mismatch")
+    evidence_source = frozen["prior_source_sha"]
+    evidence, checksum = read_private(client, bucket, root(evidence_source)+"/E2/geometry-summary.json")
+    if (checksum, evidence["e1_sha256"]) != (frozen["train_evidence_sha256"], frozen["e1_summary_sha256"]):
+        raise ValueError("Candidate freeze requires exactly the accepted Train evidence")
+    return frozen, digest
+
+
 def run_candidate(client, bucket, lo, hi):
     source = os.environ["NOVO_SOURCE_SHA"]
-    frozen, candidate_sha = read_private(client, bucket, root(source)+"/E2/candidate.json")
+    frozen, candidate_sha = selected_candidate(client, bucket)
     name = frozen["candidate"]
     if name == "L0":
         print(json.dumps({"candidate": name, "additional_registration": "not_triggered"}))
@@ -155,7 +168,7 @@ def run_candidate(client, bucket, lo, hi):
 
 def finalize(client, bucket):
     source = os.environ["NOVO_SOURCE_SHA"]
-    frozen, candidate_sha = read_private(client, bucket, root(source)+"/E2/candidate.json")
+    frozen, candidate_sha = selected_candidate(client, bucket)
     name = frozen["candidate"]
     evidence = None
     accepted = False
@@ -206,12 +219,16 @@ if __name__ == "__main__":
     evaluate_cmd.add_argument("first", type=int)
     evaluate_cmd.add_argument("stop", type=int)
     cmds.add_parser("freeze")
+    cmds.add_parser("verify")
     args = parser.parse_args()
     client, bucket = connect(output=True)
     if bucket != "novo-nordisk-pbl-outputs":
         raise ValueError("Expected private outputs bucket")
     if args.mode == "select":
         freeze_candidate(client, bucket, args.evidence_source)
+    elif args.mode == "verify":
+        accepted, digest = selected_candidate(client, bucket)
+        print(json.dumps({"candidate": accepted["candidate"], "sha256": digest}, allow_nan=False))
     elif args.mode == "evaluate":
         if not 0 <= args.first < args.stop <= 45:
             parser.error("Invalid validation range")
