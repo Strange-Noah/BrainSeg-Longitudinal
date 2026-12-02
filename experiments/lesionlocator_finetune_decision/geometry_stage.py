@@ -105,7 +105,7 @@ def worker(folder):
     (folder/"result.json").write_text(json.dumps(results, default=baseline.json_scalar, allow_nan=False))
 
 
-def run(first, stop, e0_source):
+def run(first, stop, e0_source, select=None):
     source = os.environ["NOVO_SOURCE_SHA"]
     prepared = prefix(e0_source)
     out_key = prefix(source).removesuffix("/E0") + "/E2/geometry"
@@ -129,7 +129,7 @@ def run(first, stop, e0_source):
             raise ValueError("Official dataset definition differs from adapted freeze")
         with (root/"dataset.json").open("xb") as path:
             verify(writer, outputs, f"{assets.PREFIX}/{assets.MEMBERS[0]}", publication["dataset_sha256"], path)
-        for i in range(first, stop):
+        for i in range(first, stop) if select is None else select:
             patient, e0_digest = read_private(writer, outputs, f"{prepared}/validation/patient-{i:03}.json")
             accepted, _ = read_private(writer, outputs, f"{baseline_root}/patient-{i:02}.json")
             archive_key = f"{archive_root}/unit-{i:02}.tar.gz"
