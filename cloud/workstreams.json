@@ -71,7 +71,7 @@
   },
   "lesionlocator-decision-propagation": {
     "branch": "model/longitudinal-tracking",
-    "source_sha": "a4ef3ec8fc6456a1075c5d4abb1ca3870ae03294",
+    "source_sha": "ccb85caeb932699aaac889385d1c6d88c9fb6c44",
     "authorized_actor": "Strange-Noah",
     "entrypoint": "experiments.lesionlocator_finetune_decision.propagation_candidate",
     "dataset": "mathewzhou/novo-lesionlocator-decision-input",
@@ -81,7 +81,7 @@
   },
   "lesionlocator-decision-gpu": {
     "branch": "model/longitudinal-tracking",
-    "source_sha": "8675d4587e5bebdf6b07c46e5f3836233b1d77d3",
+    "source_sha": "0d15c4738bba0c316f21244a11c099e40ec5d3f2",
     "authorized_actor": "Strange-Noah",
     "entrypoint": "experiments.lesionlocator_finetune_decision.decision_dispatch",
     "dataset": "mathewzhou/novo-lesionlocator-decision-input",

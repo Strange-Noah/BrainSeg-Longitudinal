@@ -11,9 +11,9 @@ jobs:
     uses: ./.github/workflows/project-execute.yml
     with:
       workstream: lesionlocator-decision-propagation
-      source_sha: a4ef3ec8fc6456a1075c5d4abb1ca3870ae03294
+      source_sha: ccb85caeb932699aaac889385d1c6d88c9fb6c44
       entrypoint: experiments.lesionlocator_finetune_decision.propagation_candidate
-      arguments: '["select","fd09092babbe0b3e6b83f9e7c7201df317042a7f"]'
+      arguments: '["verify"]'
       requirements: experiments/lesionlocator_adaptation/requirements.txt
     secrets:
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -39,7 +39,7 @@ jobs:
     uses: ./.github/workflows/project-execute.yml
     with:
       workstream: lesionlocator-decision-propagation
-      source_sha: a4ef3ec8fc6456a1075c5d4abb1ca3870ae03294
+      source_sha: ccb85caeb932699aaac889385d1c6d88c9fb6c44
       entrypoint: experiments.lesionlocator_finetune_decision.propagation_candidate
       arguments: ${{ matrix.arguments }}
       requirements: experiments/lesionlocator_adaptation/requirements.txt
@@ -53,7 +53,7 @@ jobs:
     uses: ./.github/workflows/project-execute.yml
     with:
       workstream: lesionlocator-decision-propagation
-      source_sha: a4ef3ec8fc6456a1075c5d4abb1ca3870ae03294
+      source_sha: ccb85caeb932699aaac889385d1c6d88c9fb6c44
       entrypoint: experiments.lesionlocator_finetune_decision.propagation_candidate
       arguments: '["freeze"]'
       requirements: experiments/lesionlocator_adaptation/requirements.txt
