@@ -73,3 +73,7 @@ The terminal receipt prevents future submissions under this campaign. Formal exe
 The [independent supplemental CPU export](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46881666601) audited the exact E3 `formal/` prefix. It found the expected 45 patient archives and 45 companion receipts, with 45 unique archive SHA-256 values, zero missing or unexpected keys, zero orphaned formal objects and zero remaining formal patients. The broader campaign namespace also contains smoke, input, diagnostic, submission, budget, and report records. The formal-prefix anomaly check did not enumerate or certify that entire namespace. The separate terminal and diagnostic checks verified their named receipts.
 
 The owner accepted the scientific conclusion. No additional experiment, notebook or model update remains scheduled for this workstream.
+
+## Governance closure
+
+[Protected governance merge](https://github.com/Strange-Noah/BrainSeg-Longitudinal/commit/590671bf96dd35032ad5488b6e63dbc3e6e8bf93) changes only `lesionlocator-decision-gpu.auto_recover` to `false`. The exact GPU source registration and `formal_enabled=false` are preserved. The two merged review branches were automatically removed, and their commits are reachable from `main`. The CPU export source remains reachable from the longitudinal workstream. E3 reached Kaggle COMPLETE, the verification and export jobs ended, and the formal compute queue is empty.
