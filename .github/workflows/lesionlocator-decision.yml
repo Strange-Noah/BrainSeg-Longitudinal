@@ -15,7 +15,11 @@ jobs:
       entrypoint: experiments.lesionlocator_finetune_decision.resume
       arguments: '["audit"]'
       requirements: experiments/lesionlocator_adaptation/requirements.txt
-    secrets: inherit
+    secrets:
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_OUTPUT_ACCESS_KEY_ID: ${{ secrets.R2_OUTPUT_ACCESS_KEY_ID }}
+      R2_OUTPUT_SECRET_ACCESS_KEY: ${{ secrets.R2_OUTPUT_SECRET_ACCESS_KEY }}
   oracle:
     needs: verify_receipts
     strategy:
@@ -35,7 +39,11 @@ jobs:
       entrypoint: experiments.lesionlocator_finetune_decision.resume
       arguments: ${{ matrix.arguments }}
       requirements: experiments/lesionlocator_adaptation/requirements.txt
-    secrets: inherit
+    secrets:
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_OUTPUT_ACCESS_KEY_ID: ${{ secrets.R2_OUTPUT_ACCESS_KEY_ID }}
+      R2_OUTPUT_SECRET_ACCESS_KEY: ${{ secrets.R2_OUTPUT_SECRET_ACCESS_KEY }}
   geometry:
     needs: verify_receipts
     strategy:
@@ -57,7 +65,11 @@ jobs:
       entrypoint: experiments.lesionlocator_finetune_decision.resume
       arguments: ${{ matrix.arguments }}
       requirements: experiments/lesionlocator_adaptation/spatial-requirements.txt
-    secrets: inherit
+    secrets:
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_OUTPUT_ACCESS_KEY_ID: ${{ secrets.R2_OUTPUT_ACCESS_KEY_ID }}
+      R2_OUTPUT_SECRET_ACCESS_KEY: ${{ secrets.R2_OUTPUT_SECRET_ACCESS_KEY }}
   aggregate_oracles:
     needs: oracle
     uses: ./.github/workflows/project-execute.yml
@@ -67,7 +79,11 @@ jobs:
       entrypoint: experiments.lesionlocator_finetune_decision.resume
       arguments: '["aggregate"]'
       requirements: experiments/lesionlocator_adaptation/requirements.txt
-    secrets: inherit
+    secrets:
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_OUTPUT_ACCESS_KEY_ID: ${{ secrets.R2_OUTPUT_ACCESS_KEY_ID }}
+      R2_OUTPUT_SECRET_ACCESS_KEY: ${{ secrets.R2_OUTPUT_SECRET_ACCESS_KEY }}
   aggregate_propagation:
     needs: [aggregate_oracles, geometry]
     uses: ./.github/workflows/project-execute.yml
@@ -77,4 +93,8 @@ jobs:
       entrypoint: experiments.lesionlocator_finetune_decision.propagation_summary
       arguments: '[]'
       requirements: experiments/lesionlocator_adaptation/requirements.txt
-    secrets: inherit
+    secrets:
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_OUTPUT_ACCESS_KEY_ID: ${{ secrets.R2_OUTPUT_ACCESS_KEY_ID }}
+      R2_OUTPUT_SECRET_ACCESS_KEY: ${{ secrets.R2_OUTPUT_SECRET_ACCESS_KEY }}

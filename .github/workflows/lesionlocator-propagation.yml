@@ -1,0 +1,64 @@
+name: LesionLocator propagation selection
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lesionlocator-decision-cpu
+  cancel-in-progress: false
+jobs:
+  select_candidate:
+    uses: ./.github/workflows/project-execute.yml
+    with:
+      workstream: lesionlocator-decision-propagation
+      source_sha: a4ef3ec8fc6456a1075c5d4abb1ca3870ae03294
+      entrypoint: experiments.lesionlocator_finetune_decision.propagation_candidate
+      arguments: '["select","fd09092babbe0b3e6b83f9e7c7201df317042a7f"]'
+      requirements: experiments/lesionlocator_adaptation/requirements.txt
+    secrets:
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_OUTPUT_ACCESS_KEY_ID: ${{ secrets.R2_OUTPUT_ACCESS_KEY_ID }}
+      R2_OUTPUT_SECRET_ACCESS_KEY: ${{ secrets.R2_OUTPUT_SECRET_ACCESS_KEY }}
+  confirm_candidate:
+    needs: select_candidate
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        arguments:
+          - '["evaluate", "0", "5"]'
+          - '["evaluate", "5", "10"]'
+          - '["evaluate", "10", "15"]'
+          - '["evaluate", "15", "20"]'
+          - '["evaluate", "20", "25"]'
+          - '["evaluate", "25", "30"]'
+          - '["evaluate", "30", "35"]'
+          - '["evaluate", "35", "40"]'
+          - '["evaluate", "40", "45"]'
+    uses: ./.github/workflows/project-execute.yml
+    with:
+      workstream: lesionlocator-decision-propagation
+      source_sha: a4ef3ec8fc6456a1075c5d4abb1ca3870ae03294
+      entrypoint: experiments.lesionlocator_finetune_decision.propagation_candidate
+      arguments: ${{ matrix.arguments }}
+      requirements: experiments/lesionlocator_adaptation/requirements.txt
+    secrets:
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_OUTPUT_ACCESS_KEY_ID: ${{ secrets.R2_OUTPUT_ACCESS_KEY_ID }}
+      R2_OUTPUT_SECRET_ACCESS_KEY: ${{ secrets.R2_OUTPUT_SECRET_ACCESS_KEY }}
+  freeze:
+    needs: confirm_candidate
+    uses: ./.github/workflows/project-execute.yml
+    with:
+      workstream: lesionlocator-decision-propagation
+      source_sha: a4ef3ec8fc6456a1075c5d4abb1ca3870ae03294
+      entrypoint: experiments.lesionlocator_finetune_decision.propagation_candidate
+      arguments: '["freeze"]'
+      requirements: experiments/lesionlocator_adaptation/requirements.txt
+    secrets:
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_OUTPUT_ACCESS_KEY_ID: ${{ secrets.R2_OUTPUT_ACCESS_KEY_ID }}
+      R2_OUTPUT_SECRET_ACCESS_KEY: ${{ secrets.R2_OUTPUT_SECRET_ACCESS_KEY }}
