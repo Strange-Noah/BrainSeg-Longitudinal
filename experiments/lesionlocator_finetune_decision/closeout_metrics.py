@@ -2,17 +2,17 @@
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import json
+import tarfile
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, TemporaryFile
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from cloud.storage import put_once
+from cloud.storage import put_once, verify
 from experiments.lesionlocator_benchmark.final_report import union
-from .decision_collect import collect_archive
 from .geometry_stage import ADAPTED_SOURCE
 from .propagation_summary import boot
 from .reference import CONFIG
@@ -22,7 +22,15 @@ def historical(client, bucket, patient):
     index = patient["index"]
     key = ("novo-nordisk/experiments/lesionlocator/adapted/"
            f"{CONFIG['plans_sha256']}/{ADAPTED_SOURCE}/formal/unit-{index:02}.tar.gz")
-    record, _ = collect_archive(client, bucket, key)
+    with client.get_object(Bucket=bucket, Key=key + ".receipt.json")["Body"] as body:
+        receipt = json.load(body)
+    with TemporaryFile() as archive:
+        verify(client, bucket, key, receipt["sha256"], archive)
+        if archive.tell() != receipt["bytes"]:
+            raise ValueError("Adapted comparator archive size mismatch")
+        archive.seek(0)
+        with tarfile.open(fileobj=archive, mode="r:gz") as bundle:
+            record = json.load(bundle.extractfile("report.json"))
     if (record["index"], record["source_sha"], record["plans_sha256"]) != (index, ADAPTED_SOURCE, CONFIG["plans_sha256"]):
         raise ValueError("Adapted comparator lineage mismatch")
     if len(patient["pairs"]) != len(record["pairs"]):
