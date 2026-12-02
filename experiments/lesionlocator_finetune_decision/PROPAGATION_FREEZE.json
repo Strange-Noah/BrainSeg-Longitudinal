@@ -1,0 +1,79 @@
+{
+    "candidate": {
+        "candidate": "local_rigid",
+        "candidate_config": {
+            "evaluations_per_level": 100,
+            "levels_mm": [
+                4.0,
+                2.0,
+                1.0
+            ],
+            "local_margin_mm": 15.0,
+            "max_points": 60000,
+            "rotation_limit_deg": 15.0,
+            "translation_limit_mm": 2.203746761361404
+        },
+        "config_sha256": "f9a10fea0cdf425a8b10a3d2e593586afaae61c21d3c3e8135f5aadee1d01052",
+        "e1_summary_sha256": "aa97f1b8bd268458a1386f2a1ec6a879322840551206ea7a978a5463b0b573ef",
+        "prior_source_sha": "fd09092babbe0b3e6b83f9e7c7201df317042a7f",
+        "reason": "Train per-lesion gain and residual displacement exceeding shared displacement",
+        "source_sha": "a4ef3ec8fc6456a1075c5d4abb1ca3870ae03294",
+        "train_evidence_sha256": "74b3bd5cad5f553a49c524bde3e39765a3d14a3348aa68546801c62155c5c9c4"
+    },
+    "candidate_sha256": "014c6d072d08aa88e866989567e5565938a638020273cfd83d9b609237ab8a05",
+    "complete": true,
+    "config_sha256": "f9a10fea0cdf425a8b10a3d2e593586afaae61c21d3c3e8135f5aadee1d01052",
+    "frozen_source_sha": "ccb85caeb932699aaac889385d1c6d88c9fb6c44",
+    "lower_recall_tolerance": 0.02,
+    "method": "L0",
+    "selected_candidate": false,
+    "validation": {
+        "coverage": {
+            "small_newly_disappeared": 0,
+            "small_restored": 0,
+            "strict_proxies": 335
+        },
+        "strict_effect": {
+            "ci95": [
+                0.0007571879056032145,
+                0.02912329841063726
+            ],
+            "delta": 0.015293229671371077,
+            "patients": 41
+        },
+        "validation_candidate": {
+            "abs_volume_error_mm3": 2220.242152330369,
+            "dice": 0.3424060255814296,
+            "empty_gt_fp": 18,
+            "fp": 636,
+            "fp_per_pair": 5.578947368421052,
+            "ground_truth_positive": 103,
+            "hd95_mm": 29.91002468126737,
+            "hd95_positive_defined": 99,
+            "matched": 386,
+            "pairs": 114,
+            "patient_macro_dice": 0.32801803129108775,
+            "positive_dice": 0.3304299700609997,
+            "positive_gt_fp": 618,
+            "sensitivity": 0.6465661641541038,
+            "truth": 597
+        },
+        "validation_l0": {
+            "abs_volume_error_mm3": 2220.1616278399492,
+            "dice": 0.3317365633830669,
+            "empty_gt_fp": 18,
+            "fp": 646,
+            "fp_per_pair": 5.666666666666667,
+            "ground_truth_positive": 103,
+            "hd95_mm": 30.030543051240404,
+            "hd95_positive_defined": 99,
+            "matched": 382,
+            "pairs": 114,
+            "patient_macro_dice": 0.31994389240781357,
+            "positive_dice": 0.3186210507346566,
+            "positive_gt_fp": 628,
+            "sensitivity": 0.6398659966499163,
+            "truth": 597
+        }
+    }
+}
