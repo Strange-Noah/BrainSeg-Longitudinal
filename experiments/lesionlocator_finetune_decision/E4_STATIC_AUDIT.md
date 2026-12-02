@@ -16,3 +16,15 @@ The pinned [tracking constructor](https://github.com/MIC-DKFZ/LesionLocator/blob
 The official repository includes [GPL v3](https://github.com/MIC-DKFZ/LesionLocator/blob/ef073baaa0dcba8dd036ec5a29f130db18c9d580/LICENSE). The [published weight record](https://zenodo.org/records/15174217) lists CC BY-NC-SA 4.0 in its [API metadata](https://zenodo.org/api/records/15174217). The frozen UCSD-BMETS-Longitudinal v1 [collection](https://www.cancerimagingarchive.net/collection/ucsd-bmets-longitudinal/) lists CC BY 4.0 and its dataset citation and TCIA usage policy. Project output remains private at patient and checkpoint level. Confirm applicable attribution, noncommercial use and share-alike terms before any future distribution of modified official weights.
 
 E4's scientific decision uses completed E0–E3 results.
+
+## Strict independent load
+
+The [CPU isolated U-Net load](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46764919458) loaded all expected official keys with exact shapes and dtypes from the SHA-verified fold 0 checkpoint. It constructed only the U-Net, with the frozen 96 × 256 × 256 patch, and recorded zero stored U-Net buffers. The unique parameters total 102,350,634, independent of duplicated state-dictionary aliases.
+
+| Module | Unique parameters | FP32 parameter bytes |
+|---|---:|---:|
+| Encoder | 90,297,440 | 361,189,760 |
+| Decoder excluding heads | 12,051,584 | 48,206,336 |
+| Segmentation heads | 1,610 | 6,440 |
+
+With the complete U-Net resident, base FP32 parameter, gradient and AdamW state estimates are approximately 390.46 MiB for heads only, 528.37 MiB for decoder plus heads, or 1,561.75 MiB for complete U-Net updates. These estimates leave out activations, deep-supervision logits, runtime workspace and per-device parallel-runtime overhead. The inference model uses no deep supervision. These values are lower bounds on training memory.

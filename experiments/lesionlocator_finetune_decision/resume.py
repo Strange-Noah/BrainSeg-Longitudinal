@@ -61,8 +61,8 @@ def oracle_key(revision, split, refs, index):
     return f"{root(revision)}/E1/{split}/{refs}/patient-{index:03}.json"
 
 
-def prior_oracle(client, bucket, split, refs, index, patient, digest, only_pair):
-    source = os.environ["NOVO_SOURCE_SHA"]
+def prior_oracle(client, bucket, split, refs, index, patient, digest, only_pair, source=None):
+    source = source or os.environ["NOVO_SOURCE_SHA"]
     revisions = [source, E1_PRIOR]
     if split == "validation" and refs == "strict" and index < 3:
         revisions.append(E1_PILOT)
@@ -123,10 +123,10 @@ def batch(client, bucket, split, refs, first, stop, execute=True):
     return dict(count)
 
 
-def geometry_existing(client, bucket, index):
+def geometry_existing(client, bucket, index, extra=None):
     source = os.environ["NOVO_SOURCE_SHA"]
     patient, digest = inventory(client, bucket, "validation", index)
-    for revision in dict.fromkeys((source, E2_PILOT)):
+    for revision in dict.fromkeys(filter(None, (source, extra, E2_PILOT))):
         item = read_optional(client, bucket, f"{root(revision)}/E2/geometry/patient-{index:03}.json")
         if item is None:
             continue
