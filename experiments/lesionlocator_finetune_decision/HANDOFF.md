@@ -33,3 +33,11 @@ E2 needs complete candidate evidence before a propagation freeze. E3's formal GP
 - [E4 static audit](E4_STATIC_AUDIT.md) contains the independently verified U-Net build, licensing and parameter-memory estimate. [Registration static probe](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46814056287) separately verifies official Registration construction and storage.
 
 A scheduled collector checks SHA-256 on each newly committed patient archive, verifies all denominators and writes the final aggregate evidence after the provider reaches terminal status. Patient-specific results remain in private R2. Public GitHub reports present aggregate research evidence only.
+
+## Frozen E3 execution
+
+Full E2 Validation selected **L0**. Local rigid yielded +0.0153 Strict reference-proxy macro Dice, below the frozen +0.03 criterion. [E2 report](E2_PROPAGATION_SELECTION.md) · [Frozen P*](PROPAGATION_FREEZE.json) · [Runtime-only startup correction](https://github.com/Strange-Noah/BrainSeg-Longitudinal/pull/74).
+
+The [private input publication](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/runs/46821719334) independently recovered package SHA-256 `f4faec570e13d9e8d3b382dcd788317d9266703ba377515b81418b9cd9c07b98` and submitted [the isolated Kaggle notebook](https://www.kaggle.com/code/mathewzhou/novo-lesionlocator-decision-46821719334). The lease expires 2026-12-03 14:01:19 Asia/Shanghai. The session cap is 33,058 seconds under the already registered free allowance. [Exact inference source](https://github.com/Strange-Noah/BrainSeg-Longitudinal/commit/0d15c4738bba0c316f21244a11c099e40ec5d3f2).
+
+Kaggle reported RUNNING on the first authenticated snapshot. CUDA forward, equivalence, formal coverage and independent archive recovery are tracked as distinct evidence. The [private recovery bridge](https://github.com/Strange-Noah/BrainSeg-Longitudinal/actions/workflows/kaggle-benchmark.yml) preserves an active execution, collects verified patient archives, and generates the aggregate reports after terminal coverage.
