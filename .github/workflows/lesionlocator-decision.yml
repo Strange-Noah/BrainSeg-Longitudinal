@@ -1,0 +1,80 @@
+name: LesionLocator decision study CPU continuation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lesionlocator-decision-cpu
+  cancel-in-progress: false
+jobs:
+  verify_receipts:
+    uses: ./.github/workflows/project-execute.yml
+    with:
+      workstream: lesionlocator-decision-resume
+      source_sha: fd09092babbe0b3e6b83f9e7c7201df317042a7f
+      entrypoint: experiments.lesionlocator_finetune_decision.resume
+      arguments: '["audit"]'
+      requirements: experiments/lesionlocator_adaptation/requirements.txt
+    secrets: inherit
+  oracle:
+    needs: verify_receipts
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        arguments:
+          - '["batch", "validation", "extended_only", "0", "15"]'
+          - '["batch", "validation", "extended_only", "15", "30"]'
+          - '["batch", "validation", "extended_only", "30", "45"]'
+          - '["batch", "train", "strict", "0", "12"]'
+          - '["batch", "train", "extended_only", "0", "12"]'
+    uses: ./.github/workflows/project-execute.yml
+    with:
+      workstream: lesionlocator-decision-resume
+      source_sha: fd09092babbe0b3e6b83f9e7c7201df317042a7f
+      entrypoint: experiments.lesionlocator_finetune_decision.resume
+      arguments: ${{ matrix.arguments }}
+      requirements: experiments/lesionlocator_adaptation/requirements.txt
+    secrets: inherit
+  geometry:
+    needs: verify_receipts
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        arguments:
+          - '["geometry", "3", "9"]'
+          - '["geometry", "9", "15"]'
+          - '["geometry", "15", "21"]'
+          - '["geometry", "21", "27"]'
+          - '["geometry", "27", "33"]'
+          - '["geometry", "33", "39"]'
+          - '["geometry", "39", "45"]'
+    uses: ./.github/workflows/project-execute.yml
+    with:
+      workstream: lesionlocator-decision-resume
+      source_sha: fd09092babbe0b3e6b83f9e7c7201df317042a7f
+      entrypoint: experiments.lesionlocator_finetune_decision.resume
+      arguments: ${{ matrix.arguments }}
+      requirements: experiments/lesionlocator_adaptation/spatial-requirements.txt
+    secrets: inherit
+  aggregate_oracles:
+    needs: oracle
+    uses: ./.github/workflows/project-execute.yml
+    with:
+      workstream: lesionlocator-decision-resume
+      source_sha: fd09092babbe0b3e6b83f9e7c7201df317042a7f
+      entrypoint: experiments.lesionlocator_finetune_decision.resume
+      arguments: '["aggregate"]'
+      requirements: experiments/lesionlocator_adaptation/requirements.txt
+    secrets: inherit
+  aggregate_propagation:
+    needs: [aggregate_oracles, geometry]
+    uses: ./.github/workflows/project-execute.yml
+    with:
+      workstream: lesionlocator-decision-resume
+      source_sha: fd09092babbe0b3e6b83f9e7c7201df317042a7f
+      entrypoint: experiments.lesionlocator_finetune_decision.propagation_summary
+      arguments: '[]'
+      requirements: experiments/lesionlocator_adaptation/requirements.txt
+    secrets: inherit
