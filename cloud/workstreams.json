@@ -68,5 +68,15 @@
     "kernel": "mathewzhou/novo-lesionlocator-decision",
     "auto_recover": false,
     "formal_enabled": false
+  },
+  "lesionlocator-decision-propagation": {
+    "branch": "model/longitudinal-tracking",
+    "source_sha": "a4ef3ec8fc6456a1075c5d4abb1ca3870ae03294",
+    "authorized_actor": "Strange-Noah",
+    "entrypoint": "experiments.lesionlocator_finetune_decision.propagation_candidate",
+    "dataset": "mathewzhou/novo-lesionlocator-decision-input",
+    "kernel": "mathewzhou/novo-lesionlocator-decision",
+    "auto_recover": false,
+    "formal_enabled": false
   }
 }

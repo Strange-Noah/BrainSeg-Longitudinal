@@ -1,6 +1,15 @@
 name: Authorized project CPU execution
 on:
   workflow_call:
+    secrets:
+      R2_ACCESS_KEY_ID:
+        required: false
+      R2_SECRET_ACCESS_KEY:
+        required: false
+      R2_OUTPUT_ACCESS_KEY_ID:
+        required: false
+      R2_OUTPUT_SECRET_ACCESS_KEY:
+        required: false
     inputs:
       workstream:
         type: string
