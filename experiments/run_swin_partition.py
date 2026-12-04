@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 
 import numpy as np
+import nibabel as nib
 
 from experiments.swin_unetr_common import cached_acquisition_support
 from research.dataset import Dataset as BMETSDataset
@@ -42,7 +43,10 @@ def main():
 
     split_path = Path("protocol/v1/patients.csv")
     split_sha = hashlib.sha256(split_path.read_bytes()).hexdigest()
-    predict = getattr(importlib.import_module("experiments.swin_unetr"), "predict")
+    predict_probabilities = getattr(
+        importlib.import_module("experiments.swin_unetr"),
+        "predict_probabilities",
+    )
     dataset = BMETSDataset(args.manifest, split_path, args.cache / "raw", args.partition)
     if not dataset.visits:
         raise RuntimeError(f"No visits found for {args.partition}")
@@ -62,7 +66,11 @@ def main():
             "reference": sample["reference"],
             "visit": sample["visit"],
         }
-        prediction = np.asarray(predict(predictor_input))
+        probability = np.asarray(
+            predict_probabilities(predictor_input), dtype=np.float32
+        )
+        # Match the prior argmax rule: exact class ties resolve to background.
+        prediction = (probability > 0.5).astype(np.uint8)
         target = np.asarray(sample["target"], dtype=np.uint8)
         reference = sample["reference"]
         if config.get("support_mask") in ("input", "output"):
@@ -74,8 +82,15 @@ def main():
                     f"MRI support mask excludes reference enhancing voxels in "
                     f"{row['exam_id']}; refusing a potentially truncated evaluation"
                 )
-        if prediction.shape != target.shape or not np.isin(prediction, [0, 1]).all():
-            raise ValueError(f"Invalid binary/original-grid prediction for {row['exam_id']}")
+        if (
+            probability.shape != target.shape
+            or not np.isfinite(probability).all()
+            or probability.min() < 0.0
+            or probability.max() > 1.0
+        ):
+            raise ValueError(
+                f"Invalid probability/original-grid prediction for {row['exam_id']}"
+            )
 
         metadata = {
             **provenance,
@@ -88,6 +103,13 @@ def main():
         }
         metrics = evaluate(prediction, target, reference.affine)
         export(prediction, reference, prediction_root / row["exam_id"], metadata)
+        probability_directory = prediction_root / row["exam_id"]
+        probability_header = reference.header.copy()
+        probability_header.set_data_dtype(np.float32)
+        nib.save(
+            nib.Nifti1Image(probability, reference.affine, probability_header),
+            probability_directory / "prob_enhancing.nii.gz",
+        )
         visit_rows.append({
             "patient_id": row["patient_id"],
             "exam_id": row["exam_id"],
@@ -99,7 +121,7 @@ def main():
             f"hd95_mm={metrics['hd95_mm']}",
             flush=True,
         )
-        del sample, predictor_input, prediction, target
+        del sample, predictor_input, prediction, probability, target
 
     patients = patient_aggregates(visit_rows)
     metric_names = [

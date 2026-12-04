@@ -6,7 +6,7 @@ _MODEL = None
 _MODEL_KEY = None
 
 
-def predict(sample):
+def predict_probabilities(sample):
     global _MODEL, _MODEL_KEY
     import os
     import numpy as np
@@ -57,7 +57,19 @@ def predict(sample):
                 (roi, roi, roi), 1, model, overlap=0.25,
                 sw_device=device, **kwargs
             )
-    prediction = logits.argmax(1)[0].cpu().numpy().astype(np.uint8)
+    probability = (
+        torch.softmax(logits.float(), dim=1)[0, 1]
+        .cpu()
+        .numpy()
+        .astype(np.float32)
+    )
     if support is not None:
-        prediction[~support] = 0
-    return prediction
+        probability[~support] = 0.0
+    return probability
+
+
+def predict(sample):
+    """Return the standard binary mask using the 0.5 probability threshold."""
+    probability = predict_probabilities(sample)
+    # Strict comparison preserves argmax's background choice on an exact tie.
+    return (probability > 0.5).astype("uint8")
