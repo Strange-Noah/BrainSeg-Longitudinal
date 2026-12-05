@@ -143,17 +143,19 @@ Environment used:
 
 ## Weights
 
-The weights are not in GitHub. They are in the private outputs bucket `novo-nordisk-pbl-outputs` under `novo-nordisk/checkpoints/metseg-hrnet25d-v3tri-kaile-20261205/`. `weights_manifest.json` lists each object with its byte size and SHA-256:
+The weights are not in GitHub. They are in a private Google Drive folder owned by Kaile, `metseg-hrnet25d-v3tri-kaile-20261205`. Ask Kaile for access; the link is not published here.
+
+The folder holds:
 
 - the four stage-1 checkpoints;
-- the anatomy-pretraining initialisation.
+- the anatomy-pretraining initialisation;
+- `SHA256SUMS` and a short `README.txt`.
 
-Each file is a PyTorch dict with `state_dict`, `epoch`, `config_sha256` and the label or class metadata. Load it with `torch.load(path, map_location="cpu", weights_only=False)`. Check the SHA-256 after download.
+`weights_manifest.json` lists every file with its byte size and SHA-256. Each file is a PyTorch dict with `state_dict`, `epoch`, `config_sha256` and the label or class metadata. Load it with `torch.load(path, map_location="cpu", weights_only=False)`.
 
-```sh
-aws s3 cp --endpoint-url "$AWS_ENDPOINT_URL_S3" --profile <your-reader-profile> \
-  s3://novo-nordisk-pbl-outputs/novo-nordisk/checkpoints/metseg-hrnet25d-v3tri-kaile-20261205/ ./weights/ --recursive
-```
+Check the files after download with `sha256sum -c SHA256SUMS`, or `certutil -hashfile <file> SHA256` on Windows.
+
+The weights are not in the R2 outputs bucket yet, because write access is not set up.
 
 ## Provenance and redactions
 
