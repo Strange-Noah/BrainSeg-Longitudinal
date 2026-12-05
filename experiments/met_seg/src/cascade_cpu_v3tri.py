@@ -7,7 +7,7 @@ rule are chosen to maximise that half's patient-macro Dice; the frozen choice is
 patient is scored once per seed; reported Dice = mean over seeds of the patient-macro Dice.
 
 Methods
-  base_fixed   peak >= 0.85, abs0.3 (must give the recorded baseline, not cross-fitted)
+  base_fixed   peak >= 0.85, abs0.3 (must give 0.5523, not cross-fitted)
   base_cv      peak threshold and boundary rule cross-tuned (thresholds only)
   clf_<model>  classifier score threshold and boundary rule cross-tuned (logistic, gbm)
 

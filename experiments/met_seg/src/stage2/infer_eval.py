@@ -5,12 +5,12 @@
           probability = mean over its tiles) and, per boundary rule, predicted / true-positive voxel counts:
             f<t>  stage-1 boundary: fused >= t inside the candidate component (t = 0.3 ... 0.7)
             r<t>  refined boundary: refiner seg probability >= t inside the candidate's region (t = 0.3 ... 0.7)
-          --baseline: no model, f-rules only (CPU self-test; must reproduce the recorded baseline for peak >= 0.85, f0.3).
+          --baseline: no model, f-rules only (CPU self-test; must reproduce 0.5523 for peak >= 0.85, f0.3).
           Output: <out>/visits/<exam>.npz
   score   Patient-macro Dice for keep(score >= t) x rule. Honest estimate = the team cross-tuning used for every
           headline number: R seeds x 2-fold patient halves, choose (score threshold, rule) on one half, apply to the
           other; reported = mean over seeds of the patient-macro Dice (min size 0, thresholds only). Methods:
-            base   peak + f-rules     (must match cascade_cpu_v3tri base_cv with the same seeds)
+            base   peak + f-rules     (must match cascade_cpu_v3tri base_cv 0.5439 with the same seeds)
             cls_f  cls  + f-rules     (classification only)
             peak_r peak + r-rules     (boundary only)
             cls_r  cls  + r-rules     (both)

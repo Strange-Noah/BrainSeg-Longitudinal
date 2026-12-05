@@ -2,7 +2,7 @@
 
 Owner: Kaile (CNN workstream). Task: binary enhancing tissue, raw label 3. This folder shares the model code, architecture, hyperparameters, provenance hashes and the private location of the trained weights. It is a development snapshot of a model trained on a local RTX 4090, outside the shared `research.run_visit` adapter path.
 
-Validation metrics are deliberately not published here. They are shared privately within the team. The test partition has not been used.
+Aggregate validation results are in [RESULTS.md](RESULTS.md). The test partition has not been used.
 
 ## Data and split
 
@@ -151,10 +151,9 @@ aws s3 cp --endpoint-url "$AWS_ENDPOINT_URL_S3" --profile <your-reader-profile> 
 - **Training-time hash.** The same value appears in `code_sha256` of the run configs.
 - **Hash of the copy here.**
 
-They differ only where something was redacted for the public repository:
+They differ only where exam IDs were redacted. All redactions for the public repository:
 
 - Literal exam IDs in self-test code and comments were replaced by `<train-exam-N>`. The mapping is kept privately.
-- Validation values used as reproduction checks were removed. `ensemble_views.py` reads its check value from `METSEG_V3_RECORDED_BEST`.
 - Exam-ID lists in the run configs were replaced by their count and SHA-256, and absolute local paths by `<workspace>/`.
 
 Nothing else was changed.

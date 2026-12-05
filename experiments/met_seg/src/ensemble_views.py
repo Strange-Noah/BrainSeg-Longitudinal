@@ -15,7 +15,7 @@ combined on the native T1c grid, where the exporter and the evaluator work:
           scored with tune_postprocess.score_visit over the same grid as V3 (low x high x min size). Reports per
           source and over all sources: in-sample best and repeated 2-fold patient cross-tuning (the honest number).
           Member "v3" reads the existing V3 postprocess_v1 logits (key v3ens46_tta4, floor 0.2); the v3-only source
-          must reproduce V3's recorded in-sample best exactly.
+          must reproduce V3's in-sample best (0.5513) exactly.
   export  official masks + evaluator (HD95 included) for one SOURCE:LOW:HIGH:MINMM3.
 
 Usage:
@@ -29,7 +29,6 @@ import argparse
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from itertools import combinations
 import json
-import os
 from pathlib import Path
 import sys
 from time import perf_counter
@@ -46,8 +45,6 @@ from scipy import ndimage  # noqa: E402
 
 ENS = tp.RUNS / "ensemble_v1"
 FLOOR_P = 0.01
-# shared copy: validation values are not published in GitHub; supply the privately recorded value to run the check
-V3_RECORDED_BEST = float(os.environ.get("METSEG_V3_RECORDED_BEST", "nan"))
 V3_MEMBER = {"folder": tp.V3_DIR / "postprocess_v1" / "visits", "key": "v3ens46_tta4", "floor": tp.FLOOR_P}
 
 
@@ -311,8 +308,8 @@ def sweep(args):
     report["all_sources"] = family(list(range(len(configs))))
     if "v3" in members and members["v3"][1] == V3_MEMBER["key"]:
         best = report["sources"]["v3"]["in_sample_best"]
-        report["check_v3_reproduces_recorded_best"] = {"in_sample_best": best,
-                                                "ok": best["config"] == "v3:0.3:0.99:15" and best["dice"] == V3_RECORDED_BEST}
+        report["check_v3_reproduces_0.5513"] = {"in_sample_best": best,
+                                                "ok": best["config"] == "v3:0.3:0.99:15" and best["dice"] == 0.5513}
     (out / "sweep_summary.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(f"\n{'source':28s} {'plain0.5':>8s} {'in-sample':>9s} {'cross-tuned [p5,p95]':>24s}  FP")
     for source, r in report["sources"].items():
@@ -324,8 +321,8 @@ def sweep(args):
     print(f"{'ALL (source also tuned)':28s} {'':8s} {r['in_sample_best']['dice']:9.4f} {r['cross_tuned_dice_mean']:9.4f} "
           f"[{r['cross_tuned_dice_p05_p95'][0]:.4f},{r['cross_tuned_dice_p05_p95'][1]:.4f}]  "
           f"{r['cross_tuned_fp_mean']:.2f}   best {r['in_sample_best']['config']}")
-    if "check_v3_reproduces_recorded_best" in report:
-        print(f"check v3 alone reproduces the recorded V3 best: {report['check_v3_reproduces_recorded_best']['ok']}")
+    if "check_v3_reproduces_0.5513" in report:
+        print(f"check v3 alone reproduces V3 best 0.5513: {report['check_v3_reproduces_0.5513']['ok']}")
 
 
 # ============================================================================ export

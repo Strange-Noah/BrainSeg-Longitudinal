@@ -8,7 +8,7 @@ sweep_v3_cor_sag_rules/visits, floor 0.2) at >= LOW (0.3), with no peak rule. Pe
   outcome   P_<rule>, I_<rule>: predicted and true-positive voxels if the candidate is kept and cut by a boundary rule
             (abs t: fused >= t inside the candidate; rel r: fused >= max(LOW, r * peak)).
 Visit Dice for any keep/boundary choice = 2 sum I / (sum P + T) (empty-empty = 1); the baseline (keep peak >= 0.85,
-rule abs0.3) must reproduce the recorded baseline.
+rule abs0.3) must reproduce 0.5523.
 
     python diag_candidates_v3tri.py [--workers 6]   ->  sweep_v3_cor_sag_rules/candidates_v3tri.npz
 """
