@@ -171,8 +171,15 @@ They differ only where exam IDs were redacted. All redactions for the public rep
 
 Nothing else was changed.
 
+## Reproduction and team adapter
+
+- [REPRODUCE.md](REPRODUCE.md) explains how to rebuild the workspace from this branch, the private weights folder and the data, and how to check the results. The kit is in `src/kit/`.
+- `predict.py` is the `predict(sample)` entry point for `research.run_visit`.
+
+Both are pushed **before** their end-to-end verification. The CPU tests are running, and their results will be added to REPRODUCE.md.
+
 ## Not yet done
 
-- A `predict(sample)` adapter for `research.run_visit`, so Met-Seg exports through the shared prediction contract.
+- Verification of the reproduction kit and the adapter (running).
 - Stage-2 refiner results and weights.
 - The final retrain on all training visits and the single test evaluation.
