@@ -24,6 +24,17 @@ The backbone is Met-Seg HRNetV2-W32 2D from [JonOttesen/Met-Seg](https://github.
 - The upstream code has no licence file, so it is **not copied here**. Clone it at that commit and apply `src/hrnet2d_runtime.patch`. The patch removes an unused import and replaces `np.int` with `int`.
 - The upstream 2D weights are documented in `src/checkpoints/download.json` (SHA-256 `b88691d4…7508`). `src/verify_hrnet_w32.py` checks the patched model against them.
 
+Upstream references:
+
+| Item | Link |
+|---|---|
+| Repository | https://github.com/JonOttesen/Met-Seg |
+| 2D model and training definition | https://github.com/JonOttesen/Met-Seg/blob/main/hrnet2D.py |
+| Pretrained 2D checkpoint (`2d_model.pth`) | https://drive.google.com/file/d/1G9D11GNS7m5zpNMDaC5CXzMrLr4XqP_q/view |
+| Upstream conda environment | https://github.com/JonOttesen/Met-Seg/blob/main/environment.yml |
+
+The links point to upstream `main`. The pinned commit above is the version used here. Our runtime environment is listed under Reproducing; it differs from the upstream `environment.yml`.
+
 ### 2.5D input (40 channels)
 
 Each input is a stack of 5 neighbouring slices (offsets −2…+2) × 8 channels:
