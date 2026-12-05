@@ -48,8 +48,10 @@ def main():
         device = torch.device("cpu")
     else:
         device = torch.device("cuda", int(os.environ.get("METSEG_GPU_INDEX", "0")))
-        if not torch.cuda.is_bf16_supported():
-            raise SystemExit("the GPU has no bfloat16 support; set METSEG_DEVICE=cpu")
+        torch.cuda.set_device(device)
+        if torch.cuda.get_device_capability(device)[0] < 8:  # native bfloat16 needs Ampere (sm_80) or newer
+            raise SystemExit(f"{device} {torch.cuda.get_device_name(device)} has no native bfloat16; "
+                             "set METSEG_DEVICE=cpu")
     v3.install(str(run / "anatomy_not_used_at_inference"), "original", "none", device)
     perm = rv.PERMS[view]
     inverse = tuple(int(i) for i in np.argsort(perm))

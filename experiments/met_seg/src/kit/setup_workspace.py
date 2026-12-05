@@ -11,7 +11,7 @@ Inputs (none of them is modified):
 
 Result (links where possible, so nothing large is copied):
   <ws>/BrainTumour-CNNViT-Segmentation -> --repo      (the scripts import research/ and cloud/ from this name)
-  <ws>/tools/met_seg/                   copy of experiments/met_seg/src
+  <ws>/tools/met_seg/                   copy of experiments/met_seg/src (refreshed on every run)
   <ws>/tools/met_seg/upstream/          JonOttesen/Met-Seg at 59e9fad + hrnet2d_runtime.patch (cloned here)
   <ws>/data/UCSD-BMETS-Longitudinal/full_download/{UCSD-BMETS-Longitudinal,metadata} -> --data/...
   <ws>/data/UCSD-BMETS-Longitudinal/full_download/sha256_audit/sha256_manifest.tsv  (input bytes are checked)
@@ -106,8 +106,8 @@ def main():
     ws.mkdir(parents=True, exist_ok=True)
     link_dir(repo, ws / TEAM_DIR)
     tools = ws / "tools" / "met_seg"
-    if not tools.exists():
-        shutil.copytree(src, tools)
+    # refreshed on every run, so a workspace follows the checked-out branch (upstream/ and outputs are kept)
+    shutil.copytree(src, tools, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
 
     print("3/6 upstream Met-Seg at the pinned commit + compatibility patch")
     up = tools / "upstream"

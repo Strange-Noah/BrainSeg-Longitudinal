@@ -7,7 +7,9 @@ Needs a workspace built by experiments/met_seg/src/kit/setup_workspace.py (code,
   METSEG_PREVIOUS_ROOT  optional: folder with the raw release (<root>/BMETSxxxx_yy/...-t1c.nii.gz). The model uses the
                         T1c of the patient's preceding visit as an input; run_visit passes only the current visit, so
                         without this the previous-visit channel is zero, as it is for first visits. The reported results
-                        used the previous visit. Only the previous T1c image is read, never labels.
+                        used the previous visit. Only the previous T1c image is read, never labels. research.dataset
+                        caches files under hashed names, so point this at a copy of the release tree; a warning is
+                        printed for every visit predicted without it.
   METSEG_DEVICE         auto (default: CUDA GPU with bfloat16, else CPU) or cpu
   METSEG_GPU_INDEX      CUDA device index (default 0)
 
@@ -28,14 +30,25 @@ FLOORS = {"v3": 0.2, "cor": 0.01, "sag": 0.01}
 FUSED_FLOOR, LOW, HIGH = 0.2, 0.3, 0.85
 
 
+def _warn(message):
+    print(f"WARNING met_seg.predict: {message}", file=sys.stderr, flush=True)
+
+
 def _previous_t1c(visit):
     root = os.environ.get("METSEG_PREVIOUS_ROOT")
-    if not root:
-        return None, None
     patient, exam = visit["patient_id"], visit["exam_id"]
+    if not root:
+        _warn(f"{exam}: METSEG_PREVIOUS_ROOT is not set, so the previous-visit T1c channel is zero; for a follow-up "
+              "visit the prediction will differ from the reported pipeline")
+        return None, None
+    if not Path(root).is_dir():
+        raise FileNotFoundError(f"METSEG_PREVIOUS_ROOT is not a folder: {root}")
+    if not any(Path(root).glob(f"{patient}_*")):
+        _warn(f"{exam}: no folders for {patient} under METSEG_PREVIOUS_ROOT ({root}); previous-visit channel is zero")
+        return None, None
     earlier = sorted(p.name for p in Path(root).glob(f"{patient}_*") if p.is_dir() and p.name < exam)
     if not earlier:
-        return None, None
+        return None, None  # first visit: zero, as in training
     prev = earlier[-1]
     path = Path(root) / prev / f"{prev}-t1c.nii.gz"
     if not path.is_file():

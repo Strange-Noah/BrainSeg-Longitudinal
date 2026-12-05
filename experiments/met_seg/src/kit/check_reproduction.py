@@ -17,6 +17,7 @@ Over all 159 validation visits the patient-macro Dice is the fixed-configuration
 GPU (bf16) reruns should match per visit to ~1e-4; CPU float32 reruns differ slightly (|dDice| ~ 1e-3).
 """
 import argparse
+import re
 import csv
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -71,9 +72,14 @@ def macro(rows):
 
 
 def parse_member(text, floor):
-    folder, key = text.rsplit(":", 1)
+    folder, sep, key = text.rpartition(":")
+    if not sep or not folder or not key or "/" in key or "\\" in key or re.fullmatch(r"[A-Za-z]", folder):
+        raise SystemExit(f"expected FOLDER:KEY (e.g. ensemble_v1/v3ax/visits:v3axens_tta4), got {text!r}")
     folder = Path(folder)
-    return (folder if folder.is_absolute() else tp.RUNS / folder), key, floor
+    folder = folder if folder.is_absolute() else tp.RUNS / folder
+    if not folder.is_dir():
+        raise SystemExit(f"member folder not found: {folder}")
+    return folder, key, floor
 
 
 def main():

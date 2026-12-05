@@ -62,9 +62,9 @@ python kit/any_gpu.py tune_postprocess.py infer --v3-epochs 4 6 --no-v2
 python kit/any_gpu.py ensemble_views.py infer --member cor --run ../../outputs/met_seg/v4_z070_s5_e8_anatomy_coronal --epochs 8
 python kit/any_gpu.py ensemble_views.py infer --member sag --run ../../outputs/met_seg/v4_z070_s5_e6_anatomy_sagittal --epochs 6
 python kit/check_reproduction.py --reference ../../outputs/met_seg/reproduction/validation_fixed_config.csv
-python fusion_rules.py --members v3 cor sag --name sweep_v3_cor_sag_rules
+python fusion_rules.py --members v3 cor sag --name v3_cor_sag_rules        # -> ensemble_v1/sweep_v3_cor_sag_rules
 python stage_compare.py ../../outputs/met_seg/ensemble_v1/sweep_v3_cor_sag_rules --base v3
-python ensemble_views.py export --name v3-cor-sag_0.3_0.85_0 --config v3+cor+sag:0.3:0.85:0
+python ensemble_views.py export --name v3_cor_sag_rules --config v3+cor+sag:0.3:0.85:0   # --name = the sweep
 ```
 
 What each final step reproduces:

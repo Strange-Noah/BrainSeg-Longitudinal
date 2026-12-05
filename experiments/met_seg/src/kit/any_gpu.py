@@ -22,15 +22,25 @@ if len(sys.argv) < 2:
 if not torch.cuda.is_available():
     raise SystemExit("no CUDA device visible to PyTorch")
 CHOSEN = int(os.environ.get("METSEG_GPU_INDEX", "0"))
-if not torch.cuda.is_bf16_supported():
-    raise SystemExit(f"{torch.cuda.get_device_name(CHOSEN)} has no bfloat16 support; the scripts need it")
+if not 0 <= CHOSEN < torch.cuda.device_count():
+    raise SystemExit(f"METSEG_GPU_INDEX={CHOSEN}, but {torch.cuda.device_count()} CUDA device(s) are visible")
+torch.cuda.set_device(CHOSEN)
+if torch.cuda.get_device_capability(CHOSEN)[0] < 8:  # native bfloat16 needs Ampere (sm_80) or newer
+    raise SystemExit(f"cuda:{CHOSEN} {torch.cuda.get_device_name(CHOSEN)} has no native bfloat16; the scripts need it")
 _name = torch.cuda.get_device_name
 
 
+def _index(device):
+    if device is None:
+        return torch.cuda.current_device()
+    if isinstance(device, int):
+        return device
+    return torch.device(device).index or 0  # torch.device or "cuda:N" / "cuda"
+
+
 def get_device_name(device=None):
-    index = device.index if isinstance(device, torch.device) else device
     real = _name(device)
-    return f"{real} (used as RTX 4090 by kit/any_gpu.py)" if (index or 0) == CHOSEN else real
+    return f"{real} (used as RTX 4090 by kit/any_gpu.py)" if _index(device) == CHOSEN else real
 
 
 torch.cuda.get_device_name = get_device_name
