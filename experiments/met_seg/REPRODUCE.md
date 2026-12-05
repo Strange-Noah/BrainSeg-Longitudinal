@@ -77,9 +77,35 @@ What each final step reproduces:
 
 ## Tested
 
-On 2026-12-05 the quick check was run on CPU in a clean workspace. The workspace was built only from a fresh clone of this branch, the weights folder and the data; the result is below.
+Run on 2026-12-05 on Windows with an RTX 4090. Two kinds of test were done.
 
-**Pending.** The run started on 2026-12-05 and its result will be added here. Until then, treat this guide as untested.
+**Clean-room rebuild.** The workspace was built in a new folder with `setup_workspace.py`, from three things only:
+
+- a fresh `git clone` of this branch from GitHub;
+- the weights folder, byte-identical to the private Drive copy;
+- the TCIA release.
+
+Step 3 was then run on the first 2 validation visits, with all three members started through `kit/any_gpu.py`.
+
+| Check | Result |
+|---|---|
+| Each member at threshold 0.5 vs the masks its training run saved | 2/2 visits identical, voxel for voxel, for all three members |
+| `check_reproduction.py` vs the reference table | **MATCH** on both visits: identical Dice and identical predicted-voxel counts, max per-visit difference 0 |
+
+**Adapter.** `predict(sample)` was called on a follow-up validation visit, with the sample built exactly as `research.dataset.Dataset.load` builds it and `METSEG_PREVIOUS_ROOT` set.
+
+| Check | Result |
+|---|---|
+| Output format | uint8, values {0, 1}, on the T1c reference grid |
+| Mask vs the reported pipeline's mask | Identical: Dice 1.0000, 0 differing voxels |
+| Run time | 4.0 min on the GPU at a 0.6 duty cycle |
+
+**Not tested:**
+
+- a GPU other than the RTX 4090; `any_gpu.py` was exercised on the 4090 only;
+- Linux or macOS;
+- the R2 data path of `research.dataset`;
+- the full 159-visit run in step 4.
 
 ## Using Met-Seg in the team harness (`research.run_visit`)
 
@@ -93,7 +119,7 @@ It runs the same pipeline as the reported fixed configuration and returns a bina
 
 The model also takes the T1c of the patient's previous visit as an input, but `run_visit` passes only the current visit. Set `METSEG_PREVIOUS_ROOT` to the raw release folder and the adapter reads that previous T1c, as the reported results did. It reads only that image, never labels. Without the variable, the previous-visit channel is zero, as for a first visit, and predictions on follow-up visits will differ somewhat from the reported ones.
 
-**Status: not yet verified.** A test against the reported pipeline on a follow-up visit is running on CPU, and its result will be added here.
+**Status: verified** on a follow-up visit; the mask was identical to the reported pipeline's (see Tested). Each member honours an optional `<ws>/outputs/met_seg/gpu_duty.txt` duty cycle (for example `0.6`), which only adds sleeps.
 
 ## Known differences from the original machine
 

@@ -74,6 +74,11 @@ def main():
         model.load_state_dict(state["state_dict"], strict=True)
         model.deep_supervision = False
         models[f"m{e}"] = (model.to(device, memory_format=torch.channels_last).eval(), None)
+    if device.type == "cuda":  # optional GPU duty cycle from <ws>/outputs/met_seg/gpu_duty.txt (sleeps only)
+        from gpu_throttle import DutyController
+        controller = DutyController(1.0, 8, 18)
+        for model, _ in models.values():
+            model.register_forward_hook(lambda *_: controller.pace())
     volume = v2.load_volume_v2(case)
     logits = tp.infer_logits(volume, models, device, tta_on=True)
     tta = [logits[f"m{e}_tta4"] for e in epochs]

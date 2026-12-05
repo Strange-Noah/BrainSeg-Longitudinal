@@ -176,10 +176,10 @@ Nothing else was changed.
 - [REPRODUCE.md](REPRODUCE.md) explains how to rebuild the workspace from this branch, the private weights folder and the data, and how to check the results. The kit is in `src/kit/`.
 - `predict.py` is the `predict(sample)` entry point for `research.run_visit`.
 
-Both are pushed **before** their end-to-end verification. The CPU tests are running, and their results will be added to REPRODUCE.md.
+Both were verified on 2026-12-05 on an RTX 4090: a clean-room rebuild matched the reference table exactly, and the adapter's mask on a follow-up visit was identical to the reported pipeline's. Details are in REPRODUCE.md, under Tested.
 
 ## Not yet done
 
-- Verification of the reproduction kit and the adapter (running).
+- The full 159-visit reproduction run and a test on a GPU other than the RTX 4090.
 - Stage-2 refiner results and weights.
 - The final retrain on all training visits and the single test evaluation.
