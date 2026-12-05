@@ -1,0 +1,10 @@
+{
+  "checkpoint": "2d_model.pth",
+  "source": "https://drive.google.com/file/d/1G9D11GNS7m5zpNMDaC5CXzMrLr4XqP_q/view",
+  "upstream_repository": "https://github.com/JonOttesen/Met-Seg",
+  "upstream_commit": "59e9fad69a8a250c682b0dcb8d390714fb7982a1",
+  "bytes": 119337875,
+  "sha256": "b88691d42fe410eeb900a93235ce6b39588739af3adfc704dde7f8bb132e7508",
+  "checkpoint_format": "PyTorch ZIP",
+  "downloaded_utc": "2026-11-19T05:05:49.751366+00:00"
+}
