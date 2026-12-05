@@ -1,0 +1,53 @@
+{
+  "run_id": "metseg-hrnet25d-v3tri-kaile-20261205",
+  "bucket": "novo-nordisk-pbl-outputs",
+  "prefix": "novo-nordisk/checkpoints/metseg-hrnet25d-v3tri-kaile-20261205/",
+  "format": "PyTorch dict {config_sha256, epoch, attention_ratio|classes, positive_raw_label, state_dict}; torch.load(weights_only=False)",
+  "upstream_initialisation": {
+    "checkpoint": "2d_model.pth",
+    "source": "https://drive.google.com/file/d/1G9D11GNS7m5zpNMDaC5CXzMrLr4XqP_q/view",
+    "upstream_repository": "https://github.com/JonOttesen/Met-Seg",
+    "upstream_commit": "59e9fad69a8a250c682b0dcb8d390714fb7982a1",
+    "bytes": 119337875,
+    "sha256": "b88691d42fe410eeb900a93235ce6b39588739af3adfc704dde7f8bb132e7508",
+    "checkpoint_format": "PyTorch ZIP",
+    "downloaded_utc": "2026-11-19T05:05:49.751366+00:00"
+  },
+  "files": [
+    {
+      "object": "novo-nordisk/checkpoints/metseg-hrnet25d-v3tri-kaile-20261205/axial_v3_epoch04.pth",
+      "role": "stage-1 axial member (V3), epoch-ensemble part 1/2",
+      "bytes": 119341221,
+      "sha256": "dbf0ca08de25683543a4a0143f102feca47f7ee5cc6f41ac7a6f8475dc76c5d5",
+      "local_source": "outputs/met_seg/v3_combined_070mm/epoch_04/checkpoint.pth"
+    },
+    {
+      "object": "novo-nordisk/checkpoints/metseg-hrnet25d-v3tri-kaile-20261205/axial_v3_epoch06.pth",
+      "role": "stage-1 axial member (V3), epoch-ensemble part 2/2",
+      "bytes": 119341221,
+      "sha256": "3a1280622bb4ce362ff3a95f43d9bf651533e0859c31d4acc0d71069fae8df28",
+      "local_source": "outputs/met_seg/v3_combined_070mm/epoch_06/checkpoint.pth"
+    },
+    {
+      "object": "novo-nordisk/checkpoints/metseg-hrnet25d-v3tri-kaile-20261205/coronal_v4_epoch08.pth",
+      "role": "stage-1 coronal member",
+      "bytes": 119341221,
+      "sha256": "5241cde79012618429f77171268045b254d855c5bfb9904e0bd682f389533b21",
+      "local_source": "outputs/met_seg/v4_z070_s5_e8_anatomy_coronal/epoch_08/checkpoint.pth"
+    },
+    {
+      "object": "novo-nordisk/checkpoints/metseg-hrnet25d-v3tri-kaile-20261205/sagittal_v4_epoch06.pth",
+      "role": "stage-1 sagittal member",
+      "bytes": 119341221,
+      "sha256": "fc6ca5398dbf9ce5a45a91c0827d077ce87fc2cde51712abb0cb44cfcfcc9769",
+      "local_source": "outputs/met_seg/v4_z070_s5_e6_anatomy_sagittal/epoch_06/checkpoint.pth"
+    },
+    {
+      "object": "novo-nordisk/checkpoints/metseg-hrnet25d-v3tri-kaile-20261205/anatomy_pretrain_epoch15.pth",
+      "role": "initialisation of all three members (FastSurfer anatomy pretraining)",
+      "bytes": 119338061,
+      "sha256": "aa52a2aabbcc78ba9fc8763825e22fe7a7f5c18104b747f341a525a8c3c6679c",
+      "local_source": "outputs/met_seg/anatomy_pretrain_v1/epoch_15.pth"
+    }
+  ]
+}

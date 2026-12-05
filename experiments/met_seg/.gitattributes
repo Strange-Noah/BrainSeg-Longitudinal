@@ -1,0 +1,2 @@
+# Stored byte-for-byte so SOURCE_SHA256.txt and weights_manifest.json hashes reproduce on every checkout
+* -text

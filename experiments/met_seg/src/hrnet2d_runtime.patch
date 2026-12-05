@@ -1,0 +1,22 @@
+diff --git a/m_seg/models/HRNet/hrnet.py b/m_seg/models/HRNet/hrnet.py
+index b20207b..f6d0451 100644
+--- a/m_seg/models/HRNet/hrnet.py
++++ b/m_seg/models/HRNet/hrnet.py
+@@ -23,8 +23,6 @@ from ..blocks import (
+     Attention,
+     )
+ 
+-from ..UNetDecoder import UNetDecoder
+-
+ from ...logger import get_logger
+ 
+ logger = get_logger(name=__name__)
+@@ -532,7 +530,7 @@ class HighResolutionNet(nn.Module):
+         # Always make them since they are so small it doesn't really matter
+         self.deep_supervision_layers = nn.ModuleList(deep_supervision_layers)
+ 
+-        last_inp_channels = np.int(np.sum(pre_stage_channels))
++        last_inp_channels = int(np.sum(pre_stage_channels))
+ 
+         if self.ocr:
+             self.conv3x3_ocr = nn.Sequential(
