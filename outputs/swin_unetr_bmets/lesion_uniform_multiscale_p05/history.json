@@ -1,0 +1,233 @@
+[
+  {
+    "epoch": 1,
+    "train_loss_mean": 1.170107338447673,
+    "validation_patient_macro_dice": 0.08265606494392061,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 2,
+    "train_loss_mean": 0.9965519836776697,
+    "validation_patient_macro_dice": 0.16539741137447447,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 3,
+    "train_loss_mean": 0.9308492250081362,
+    "validation_patient_macro_dice": 0.0862279067409103,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 4,
+    "train_loss_mean": 0.8622307349146211,
+    "validation_patient_macro_dice": 0.1382188651586402,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 5,
+    "train_loss_mean": 0.8190619091106324,
+    "validation_patient_macro_dice": 0.11460546135763866,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 6,
+    "train_loss_mean": 0.7730501456330993,
+    "validation_patient_macro_dice": 0.139762617974728,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 7,
+    "train_loss_mean": 0.7298131250444271,
+    "validation_patient_macro_dice": 0.21021978506674333,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 8,
+    "train_loss_mean": 0.7079343941292399,
+    "validation_patient_macro_dice": 0.19037013024010152,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 9,
+    "train_loss_mean": 0.6683534047948372,
+    "validation_patient_macro_dice": 0.25021228528329453,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 10,
+    "train_loss_mean": 0.6912224671076833,
+    "validation_patient_macro_dice": 0.23052388526661136,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 11,
+    "train_loss_mean": 0.6816621185667393,
+    "validation_patient_macro_dice": 0.31099207870483103,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 12,
+    "train_loss_mean": 0.6510768822986064,
+    "validation_patient_macro_dice": 0.26559945183547506,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 13,
+    "train_loss_mean": 0.6460463077568976,
+    "validation_patient_macro_dice": 0.1923896126846195,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 14,
+    "train_loss_mean": 0.6613107430661253,
+    "validation_patient_macro_dice": 0.2143489517839902,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 15,
+    "train_loss_mean": 0.6599299863640009,
+    "validation_patient_macro_dice": 0.2569915008410997,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 16,
+    "train_loss_mean": 0.6401705986872595,
+    "validation_patient_macro_dice": 0.26680967397733807,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 17,
+    "train_loss_mean": 0.6377903877859861,
+    "validation_patient_macro_dice": 0.2894715748905127,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 18,
+    "train_loss_mean": 0.6443199472197259,
+    "validation_patient_macro_dice": 0.23908223957138525,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 19,
+    "train_loss_mean": 0.6403788353638579,
+    "validation_patient_macro_dice": 0.3134802762924593,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 20,
+    "train_loss_mean": 0.6418335971350085,
+    "validation_patient_macro_dice": 0.21546185987594468,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  },
+  {
+    "epoch": 21,
+    "train_loss_mean": 0.598658873851913,
+    "validation_patient_macro_dice": 0.35655461241158737,
+    "validation_patients_seen": 45,
+    "training_updates": 746,
+    "sampling": "lesion_uniform",
+    "loss": "baseline",
+    "support_mask": "none",
+    "local_crop_probability": 0.5
+  }
+]
