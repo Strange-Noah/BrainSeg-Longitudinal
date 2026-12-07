@@ -1,0 +1,10 @@
+{
+  "phase_0_i_acceptance_sha256": "59569094422c5064008932aa69dee0de3792bfb1ff41a612f46062d0c3fd8f66",
+  "phase_ii_acceptance_sha256": "4973b0acf6b4664d523b9aede3c172b9b5723000498682df35716dab833a29bd",
+  "phase_ii_source": "e9782b499f5836f2891d4f33ae377996ae67226d",
+  "phase_ii_acceptance_commit": "d765f17a30690d3dbbbfb2986bb70fe663ab2daf",
+  "manifest_sha256": "040ec6c523d5beae43a30b64fede2bee226e1a08e8c14b2cca8043b01b9c39f4",
+  "split_sha256": "57f5af55141e16ecb0b85fdda63cc355175d9b35271126784eb22766698b36f0",
+  "private_result_namespace": "s3://novo-nordisk-pbl/novo-nordisk/experiments/metseg-longitudinal/phase-ii-r/20261208-pilot/",
+  "pipeline": "Run test_lcs.py, run_pilot.py once per private accepted visit slot, then summarize.py. PYTHONPATH must include the sibling metseg_longitudinal_phase_ii directory and the team repository root."
+}

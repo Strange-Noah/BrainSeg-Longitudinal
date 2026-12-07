@@ -1,0 +1,1969 @@
+{
+  "visits": 5,
+  "followups": 3,
+  "truth": 28,
+  "candidate_classification": {
+    "auc": 0.9422924901185771,
+    "ap": 0.8687673308510315,
+    "pool_tp": 22,
+    "pool_fp": 115,
+    "pool_sensitivity": 0.7857142857142857,
+    "froc": [
+      {
+        "threshold": null,
+        "tp": 0,
+        "fp": 0,
+        "fn": 28,
+        "conditional_recall": 0.0,
+        "roc_fpr": 0.0,
+        "fp_rejection": 1.0,
+        "sensitivity": 0.0,
+        "fp_per_visit": 0.0
+      },
+      {
+        "threshold": 0.999972403049469,
+        "tp": 1,
+        "fp": 0,
+        "fn": 27,
+        "conditional_recall": 0.045454545454545456,
+        "roc_fpr": 0.0,
+        "fp_rejection": 1.0,
+        "sensitivity": 0.03571428571428571,
+        "fp_per_visit": 0.0
+      },
+      {
+        "threshold": 0.9999706745147705,
+        "tp": 2,
+        "fp": 0,
+        "fn": 26,
+        "conditional_recall": 0.09090909090909091,
+        "roc_fpr": 0.0,
+        "fp_rejection": 1.0,
+        "sensitivity": 0.07142857142857142,
+        "fp_per_visit": 0.0
+      },
+      {
+        "threshold": 0.999970018863678,
+        "tp": 3,
+        "fp": 0,
+        "fn": 25,
+        "conditional_recall": 0.13636363636363635,
+        "roc_fpr": 0.0,
+        "fp_rejection": 1.0,
+        "sensitivity": 0.10714285714285714,
+        "fp_per_visit": 0.0
+      },
+      {
+        "threshold": 0.9999673366546631,
+        "tp": 4,
+        "fp": 0,
+        "fn": 24,
+        "conditional_recall": 0.18181818181818182,
+        "roc_fpr": 0.0,
+        "fp_rejection": 1.0,
+        "sensitivity": 0.14285714285714285,
+        "fp_per_visit": 0.0
+      },
+      {
+        "threshold": 0.9999638795852661,
+        "tp": 4,
+        "fp": 1,
+        "fn": 24,
+        "conditional_recall": 0.18181818181818182,
+        "roc_fpr": 0.008695652173913044,
+        "fp_rejection": 0.991304347826087,
+        "sensitivity": 0.14285714285714285,
+        "fp_per_visit": 0.2
+      },
+      {
+        "threshold": 0.9999618530273438,
+        "tp": 5,
+        "fp": 1,
+        "fn": 23,
+        "conditional_recall": 0.22727272727272727,
+        "roc_fpr": 0.008695652173913044,
+        "fp_rejection": 0.991304347826087,
+        "sensitivity": 0.17857142857142858,
+        "fp_per_visit": 0.2
+      },
+      {
+        "threshold": 0.9999609589576721,
+        "tp": 6,
+        "fp": 1,
+        "fn": 22,
+        "conditional_recall": 0.2727272727272727,
+        "roc_fpr": 0.008695652173913044,
+        "fp_rejection": 0.991304347826087,
+        "sensitivity": 0.21428571428571427,
+        "fp_per_visit": 0.2
+      },
+      {
+        "threshold": 0.9999606609344482,
+        "tp": 7,
+        "fp": 1,
+        "fn": 21,
+        "conditional_recall": 0.3181818181818182,
+        "roc_fpr": 0.008695652173913044,
+        "fp_rejection": 0.991304347826087,
+        "sensitivity": 0.25,
+        "fp_per_visit": 0.2
+      },
+      {
+        "threshold": 0.9999604821205139,
+        "tp": 8,
+        "fp": 1,
+        "fn": 20,
+        "conditional_recall": 0.36363636363636365,
+        "roc_fpr": 0.008695652173913044,
+        "fp_rejection": 0.991304347826087,
+        "sensitivity": 0.2857142857142857,
+        "fp_per_visit": 0.2
+      },
+      {
+        "threshold": 0.9999597668647766,
+        "tp": 9,
+        "fp": 1,
+        "fn": 19,
+        "conditional_recall": 0.4090909090909091,
+        "roc_fpr": 0.008695652173913044,
+        "fp_rejection": 0.991304347826087,
+        "sensitivity": 0.32142857142857145,
+        "fp_per_visit": 0.2
+      },
+      {
+        "threshold": 0.9999518990516663,
+        "tp": 10,
+        "fp": 1,
+        "fn": 18,
+        "conditional_recall": 0.45454545454545453,
+        "roc_fpr": 0.008695652173913044,
+        "fp_rejection": 0.991304347826087,
+        "sensitivity": 0.35714285714285715,
+        "fp_per_visit": 0.2
+      },
+      {
+        "threshold": 0.9999508857727051,
+        "tp": 11,
+        "fp": 1,
+        "fn": 17,
+        "conditional_recall": 0.5,
+        "roc_fpr": 0.008695652173913044,
+        "fp_rejection": 0.991304347826087,
+        "sensitivity": 0.39285714285714285,
+        "fp_per_visit": 0.2
+      },
+      {
+        "threshold": 0.9999409317970276,
+        "tp": 12,
+        "fp": 1,
+        "fn": 16,
+        "conditional_recall": 0.5454545454545454,
+        "roc_fpr": 0.008695652173913044,
+        "fp_rejection": 0.991304347826087,
+        "sensitivity": 0.42857142857142855,
+        "fp_per_visit": 0.2
+      },
+      {
+        "threshold": 0.9999377131462097,
+        "tp": 13,
+        "fp": 1,
+        "fn": 15,
+        "conditional_recall": 0.5909090909090909,
+        "roc_fpr": 0.008695652173913044,
+        "fp_rejection": 0.991304347826087,
+        "sensitivity": 0.4642857142857143,
+        "fp_per_visit": 0.2
+      },
+      {
+        "threshold": 0.9998772740364075,
+        "tp": 14,
+        "fp": 1,
+        "fn": 14,
+        "conditional_recall": 0.6363636363636364,
+        "roc_fpr": 0.008695652173913044,
+        "fp_rejection": 0.991304347826087,
+        "sensitivity": 0.5,
+        "fp_per_visit": 0.2
+      },
+      {
+        "threshold": 0.9998520612716675,
+        "tp": 15,
+        "fp": 1,
+        "fn": 13,
+        "conditional_recall": 0.6818181818181818,
+        "roc_fpr": 0.008695652173913044,
+        "fp_rejection": 0.991304347826087,
+        "sensitivity": 0.5357142857142857,
+        "fp_per_visit": 0.2
+      },
+      {
+        "threshold": 0.9997886419296265,
+        "tp": 16,
+        "fp": 1,
+        "fn": 12,
+        "conditional_recall": 0.7272727272727273,
+        "roc_fpr": 0.008695652173913044,
+        "fp_rejection": 0.991304347826087,
+        "sensitivity": 0.5714285714285714,
+        "fp_per_visit": 0.2
+      },
+      {
+        "threshold": 0.9995636940002441,
+        "tp": 17,
+        "fp": 1,
+        "fn": 11,
+        "conditional_recall": 0.7727272727272727,
+        "roc_fpr": 0.008695652173913044,
+        "fp_rejection": 0.991304347826087,
+        "sensitivity": 0.6071428571428571,
+        "fp_per_visit": 0.2
+      },
+      {
+        "threshold": 0.9989198446273804,
+        "tp": 18,
+        "fp": 1,
+        "fn": 10,
+        "conditional_recall": 0.8181818181818182,
+        "roc_fpr": 0.008695652173913044,
+        "fp_rejection": 0.991304347826087,
+        "sensitivity": 0.6428571428571429,
+        "fp_per_visit": 0.2
+      },
+      {
+        "threshold": 0.9967514276504517,
+        "tp": 18,
+        "fp": 2,
+        "fn": 10,
+        "conditional_recall": 0.8181818181818182,
+        "roc_fpr": 0.017391304347826087,
+        "fp_rejection": 0.9826086956521739,
+        "sensitivity": 0.6428571428571429,
+        "fp_per_visit": 0.4
+      },
+      {
+        "threshold": 0.9951057434082031,
+        "tp": 18,
+        "fp": 3,
+        "fn": 10,
+        "conditional_recall": 0.8181818181818182,
+        "roc_fpr": 0.02608695652173913,
+        "fp_rejection": 0.9739130434782609,
+        "sensitivity": 0.6428571428571429,
+        "fp_per_visit": 0.6
+      },
+      {
+        "threshold": 0.8692947626113892,
+        "tp": 19,
+        "fp": 3,
+        "fn": 9,
+        "conditional_recall": 0.8636363636363636,
+        "roc_fpr": 0.02608695652173913,
+        "fp_rejection": 0.9739130434782609,
+        "sensitivity": 0.6785714285714286,
+        "fp_per_visit": 0.6
+      },
+      {
+        "threshold": 0.8242868781089783,
+        "tp": 20,
+        "fp": 3,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.02608695652173913,
+        "fp_rejection": 0.9739130434782609,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 0.6
+      },
+      {
+        "threshold": 0.8074787259101868,
+        "tp": 20,
+        "fp": 4,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.034782608695652174,
+        "fp_rejection": 0.9652173913043478,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 0.8
+      },
+      {
+        "threshold": 0.6994138360023499,
+        "tp": 20,
+        "fp": 5,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.043478260869565216,
+        "fp_rejection": 0.9565217391304348,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 1.0
+      },
+      {
+        "threshold": 0.6985659599304199,
+        "tp": 20,
+        "fp": 6,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.05217391304347826,
+        "fp_rejection": 0.9478260869565217,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 1.2
+      },
+      {
+        "threshold": 0.6959085464477539,
+        "tp": 20,
+        "fp": 7,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.06086956521739131,
+        "fp_rejection": 0.9391304347826087,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 1.4
+      },
+      {
+        "threshold": 0.6817755699157715,
+        "tp": 20,
+        "fp": 8,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.06956521739130435,
+        "fp_rejection": 0.9304347826086956,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 1.6
+      },
+      {
+        "threshold": 0.675700843334198,
+        "tp": 20,
+        "fp": 9,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.0782608695652174,
+        "fp_rejection": 0.9217391304347826,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 1.8
+      },
+      {
+        "threshold": 0.6701414585113525,
+        "tp": 20,
+        "fp": 10,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.08695652173913043,
+        "fp_rejection": 0.9130434782608695,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 2.0
+      },
+      {
+        "threshold": 0.6683046221733093,
+        "tp": 20,
+        "fp": 11,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.09565217391304348,
+        "fp_rejection": 0.9043478260869565,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 2.2
+      },
+      {
+        "threshold": 0.6671919226646423,
+        "tp": 20,
+        "fp": 12,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.10434782608695652,
+        "fp_rejection": 0.8956521739130435,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 2.4
+      },
+      {
+        "threshold": 0.6627901792526245,
+        "tp": 20,
+        "fp": 13,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.11304347826086956,
+        "fp_rejection": 0.8869565217391304,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 2.6
+      },
+      {
+        "threshold": 0.6607393622398376,
+        "tp": 20,
+        "fp": 14,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.12173913043478261,
+        "fp_rejection": 0.8782608695652174,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 2.8
+      },
+      {
+        "threshold": 0.6490320563316345,
+        "tp": 20,
+        "fp": 15,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.13043478260869565,
+        "fp_rejection": 0.8695652173913043,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 3.0
+      },
+      {
+        "threshold": 0.6142520308494568,
+        "tp": 20,
+        "fp": 16,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.1391304347826087,
+        "fp_rejection": 0.8608695652173913,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 3.2
+      },
+      {
+        "threshold": 0.5622385144233704,
+        "tp": 20,
+        "fp": 17,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.14782608695652175,
+        "fp_rejection": 0.8521739130434782,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 3.4
+      },
+      {
+        "threshold": 0.5013557076454163,
+        "tp": 20,
+        "fp": 18,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.1565217391304348,
+        "fp_rejection": 0.8434782608695652,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 3.6
+      },
+      {
+        "threshold": 0.48657548427581787,
+        "tp": 20,
+        "fp": 19,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.16521739130434782,
+        "fp_rejection": 0.8347826086956521,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 3.8
+      },
+      {
+        "threshold": 0.4094517230987549,
+        "tp": 20,
+        "fp": 20,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.17391304347826086,
+        "fp_rejection": 0.8260869565217391,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 4.0
+      },
+      {
+        "threshold": 0.387417197227478,
+        "tp": 20,
+        "fp": 21,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.1826086956521739,
+        "fp_rejection": 0.8173913043478261,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 4.2
+      },
+      {
+        "threshold": 0.38002222776412964,
+        "tp": 20,
+        "fp": 22,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.19130434782608696,
+        "fp_rejection": 0.808695652173913,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 4.4
+      },
+      {
+        "threshold": 0.3750368654727936,
+        "tp": 20,
+        "fp": 23,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.2,
+        "fp_rejection": 0.8,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 4.6
+      },
+      {
+        "threshold": 0.368333101272583,
+        "tp": 20,
+        "fp": 24,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.20869565217391303,
+        "fp_rejection": 0.7913043478260869,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 4.8
+      },
+      {
+        "threshold": 0.3683319687843323,
+        "tp": 21,
+        "fp": 24,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.20869565217391303,
+        "fp_rejection": 0.7913043478260869,
+        "sensitivity": 0.75,
+        "fp_per_visit": 4.8
+      },
+      {
+        "threshold": 0.3683266043663025,
+        "tp": 21,
+        "fp": 25,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.21739130434782608,
+        "fp_rejection": 0.782608695652174,
+        "sensitivity": 0.75,
+        "fp_per_visit": 5.0
+      },
+      {
+        "threshold": 0.3683173656463623,
+        "tp": 21,
+        "fp": 26,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.22608695652173913,
+        "fp_rejection": 0.7739130434782608,
+        "sensitivity": 0.75,
+        "fp_per_visit": 5.2
+      },
+      {
+        "threshold": 0.3683096766471863,
+        "tp": 21,
+        "fp": 27,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.23478260869565218,
+        "fp_rejection": 0.7652173913043478,
+        "sensitivity": 0.75,
+        "fp_per_visit": 5.4
+      },
+      {
+        "threshold": 0.36830708384513855,
+        "tp": 21,
+        "fp": 28,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.24347826086956523,
+        "fp_rejection": 0.7565217391304347,
+        "sensitivity": 0.75,
+        "fp_per_visit": 5.6
+      },
+      {
+        "threshold": 0.3683010935783386,
+        "tp": 21,
+        "fp": 29,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.25217391304347825,
+        "fp_rejection": 0.7478260869565218,
+        "sensitivity": 0.75,
+        "fp_per_visit": 5.8
+      },
+      {
+        "threshold": 0.368297815322876,
+        "tp": 21,
+        "fp": 30,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.2608695652173913,
+        "fp_rejection": 0.7391304347826086,
+        "sensitivity": 0.75,
+        "fp_per_visit": 6.0
+      },
+      {
+        "threshold": 0.368293821811676,
+        "tp": 21,
+        "fp": 31,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.26956521739130435,
+        "fp_rejection": 0.7304347826086957,
+        "sensitivity": 0.75,
+        "fp_per_visit": 6.2
+      },
+      {
+        "threshold": 0.36828628182411194,
+        "tp": 21,
+        "fp": 32,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.2782608695652174,
+        "fp_rejection": 0.7217391304347827,
+        "sensitivity": 0.75,
+        "fp_per_visit": 6.4
+      },
+      {
+        "threshold": 0.36828291416168213,
+        "tp": 21,
+        "fp": 33,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.28695652173913044,
+        "fp_rejection": 0.7130434782608696,
+        "sensitivity": 0.75,
+        "fp_per_visit": 6.6
+      },
+      {
+        "threshold": 0.3682754933834076,
+        "tp": 21,
+        "fp": 34,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.2956521739130435,
+        "fp_rejection": 0.7043478260869566,
+        "sensitivity": 0.75,
+        "fp_per_visit": 6.8
+      },
+      {
+        "threshold": 0.36826974153518677,
+        "tp": 21,
+        "fp": 35,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.30434782608695654,
+        "fp_rejection": 0.6956521739130435,
+        "sensitivity": 0.75,
+        "fp_per_visit": 7.0
+      },
+      {
+        "threshold": 0.36824774742126465,
+        "tp": 21,
+        "fp": 36,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.3130434782608696,
+        "fp_rejection": 0.6869565217391305,
+        "sensitivity": 0.75,
+        "fp_per_visit": 7.2
+      },
+      {
+        "threshold": 0.36821994185447693,
+        "tp": 21,
+        "fp": 37,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.3217391304347826,
+        "fp_rejection": 0.6782608695652174,
+        "sensitivity": 0.75,
+        "fp_per_visit": 7.4
+      },
+      {
+        "threshold": 0.36819589138031006,
+        "tp": 21,
+        "fp": 38,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.33043478260869563,
+        "fp_rejection": 0.6695652173913044,
+        "sensitivity": 0.75,
+        "fp_per_visit": 7.6
+      },
+      {
+        "threshold": 0.3681875765323639,
+        "tp": 21,
+        "fp": 39,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.3391304347826087,
+        "fp_rejection": 0.6608695652173913,
+        "sensitivity": 0.75,
+        "fp_per_visit": 7.8
+      },
+      {
+        "threshold": 0.3681681454181671,
+        "tp": 21,
+        "fp": 40,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.34782608695652173,
+        "fp_rejection": 0.6521739130434783,
+        "sensitivity": 0.75,
+        "fp_per_visit": 8.0
+      },
+      {
+        "threshold": 0.3680136203765869,
+        "tp": 21,
+        "fp": 41,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.3565217391304348,
+        "fp_rejection": 0.6434782608695652,
+        "sensitivity": 0.75,
+        "fp_per_visit": 8.2
+      },
+      {
+        "threshold": 0.36800622940063477,
+        "tp": 21,
+        "fp": 42,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.3652173913043478,
+        "fp_rejection": 0.6347826086956522,
+        "sensitivity": 0.75,
+        "fp_per_visit": 8.4
+      },
+      {
+        "threshold": 0.3680047392845154,
+        "tp": 21,
+        "fp": 43,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.3739130434782609,
+        "fp_rejection": 0.6260869565217392,
+        "sensitivity": 0.75,
+        "fp_per_visit": 8.6
+      },
+      {
+        "threshold": 0.3679569959640503,
+        "tp": 21,
+        "fp": 44,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.3826086956521739,
+        "fp_rejection": 0.6173913043478261,
+        "sensitivity": 0.75,
+        "fp_per_visit": 8.8
+      },
+      {
+        "threshold": 0.3677101731300354,
+        "tp": 21,
+        "fp": 45,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.391304347826087,
+        "fp_rejection": 0.6086956521739131,
+        "sensitivity": 0.75,
+        "fp_per_visit": 9.0
+      },
+      {
+        "threshold": 0.367602676153183,
+        "tp": 21,
+        "fp": 46,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.4,
+        "fp_rejection": 0.6,
+        "sensitivity": 0.75,
+        "fp_per_visit": 9.2
+      },
+      {
+        "threshold": 0.3672763705253601,
+        "tp": 21,
+        "fp": 47,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.40869565217391307,
+        "fp_rejection": 0.591304347826087,
+        "sensitivity": 0.75,
+        "fp_per_visit": 9.4
+      },
+      {
+        "threshold": 0.3671490252017975,
+        "tp": 21,
+        "fp": 48,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.41739130434782606,
+        "fp_rejection": 0.5826086956521739,
+        "sensitivity": 0.75,
+        "fp_per_visit": 9.6
+      },
+      {
+        "threshold": 0.36706194281578064,
+        "tp": 21,
+        "fp": 49,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.4260869565217391,
+        "fp_rejection": 0.5739130434782609,
+        "sensitivity": 0.75,
+        "fp_per_visit": 9.8
+      },
+      {
+        "threshold": 0.367037832736969,
+        "tp": 21,
+        "fp": 50,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.43478260869565216,
+        "fp_rejection": 0.5652173913043478,
+        "sensitivity": 0.75,
+        "fp_per_visit": 10.0
+      },
+      {
+        "threshold": 0.36703288555145264,
+        "tp": 21,
+        "fp": 51,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.4434782608695652,
+        "fp_rejection": 0.5565217391304348,
+        "sensitivity": 0.75,
+        "fp_per_visit": 10.2
+      },
+      {
+        "threshold": 0.3669857084751129,
+        "tp": 21,
+        "fp": 52,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.45217391304347826,
+        "fp_rejection": 0.5478260869565217,
+        "sensitivity": 0.75,
+        "fp_per_visit": 10.4
+      },
+      {
+        "threshold": 0.3669027090072632,
+        "tp": 21,
+        "fp": 53,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.4608695652173913,
+        "fp_rejection": 0.5391304347826087,
+        "sensitivity": 0.75,
+        "fp_per_visit": 10.6
+      },
+      {
+        "threshold": 0.36661669611930847,
+        "tp": 21,
+        "fp": 54,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.46956521739130436,
+        "fp_rejection": 0.5304347826086957,
+        "sensitivity": 0.75,
+        "fp_per_visit": 10.8
+      },
+      {
+        "threshold": 0.3664300739765167,
+        "tp": 21,
+        "fp": 55,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.4782608695652174,
+        "fp_rejection": 0.5217391304347826,
+        "sensitivity": 0.75,
+        "fp_per_visit": 11.0
+      },
+      {
+        "threshold": 0.3662928342819214,
+        "tp": 21,
+        "fp": 56,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.48695652173913045,
+        "fp_rejection": 0.5130434782608696,
+        "sensitivity": 0.75,
+        "fp_per_visit": 11.2
+      },
+      {
+        "threshold": 0.3662266731262207,
+        "tp": 21,
+        "fp": 57,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.4956521739130435,
+        "fp_rejection": 0.5043478260869565,
+        "sensitivity": 0.75,
+        "fp_per_visit": 11.4
+      },
+      {
+        "threshold": 0.36565327644348145,
+        "tp": 21,
+        "fp": 58,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.5043478260869565,
+        "fp_rejection": 0.4956521739130435,
+        "sensitivity": 0.75,
+        "fp_per_visit": 11.6
+      },
+      {
+        "threshold": 0.3654526472091675,
+        "tp": 21,
+        "fp": 59,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.5130434782608696,
+        "fp_rejection": 0.48695652173913045,
+        "sensitivity": 0.75,
+        "fp_per_visit": 11.8
+      },
+      {
+        "threshold": 0.36501848697662354,
+        "tp": 21,
+        "fp": 60,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.5217391304347826,
+        "fp_rejection": 0.4782608695652174,
+        "sensitivity": 0.75,
+        "fp_per_visit": 12.0
+      },
+      {
+        "threshold": 0.3646696209907532,
+        "tp": 21,
+        "fp": 61,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.5304347826086957,
+        "fp_rejection": 0.46956521739130436,
+        "sensitivity": 0.75,
+        "fp_per_visit": 12.2
+      },
+      {
+        "threshold": 0.364555299282074,
+        "tp": 21,
+        "fp": 62,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.5391304347826087,
+        "fp_rejection": 0.4608695652173913,
+        "sensitivity": 0.75,
+        "fp_per_visit": 12.4
+      },
+      {
+        "threshold": 0.36452221870422363,
+        "tp": 21,
+        "fp": 63,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.5478260869565217,
+        "fp_rejection": 0.45217391304347826,
+        "sensitivity": 0.75,
+        "fp_per_visit": 12.6
+      },
+      {
+        "threshold": 0.3639602065086365,
+        "tp": 21,
+        "fp": 64,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.5565217391304348,
+        "fp_rejection": 0.4434782608695652,
+        "sensitivity": 0.75,
+        "fp_per_visit": 12.8
+      },
+      {
+        "threshold": 0.3635759651660919,
+        "tp": 21,
+        "fp": 65,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.5652173913043478,
+        "fp_rejection": 0.43478260869565216,
+        "sensitivity": 0.75,
+        "fp_per_visit": 13.0
+      },
+      {
+        "threshold": 0.363452672958374,
+        "tp": 21,
+        "fp": 66,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.5739130434782609,
+        "fp_rejection": 0.4260869565217391,
+        "sensitivity": 0.75,
+        "fp_per_visit": 13.2
+      },
+      {
+        "threshold": 0.3633766770362854,
+        "tp": 21,
+        "fp": 67,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.5826086956521739,
+        "fp_rejection": 0.41739130434782606,
+        "sensitivity": 0.75,
+        "fp_per_visit": 13.4
+      },
+      {
+        "threshold": 0.36224639415740967,
+        "tp": 21,
+        "fp": 68,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.591304347826087,
+        "fp_rejection": 0.40869565217391307,
+        "sensitivity": 0.75,
+        "fp_per_visit": 13.6
+      },
+      {
+        "threshold": 0.3612230122089386,
+        "tp": 21,
+        "fp": 69,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.6,
+        "fp_rejection": 0.4,
+        "sensitivity": 0.75,
+        "fp_per_visit": 13.8
+      },
+      {
+        "threshold": 0.3598707914352417,
+        "tp": 21,
+        "fp": 70,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.6086956521739131,
+        "fp_rejection": 0.391304347826087,
+        "sensitivity": 0.75,
+        "fp_per_visit": 14.0
+      },
+      {
+        "threshold": 0.3598392605781555,
+        "tp": 21,
+        "fp": 71,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.6173913043478261,
+        "fp_rejection": 0.3826086956521739,
+        "sensitivity": 0.75,
+        "fp_per_visit": 14.2
+      },
+      {
+        "threshold": 0.35961708426475525,
+        "tp": 21,
+        "fp": 72,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.6260869565217392,
+        "fp_rejection": 0.3739130434782609,
+        "sensitivity": 0.75,
+        "fp_per_visit": 14.4
+      },
+      {
+        "threshold": 0.3589823842048645,
+        "tp": 21,
+        "fp": 73,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.6347826086956522,
+        "fp_rejection": 0.3652173913043478,
+        "sensitivity": 0.75,
+        "fp_per_visit": 14.6
+      },
+      {
+        "threshold": 0.35499706864356995,
+        "tp": 21,
+        "fp": 74,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.6434782608695652,
+        "fp_rejection": 0.3565217391304348,
+        "sensitivity": 0.75,
+        "fp_per_visit": 14.8
+      },
+      {
+        "threshold": 0.35395175218582153,
+        "tp": 21,
+        "fp": 75,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.6521739130434783,
+        "fp_rejection": 0.34782608695652173,
+        "sensitivity": 0.75,
+        "fp_per_visit": 15.0
+      },
+      {
+        "threshold": 0.35314252972602844,
+        "tp": 21,
+        "fp": 76,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.6608695652173913,
+        "fp_rejection": 0.3391304347826087,
+        "sensitivity": 0.75,
+        "fp_per_visit": 15.2
+      },
+      {
+        "threshold": 0.35232359170913696,
+        "tp": 21,
+        "fp": 77,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.6695652173913044,
+        "fp_rejection": 0.33043478260869563,
+        "sensitivity": 0.75,
+        "fp_per_visit": 15.4
+      },
+      {
+        "threshold": 0.35137128829956055,
+        "tp": 21,
+        "fp": 78,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.6782608695652174,
+        "fp_rejection": 0.3217391304347826,
+        "sensitivity": 0.75,
+        "fp_per_visit": 15.6
+      },
+      {
+        "threshold": 0.350120484828949,
+        "tp": 21,
+        "fp": 79,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.6869565217391305,
+        "fp_rejection": 0.3130434782608696,
+        "sensitivity": 0.75,
+        "fp_per_visit": 15.8
+      },
+      {
+        "threshold": 0.34905076026916504,
+        "tp": 21,
+        "fp": 80,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.6956521739130435,
+        "fp_rejection": 0.30434782608695654,
+        "sensitivity": 0.75,
+        "fp_per_visit": 16.0
+      },
+      {
+        "threshold": 0.3487013578414917,
+        "tp": 21,
+        "fp": 81,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.7043478260869566,
+        "fp_rejection": 0.2956521739130435,
+        "sensitivity": 0.75,
+        "fp_per_visit": 16.2
+      },
+      {
+        "threshold": 0.34845858812332153,
+        "tp": 21,
+        "fp": 82,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.7130434782608696,
+        "fp_rejection": 0.28695652173913044,
+        "sensitivity": 0.75,
+        "fp_per_visit": 16.4
+      },
+      {
+        "threshold": 0.34735605120658875,
+        "tp": 21,
+        "fp": 83,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.7217391304347827,
+        "fp_rejection": 0.2782608695652174,
+        "sensitivity": 0.75,
+        "fp_per_visit": 16.6
+      },
+      {
+        "threshold": 0.3458336293697357,
+        "tp": 21,
+        "fp": 84,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.7304347826086957,
+        "fp_rejection": 0.26956521739130435,
+        "sensitivity": 0.75,
+        "fp_per_visit": 16.8
+      },
+      {
+        "threshold": 0.3446098566055298,
+        "tp": 21,
+        "fp": 85,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.7391304347826086,
+        "fp_rejection": 0.2608695652173913,
+        "sensitivity": 0.75,
+        "fp_per_visit": 17.0
+      },
+      {
+        "threshold": 0.3434111773967743,
+        "tp": 21,
+        "fp": 86,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.7478260869565218,
+        "fp_rejection": 0.25217391304347825,
+        "sensitivity": 0.75,
+        "fp_per_visit": 17.2
+      },
+      {
+        "threshold": 0.33996957540512085,
+        "tp": 21,
+        "fp": 87,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.7565217391304347,
+        "fp_rejection": 0.24347826086956523,
+        "sensitivity": 0.75,
+        "fp_per_visit": 17.4
+      },
+      {
+        "threshold": 0.33693477511405945,
+        "tp": 21,
+        "fp": 88,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.7652173913043478,
+        "fp_rejection": 0.23478260869565218,
+        "sensitivity": 0.75,
+        "fp_per_visit": 17.6
+      },
+      {
+        "threshold": 0.3366298973560333,
+        "tp": 21,
+        "fp": 89,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.7739130434782608,
+        "fp_rejection": 0.22608695652173913,
+        "sensitivity": 0.75,
+        "fp_per_visit": 17.8
+      },
+      {
+        "threshold": 0.33656057715415955,
+        "tp": 21,
+        "fp": 90,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.782608695652174,
+        "fp_rejection": 0.21739130434782608,
+        "sensitivity": 0.75,
+        "fp_per_visit": 18.0
+      },
+      {
+        "threshold": 0.3365551233291626,
+        "tp": 21,
+        "fp": 91,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.7913043478260869,
+        "fp_rejection": 0.20869565217391303,
+        "sensitivity": 0.75,
+        "fp_per_visit": 18.2
+      },
+      {
+        "threshold": 0.3364405632019043,
+        "tp": 21,
+        "fp": 92,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.8,
+        "fp_rejection": 0.2,
+        "sensitivity": 0.75,
+        "fp_per_visit": 18.4
+      },
+      {
+        "threshold": 0.33633625507354736,
+        "tp": 21,
+        "fp": 93,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.808695652173913,
+        "fp_rejection": 0.19130434782608696,
+        "sensitivity": 0.75,
+        "fp_per_visit": 18.6
+      },
+      {
+        "threshold": 0.3361594080924988,
+        "tp": 21,
+        "fp": 94,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.8173913043478261,
+        "fp_rejection": 0.1826086956521739,
+        "sensitivity": 0.75,
+        "fp_per_visit": 18.8
+      },
+      {
+        "threshold": 0.3358622193336487,
+        "tp": 21,
+        "fp": 95,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.8260869565217391,
+        "fp_rejection": 0.17391304347826086,
+        "sensitivity": 0.75,
+        "fp_per_visit": 19.0
+      },
+      {
+        "threshold": 0.33572840690612793,
+        "tp": 21,
+        "fp": 96,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.8347826086956521,
+        "fp_rejection": 0.16521739130434782,
+        "sensitivity": 0.75,
+        "fp_per_visit": 19.2
+      },
+      {
+        "threshold": 0.33537229895591736,
+        "tp": 21,
+        "fp": 97,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.8434782608695652,
+        "fp_rejection": 0.1565217391304348,
+        "sensitivity": 0.75,
+        "fp_per_visit": 19.4
+      },
+      {
+        "threshold": 0.3353366255760193,
+        "tp": 21,
+        "fp": 98,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.8521739130434782,
+        "fp_rejection": 0.14782608695652175,
+        "sensitivity": 0.75,
+        "fp_per_visit": 19.6
+      },
+      {
+        "threshold": 0.3325035572052002,
+        "tp": 21,
+        "fp": 99,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.8608695652173913,
+        "fp_rejection": 0.1391304347826087,
+        "sensitivity": 0.75,
+        "fp_per_visit": 19.8
+      },
+      {
+        "threshold": 0.33085018396377563,
+        "tp": 21,
+        "fp": 100,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.8695652173913043,
+        "fp_rejection": 0.13043478260869565,
+        "sensitivity": 0.75,
+        "fp_per_visit": 20.0
+      },
+      {
+        "threshold": 0.3291306495666504,
+        "tp": 21,
+        "fp": 101,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.8782608695652174,
+        "fp_rejection": 0.12173913043478261,
+        "sensitivity": 0.75,
+        "fp_per_visit": 20.2
+      },
+      {
+        "threshold": 0.328567236661911,
+        "tp": 21,
+        "fp": 102,
+        "fn": 7,
+        "conditional_recall": 0.9545454545454546,
+        "roc_fpr": 0.8869565217391304,
+        "fp_rejection": 0.11304347826086956,
+        "sensitivity": 0.75,
+        "fp_per_visit": 20.4
+      },
+      {
+        "threshold": 0.3280784487724304,
+        "tp": 22,
+        "fp": 102,
+        "fn": 6,
+        "conditional_recall": 1.0,
+        "roc_fpr": 0.8869565217391304,
+        "fp_rejection": 0.11304347826086956,
+        "sensitivity": 0.7857142857142857,
+        "fp_per_visit": 20.4
+      },
+      {
+        "threshold": 0.3280775845050812,
+        "tp": 22,
+        "fp": 103,
+        "fn": 6,
+        "conditional_recall": 1.0,
+        "roc_fpr": 0.8956521739130435,
+        "fp_rejection": 0.10434782608695652,
+        "sensitivity": 0.7857142857142857,
+        "fp_per_visit": 20.6
+      },
+      {
+        "threshold": 0.32255804538726807,
+        "tp": 22,
+        "fp": 104,
+        "fn": 6,
+        "conditional_recall": 1.0,
+        "roc_fpr": 0.9043478260869565,
+        "fp_rejection": 0.09565217391304348,
+        "sensitivity": 0.7857142857142857,
+        "fp_per_visit": 20.8
+      },
+      {
+        "threshold": 0.32194003462791443,
+        "tp": 22,
+        "fp": 105,
+        "fn": 6,
+        "conditional_recall": 1.0,
+        "roc_fpr": 0.9130434782608695,
+        "fp_rejection": 0.08695652173913043,
+        "sensitivity": 0.7857142857142857,
+        "fp_per_visit": 21.0
+      },
+      {
+        "threshold": 0.3212081491947174,
+        "tp": 22,
+        "fp": 106,
+        "fn": 6,
+        "conditional_recall": 1.0,
+        "roc_fpr": 0.9217391304347826,
+        "fp_rejection": 0.0782608695652174,
+        "sensitivity": 0.7857142857142857,
+        "fp_per_visit": 21.2
+      },
+      {
+        "threshold": 0.3197120726108551,
+        "tp": 22,
+        "fp": 107,
+        "fn": 6,
+        "conditional_recall": 1.0,
+        "roc_fpr": 0.9304347826086956,
+        "fp_rejection": 0.06956521739130435,
+        "sensitivity": 0.7857142857142857,
+        "fp_per_visit": 21.4
+      },
+      {
+        "threshold": 0.31953293085098267,
+        "tp": 22,
+        "fp": 108,
+        "fn": 6,
+        "conditional_recall": 1.0,
+        "roc_fpr": 0.9391304347826087,
+        "fp_rejection": 0.06086956521739131,
+        "sensitivity": 0.7857142857142857,
+        "fp_per_visit": 21.6
+      },
+      {
+        "threshold": 0.31867921352386475,
+        "tp": 22,
+        "fp": 109,
+        "fn": 6,
+        "conditional_recall": 1.0,
+        "roc_fpr": 0.9478260869565217,
+        "fp_rejection": 0.05217391304347826,
+        "sensitivity": 0.7857142857142857,
+        "fp_per_visit": 21.8
+      },
+      {
+        "threshold": 0.31784287095069885,
+        "tp": 22,
+        "fp": 110,
+        "fn": 6,
+        "conditional_recall": 1.0,
+        "roc_fpr": 0.9565217391304348,
+        "fp_rejection": 0.043478260869565216,
+        "sensitivity": 0.7857142857142857,
+        "fp_per_visit": 22.0
+      },
+      {
+        "threshold": 0.3149055242538452,
+        "tp": 22,
+        "fp": 111,
+        "fn": 6,
+        "conditional_recall": 1.0,
+        "roc_fpr": 0.9652173913043478,
+        "fp_rejection": 0.034782608695652174,
+        "sensitivity": 0.7857142857142857,
+        "fp_per_visit": 22.2
+      },
+      {
+        "threshold": 0.3087969720363617,
+        "tp": 22,
+        "fp": 112,
+        "fn": 6,
+        "conditional_recall": 1.0,
+        "roc_fpr": 0.9739130434782609,
+        "fp_rejection": 0.02608695652173913,
+        "sensitivity": 0.7857142857142857,
+        "fp_per_visit": 22.4
+      },
+      {
+        "threshold": 0.30770885944366455,
+        "tp": 22,
+        "fp": 113,
+        "fn": 6,
+        "conditional_recall": 1.0,
+        "roc_fpr": 0.9826086956521739,
+        "fp_rejection": 0.017391304347826087,
+        "sensitivity": 0.7857142857142857,
+        "fp_per_visit": 22.6
+      },
+      {
+        "threshold": 0.3052191138267517,
+        "tp": 22,
+        "fp": 114,
+        "fn": 6,
+        "conditional_recall": 1.0,
+        "roc_fpr": 0.991304347826087,
+        "fp_rejection": 0.008695652173913044,
+        "sensitivity": 0.7857142857142857,
+        "fp_per_visit": 22.8
+      },
+      {
+        "threshold": 0.30463501811027527,
+        "tp": 22,
+        "fp": 115,
+        "fn": 6,
+        "conditional_recall": 1.0,
+        "roc_fpr": 1.0,
+        "fp_rejection": 0.0,
+        "sensitivity": 0.7857142857142857,
+        "fp_per_visit": 23.0
+      }
+    ],
+    "fixed": [
+      {
+        "threshold": 0.65,
+        "tp": 20,
+        "fp": 14,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.12173913043478261,
+        "fp_rejection": 0.8782608695652174,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 2.8
+      },
+      {
+        "threshold": 0.75,
+        "tp": 20,
+        "fp": 4,
+        "fn": 8,
+        "conditional_recall": 0.9090909090909091,
+        "roc_fpr": 0.034782608695652174,
+        "fp_rejection": 0.9652173913043478,
+        "sensitivity": 0.7142857142857143,
+        "fp_per_visit": 0.8
+      },
+      {
+        "threshold": 0.85,
+        "tp": 19,
+        "fp": 3,
+        "fn": 9,
+        "conditional_recall": 0.8636363636363636,
+        "roc_fpr": 0.02608695652173913,
+        "fp_rejection": 0.9739130434782609,
+        "sensitivity": 0.6785714285714286,
+        "fp_per_visit": 0.6
+      }
+    ],
+    "duplicates": 0,
+    "merges": 0,
+    "splits": 1
+  },
+  "metseg_localization": {
+    "candidates": 137,
+    "truth": 28,
+    "2": {
+      "matched": 20,
+      "distance_median_mm": 0.28040700741028857,
+      "mean_gt_voxel_coverage": 0.5078972460376648,
+      "mean_search_mm3": 907.8819318969744
+    },
+    "5": {
+      "matched": 22,
+      "distance_median_mm": 0.2918143356283154,
+      "mean_gt_voxel_coverage": 0.7424147547547407,
+      "mean_search_mm3": 13655.640174081549
+    },
+    "10": {
+      "matched": 24,
+      "distance_median_mm": 0.30750740956902756,
+      "mean_gt_voxel_coverage": 0.9585596084148817,
+      "mean_search_mm3": 98649.06733657337
+    },
+    "90pct_radius_histogram": {
+      "2": 7,
+      "5": 12,
+      "10": 7,
+      "None": 2
+    }
+  },
+  "registration": {
+    "R0": {
+      "candidates": 18,
+      "truth": 23,
+      "2": {
+        "matched": 3,
+        "distance_median_mm": 1.0307013182058251,
+        "mean_gt_voxel_coverage": 0.07972946368156313,
+        "mean_search_mm3": 199.90123070836492
+      },
+      "5": {
+        "matched": 4,
+        "distance_median_mm": 1.4845731221676004,
+        "mean_gt_voxel_coverage": 0.15485032395978884,
+        "mean_search_mm3": 3049.567512794374
+      },
+      "10": {
+        "matched": 5,
+        "distance_median_mm": 1.9384449261293757,
+        "mean_gt_voxel_coverage": 0.18861183865898376,
+        "mean_search_mm3": 22077.144353570002
+      },
+      "90pct_radius_histogram": {
+        "2": 1,
+        "5": 2,
+        "10": 1,
+        "None": 19
+      },
+      "history_lost": 0,
+      "conditional_segmentation": {
+        "n": 3,
+        "dice": 0.4322232890314254,
+        "hd95_mm": 2.1946933717045733,
+        "assd_mm": 0.9974348137494571,
+        "surface_dice": 0.6681015724595621,
+        "absolute_volume_mm3": 151.68220057222956
+      },
+      "strict_change_error": {
+        "n": 3,
+        "mae_mm3": 151.68220057222956
+      }
+    },
+    "R1": {
+      "candidates": 18,
+      "truth": 23,
+      "2": {
+        "matched": 3,
+        "distance_median_mm": 1.0307013182058251,
+        "mean_gt_voxel_coverage": 0.07972946368156313,
+        "mean_search_mm3": 200.31926197207056
+      },
+      "5": {
+        "matched": 4,
+        "distance_median_mm": 1.4845731221676004,
+        "mean_gt_voxel_coverage": 0.15469317361929644,
+        "mean_search_mm3": 3048.6334242869716
+      },
+      "10": {
+        "matched": 5,
+        "distance_median_mm": 1.9384449261293757,
+        "mean_gt_voxel_coverage": 0.1883254758163087,
+        "mean_search_mm3": 22057.636165987766
+      },
+      "90pct_radius_histogram": {
+        "2": 1,
+        "5": 2,
+        "10": 1,
+        "None": 19
+      },
+      "history_lost": 0,
+      "conditional_segmentation": {
+        "n": 3,
+        "dice": 0.4322232890314254,
+        "hd95_mm": 2.1946933717045733,
+        "assd_mm": 0.9974348137494571,
+        "surface_dice": 0.6681015724595621,
+        "absolute_volume_mm3": 151.68220057222956
+      },
+      "strict_change_error": {
+        "n": 3,
+        "mae_mm3": 151.68220057222956
+      }
+    },
+    "R2": {
+      "candidates": 18,
+      "truth": 23,
+      "2": {
+        "matched": 3,
+        "distance_median_mm": 1.220125039216154,
+        "mean_gt_voxel_coverage": 0.08640359834647897,
+        "mean_search_mm3": 201.69562656910955
+      },
+      "5": {
+        "matched": 4,
+        "distance_median_mm": 1.392308487200384,
+        "mean_gt_voxel_coverage": 0.1557467757268469,
+        "mean_search_mm3": 3045.060689809179
+      },
+      "10": {
+        "matched": 5,
+        "distance_median_mm": 1.5644919351846138,
+        "mean_gt_voxel_coverage": 0.19283743670333509,
+        "mean_search_mm3": 22058.15570077049
+      },
+      "90pct_radius_histogram": {
+        "2": 1,
+        "5": 2,
+        "10": 1,
+        "None": 19
+      },
+      "history_lost": 0,
+      "conditional_segmentation": {
+        "n": 3,
+        "dice": 0.4079668042024147,
+        "hd95_mm": 2.444557688811318,
+        "assd_mm": 0.9734846082859138,
+        "surface_dice": 0.6860193903363402,
+        "absolute_volume_mm3": 143.45235160704337
+      },
+      "strict_change_error": {
+        "n": 3,
+        "mae_mm3": 143.45235160704337
+      }
+    },
+    "R3": {
+      "candidates": 18,
+      "truth": 23,
+      "2": {
+        "matched": 0,
+        "distance_median_mm": null,
+        "mean_gt_voxel_coverage": 0.008391229395413476,
+        "mean_search_mm3": 199.6182749620662
+      },
+      "5": {
+        "matched": 3,
+        "distance_median_mm": 2.973909514729234,
+        "mean_gt_voxel_coverage": 0.1000158136192324,
+        "mean_search_mm3": 3049.560689809179
+      },
+      "10": {
+        "matched": 5,
+        "distance_median_mm": 4.7251511550455945,
+        "mean_gt_voxel_coverage": 0.18731272917757988,
+        "mean_search_mm3": 22075.84081636471
+      },
+      "90pct_radius_histogram": {
+        "2": 0,
+        "5": 2,
+        "10": 2,
+        "None": 19
+      },
+      "history_lost": 0,
+      "conditional_segmentation": {
+        "n": 3,
+        "dice": 0.08146529101235336,
+        "hd95_mm": 4.225193614402626,
+        "assd_mm": 1.944540016018557,
+        "surface_dice": 0.30698879915136923,
+        "absolute_volume_mm3": 151.73394275630315
+      },
+      "strict_change_error": {
+        "n": 3,
+        "mae_mm3": 151.73394275630315
+      }
+    }
+  },
+  "B_fixed_ceiling": {
+    "zero": {
+      "tp": 16,
+      "fp": 3
+    },
+    "predicted": {
+      "tp": 17,
+      "fp": 3
+    },
+    "reviewed": {
+      "tp": 17,
+      "fp": 3
+    },
+    "location_oracle": {
+      "tp": 17,
+      "fp": 3
+    },
+    "mask_oracle": {
+      "tp": 17,
+      "fp": 3
+    },
+    "predicted_tolerance_2mm": {
+      "tp": 17,
+      "fp": 3
+    }
+  },
+  "B_fixed_perturbation": {
+    "-5": {
+      "tp": 16,
+      "fp": 3,
+      "localization": {
+        "candidates": 17,
+        "truth": 23,
+        "2": {
+          "matched": 0,
+          "distance_median_mm": null,
+          "mean_gt_voxel_coverage": 9.796814076062464e-05,
+          "mean_search_mm3": 189.1916452814003
+        },
+        "5": {
+          "matched": 1,
+          "distance_median_mm": 4.930224626365388,
+          "mean_gt_voxel_coverage": 0.04010332410874616,
+          "mean_search_mm3": 2923.5496851522175
+        },
+        "10": {
+          "matched": 4,
+          "distance_median_mm": 5.600739208791151,
+          "mean_gt_voxel_coverage": 0.16646116019616605,
+          "mean_search_mm3": 22086.729204270225
+        },
+        "90pct_radius_histogram": {
+          "2": 0,
+          "5": 0,
+          "10": 3,
+          "None": 20
+        }
+      },
+      "joint_mri_normalized_l1": 0.31192686160405475,
+      "lost_voxels": 0,
+      "rendered_shift_mm": 5.104533394177754
+    },
+    "-2": {
+      "tp": 17,
+      "fp": 3,
+      "localization": {
+        "candidates": 17,
+        "truth": 23,
+        "2": {
+          "matched": 1,
+          "distance_median_mm": 1.9857284697256488,
+          "mean_gt_voxel_coverage": 0.03494164748179801,
+          "mean_search_mm3": 189.1916452814003
+        },
+        "5": {
+          "matched": 4,
+          "distance_median_mm": 2.5314707644223033,
+          "mean_gt_voxel_coverage": 0.1462174500852323,
+          "mean_search_mm3": 2923.5496851522175
+        },
+        "10": {
+          "matched": 4,
+          "distance_median_mm": 2.5314707644223033,
+          "mean_gt_voxel_coverage": 0.1748210232233281,
+          "mean_search_mm3": 22086.729204270225
+        },
+        "90pct_radius_histogram": {
+          "2": 0,
+          "5": 3,
+          "10": 1,
+          "None": 19
+        }
+      },
+      "joint_mri_normalized_l1": 0.2662186324596405,
+      "lost_voxels": 0,
+      "rendered_shift_mm": 1.9168000221252441
+    },
+    "0": {
+      "tp": 17,
+      "fp": 3,
+      "localization": {
+        "candidates": 17,
+        "truth": 23,
+        "2": {
+          "matched": 3,
+          "distance_median_mm": 0.8316464858934672,
+          "mean_gt_voxel_coverage": 0.07990034066490755,
+          "mean_search_mm3": 189.1916452814003
+        },
+        "5": {
+          "matched": 4,
+          "distance_median_mm": 1.3971599861736632,
+          "mean_gt_voxel_coverage": 0.15290867409918293,
+          "mean_search_mm3": 2923.5496851522175
+        },
+        "10": {
+          "matched": 4,
+          "distance_median_mm": 1.3971599861736632,
+          "mean_gt_voxel_coverage": 0.17627379081543565,
+          "mean_search_mm3": 22086.729204270225
+        },
+        "90pct_radius_histogram": {
+          "2": 1,
+          "5": 2,
+          "10": 1,
+          "None": 19
+        }
+      },
+      "joint_mri_normalized_l1": 0.2240901937087377,
+      "lost_voxels": 0,
+      "rendered_shift_mm": 0.0
+    },
+    "2": {
+      "tp": 17,
+      "fp": 3,
+      "localization": {
+        "candidates": 17,
+        "truth": 23,
+        "2": {
+          "matched": 1,
+          "distance_median_mm": 1.8195195108152737,
+          "mean_gt_voxel_coverage": 0.04123671121805172,
+          "mean_search_mm3": 189.1916452814003
+        },
+        "5": {
+          "matched": 4,
+          "distance_median_mm": 2.3210576200604374,
+          "mean_gt_voxel_coverage": 0.15513953535402655,
+          "mean_search_mm3": 2923.5496851522175
+        },
+        "10": {
+          "matched": 4,
+          "distance_median_mm": 2.3210576200604374,
+          "mean_gt_voxel_coverage": 0.17847389558232932,
+          "mean_search_mm3": 22086.729204270225
+        },
+        "90pct_radius_histogram": {
+          "2": 0,
+          "5": 3,
+          "10": 1,
+          "None": 19
+        }
+      },
+      "joint_mri_normalized_l1": 0.26090725262959796,
+      "lost_voxels": 0,
+      "rendered_shift_mm": 1.9168000221252441
+    },
+    "5": {
+      "tp": 16,
+      "fp": 3,
+      "localization": {
+        "candidates": 17,
+        "truth": 23,
+        "2": {
+          "matched": 0,
+          "distance_median_mm": null,
+          "mean_gt_voxel_coverage": 0.0020965182122773675,
+          "mean_search_mm3": 189.1916452814003
+        },
+        "5": {
+          "matched": 2,
+          "distance_median_mm": 4.339812499974328,
+          "mean_gt_voxel_coverage": 0.08978180297609183,
+          "mean_search_mm3": 2923.5496851522175
+        },
+        "10": {
+          "matched": 4,
+          "distance_median_mm": 4.787829414797658,
+          "mean_gt_voxel_coverage": 0.18230137943076655,
+          "mean_search_mm3": 22086.729204270225
+        },
+        "90pct_radius_histogram": {
+          "2": 0,
+          "5": 0,
+          "10": 4,
+          "None": 19
+        }
+      },
+      "joint_mri_normalized_l1": 0.3094445963700612,
+      "lost_voxels": 0,
+      "rendered_shift_mm": 5.104533394177754
+    }
+  },
+  "strict": 4,
+  "followup_truth": 23
+}

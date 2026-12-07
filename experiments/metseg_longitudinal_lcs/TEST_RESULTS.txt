@@ -1,0 +1,10 @@
+test_counts_and_fixed_classification (__main__.TestDiagnostics.test_counts_and_fixed_classification) ... ok
+test_distance_and_roi (__main__.TestDiagnostics.test_distance_and_roi) ... ok
+test_duplicates_and_merge (__main__.TestDiagnostics.test_duplicates_and_merge) ... ok
+test_missed_and_empty (__main__.TestDiagnostics.test_missed_and_empty) ... ok
+test_same_center_different_masks (__main__.TestDiagnostics.test_same_center_different_masks) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK
