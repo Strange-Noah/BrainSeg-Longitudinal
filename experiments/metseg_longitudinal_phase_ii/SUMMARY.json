@@ -1,0 +1,634 @@
+{
+  "pairs": 3,
+  "r3_status": [
+    "measured",
+    "measured",
+    "measured"
+  ],
+  "methods": {
+    "R0": {
+      "status": "complete",
+      "pairs": 3,
+      "history_instances": 18,
+      "lost": 0,
+      "small_lost": 0,
+      "strict_instances": 4,
+      "ambiguous_targets": 19,
+      "strict_dice": 0.3806190796767948,
+      "strict_coverage": 0.37872401919452325,
+      "oracle_presence_candidates": 4,
+      "strict_existing_history_overlap": 4,
+      "strict_integer_oracle": 0.5450513490474596,
+      "native_history_volume_absolute_change_mm3": 0.0,
+      "native_history_surface_absolute_change_mm2": 0.0,
+      "geometry": {
+        "global": {
+          "abs_time_difference": 0.15837040543556213,
+          "edge_mae": 0.042947704593340554,
+          "history_iqr": 0.34146026770273846,
+          "samples_with_overlap": 154551
+        },
+        "perilesional": {
+          "abs_time_difference": 0.17214539150396982,
+          "edge_mae": 0.044138435274362564,
+          "history_iqr": 0.3384279211362203,
+          "samples_with_overlap": 7024
+        },
+        "global_common": {
+          "abs_time_difference": 0.1570764183998108,
+          "edge_mae": 0.04142820214231809,
+          "history_iqr": 0.3370730479558309,
+          "samples_with_overlap": 152702
+        },
+        "perilesional_common": {
+          "abs_time_difference": 0.17077984909216562,
+          "edge_mae": 0.0429474376142025,
+          "history_iqr": 0.3303693930308024,
+          "samples_with_overlap": 6973
+        }
+      },
+      "anatomy_holdout_n": 36,
+      "anatomy_holdout_median_mm": 2.7775810311953353,
+      "fit_seconds": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scoring_seconds": [
+        77.88890670798719,
+        30.81814183294773,
+        27.954243292100728
+      ],
+      "downstream": {
+        "reviewed": {
+          "pairs": 3,
+          "conditions": {
+            "0mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": null
+            },
+            "1mm_0.65": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": null
+            },
+            "1mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": null
+            },
+            "1mm_0.85": {
+              "matched": 16,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6502837785315513,
+              "recovered": 0,
+              "suppressed": 0,
+              "historical_fp": null
+            },
+            "2mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": null
+            }
+          }
+        },
+        "prediction": {
+          "pairs": 3,
+          "conditions": {
+            "0mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": 0
+            },
+            "1mm_0.65": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": 0
+            },
+            "1mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": 0
+            },
+            "1mm_0.85": {
+              "matched": 16,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6502837785315513,
+              "recovered": 0,
+              "suppressed": 0,
+              "historical_fp": 0
+            },
+            "2mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": 0
+            }
+          }
+        }
+      }
+    },
+    "R1": {
+      "status": "complete",
+      "pairs": 3,
+      "history_instances": 18,
+      "lost": 0,
+      "small_lost": 0,
+      "strict_instances": 4,
+      "ambiguous_targets": 19,
+      "strict_dice": 0.3806190796767948,
+      "strict_coverage": 0.37872401919452325,
+      "oracle_presence_candidates": 4,
+      "strict_existing_history_overlap": 4,
+      "strict_integer_oracle": 0.5450513490474596,
+      "native_history_volume_absolute_change_mm3": 0.0,
+      "native_history_surface_absolute_change_mm2": 0.0,
+      "geometry": {
+        "global": {
+          "abs_time_difference": 0.16203680634498596,
+          "edge_mae": 0.0419280119240284,
+          "history_iqr": 0.33763150374094647,
+          "samples_with_overlap": 155824
+        },
+        "perilesional": {
+          "abs_time_difference": 0.17770264546076456,
+          "edge_mae": 0.04319602996110916,
+          "history_iqr": 0.33393730719884235,
+          "samples_with_overlap": 7070
+        },
+        "global_common": {
+          "abs_time_difference": 0.15368310113747916,
+          "edge_mae": 0.03969151278336843,
+          "history_iqr": 0.3285139302412669,
+          "samples_with_overlap": 152702
+        },
+        "perilesional_common": {
+          "abs_time_difference": 0.17022881408532461,
+          "edge_mae": 0.04165194804469744,
+          "history_iqr": 0.32264065742492676,
+          "samples_with_overlap": 6973
+        }
+      },
+      "anatomy_holdout_n": 36,
+      "anatomy_holdout_median_mm": 3.032321764485566,
+      "fit_seconds": [
+        0.34880245896056294,
+        0.3211459161248058,
+        0.3542187078855932
+      ],
+      "scoring_seconds": [
+        77.7137712079566,
+        31.725814665900543,
+        27.86348933307454
+      ],
+      "downstream": {
+        "reviewed": {
+          "pairs": 3,
+          "conditions": {
+            "0mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": null
+            },
+            "1mm_0.65": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": null
+            },
+            "1mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": null
+            },
+            "1mm_0.85": {
+              "matched": 16,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6502837785315513,
+              "recovered": 0,
+              "suppressed": 0,
+              "historical_fp": null
+            },
+            "2mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": null
+            }
+          }
+        },
+        "prediction": {
+          "pairs": 3,
+          "conditions": {
+            "0mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": 0
+            },
+            "1mm_0.65": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": 0
+            },
+            "1mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": 0
+            },
+            "1mm_0.85": {
+              "matched": 16,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6502837785315513,
+              "recovered": 0,
+              "suppressed": 0,
+              "historical_fp": 0
+            },
+            "2mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": 0
+            }
+          }
+        }
+      }
+    },
+    "R2": {
+      "status": "complete",
+      "pairs": 3,
+      "history_instances": 18,
+      "lost": 0,
+      "small_lost": 0,
+      "strict_instances": 4,
+      "ambiguous_targets": 19,
+      "strict_dice": 0.35562049322273304,
+      "strict_coverage": 0.3192657760978582,
+      "oracle_presence_candidates": 4,
+      "strict_existing_history_overlap": 4,
+      "strict_integer_oracle": 0.5450513490474596,
+      "native_history_volume_absolute_change_mm3": 6.483316709487459,
+      "native_history_surface_absolute_change_mm2": 7.032750328935542,
+      "geometry": {
+        "global": {
+          "abs_time_difference": 0.15189454952875772,
+          "edge_mae": 0.03926859423518181,
+          "history_iqr": 0.337758332490921,
+          "samples_with_overlap": 156028
+        },
+        "perilesional": {
+          "abs_time_difference": 0.166221355398496,
+          "edge_mae": 0.04257258400321007,
+          "history_iqr": 0.32430585225423175,
+          "samples_with_overlap": 7071
+        },
+        "global_common": {
+          "abs_time_difference": 0.14598565797011057,
+          "edge_mae": 0.03750632827480634,
+          "history_iqr": 0.3296671509742737,
+          "samples_with_overlap": 152702
+        },
+        "perilesional_common": {
+          "abs_time_difference": 0.16194404661655426,
+          "edge_mae": 0.04163505882024765,
+          "history_iqr": 0.31792596975962323,
+          "samples_with_overlap": 6973
+        }
+      },
+      "anatomy_holdout_n": 36,
+      "anatomy_holdout_median_mm": 2.8707021342121037,
+      "fit_seconds": [
+        366.6059035421349,
+        303.29031487507746,
+        315.18507925001904
+      ],
+      "scoring_seconds": [
+        92.94804070796818,
+        33.52173433313146,
+        29.683403665898368
+      ],
+      "downstream": {
+        "reviewed": {
+          "pairs": 3,
+          "conditions": {
+            "0mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": null
+            },
+            "1mm_0.65": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": null
+            },
+            "1mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": null
+            },
+            "1mm_0.85": {
+              "matched": 16,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6502837785315513,
+              "recovered": 0,
+              "suppressed": 0,
+              "historical_fp": null
+            },
+            "2mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": null
+            }
+          }
+        },
+        "prediction": {
+          "pairs": 3,
+          "conditions": {
+            "0mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": 0
+            },
+            "1mm_0.65": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": 0
+            },
+            "1mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": 0
+            },
+            "1mm_0.85": {
+              "matched": 16,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6502837785315513,
+              "recovered": 0,
+              "suppressed": 0,
+              "historical_fp": 0
+            },
+            "2mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": 0
+            }
+          }
+        }
+      }
+    },
+    "R3": {
+      "status": "complete",
+      "pairs": 3,
+      "history_instances": 18,
+      "lost": 0,
+      "small_lost": 0,
+      "strict_instances": 4,
+      "ambiguous_targets": 19,
+      "strict_dice": 0.06109896825926503,
+      "strict_coverage": 0.04604643318546649,
+      "oracle_presence_candidates": 4,
+      "strict_existing_history_overlap": 3,
+      "strict_integer_oracle": 0.5450513490474596,
+      "native_history_volume_absolute_change_mm3": 0.0,
+      "native_history_surface_absolute_change_mm2": 1.437600016593933,
+      "geometry": {
+        "global": {
+          "abs_time_difference": 0.20118082563082376,
+          "edge_mae": 0.05054612085223198,
+          "history_iqr": 0.33489173650741577,
+          "samples_with_overlap": 154828
+        },
+        "perilesional": {
+          "abs_time_difference": 0.22541522483030954,
+          "edge_mae": 0.04956598704059919,
+          "history_iqr": 0.3205135961373647,
+          "samples_with_overlap": 7065
+        },
+        "global_common": {
+          "abs_time_difference": 0.1977097988128662,
+          "edge_mae": 0.04922869180639585,
+          "history_iqr": 0.3291805187861125,
+          "samples_with_overlap": 152702
+        },
+        "perilesional_common": {
+          "abs_time_difference": 0.2210738261540731,
+          "edge_mae": 0.048320398976405464,
+          "history_iqr": 0.3143410086631775,
+          "samples_with_overlap": 6973
+        }
+      },
+      "anatomy_holdout_n": 36,
+      "anatomy_holdout_median_mm": 3.113729184597565,
+      "fit_seconds": [
+        0.002862290944904089,
+        0.0003119581378996372,
+        0.0006584590300917625
+      ],
+      "scoring_seconds": [
+        77.63509650016204,
+        32.34937045793049,
+        27.159852625103667
+      ],
+      "downstream": {
+        "reviewed": {
+          "pairs": 3,
+          "conditions": {
+            "0mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": null
+            },
+            "1mm_0.65": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": null
+            },
+            "1mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": null
+            },
+            "1mm_0.85": {
+              "matched": 16,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6502837785315513,
+              "recovered": 0,
+              "suppressed": 0,
+              "historical_fp": null
+            },
+            "2mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": null
+            }
+          }
+        },
+        "prediction": {
+          "pairs": 3,
+          "conditions": {
+            "0mm_0.75": {
+              "matched": 16,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6502837785315513,
+              "recovered": 0,
+              "suppressed": 0,
+              "historical_fp": 0
+            },
+            "1mm_0.65": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": 0
+            },
+            "1mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": 0
+            },
+            "1mm_0.85": {
+              "matched": 16,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6502837785315513,
+              "recovered": 0,
+              "suppressed": 0,
+              "historical_fp": 0
+            },
+            "2mm_0.75": {
+              "matched": 17,
+              "total": 23,
+              "fp": 3,
+              "dice_mean": 0.6962525255356736,
+              "recovered": 1,
+              "suppressed": 0,
+              "historical_fp": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

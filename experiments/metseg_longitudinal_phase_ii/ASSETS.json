@@ -1,0 +1,27 @@
+{
+  "protocol": "UCSD-BMETS Protocol v1",
+  "manifest_sha256": "040ec6c523d5beae43a30b64fede2bee226e1a08e8c14b2cca8043b01b9c39f4",
+  "split_sha256": "57f5af55141e16ecb0b85fdda63cc355175d9b35271126784eb22766698b36f0",
+  "cohort": {"partition":"validation", "visits":5, "adjacent_pairs":3, "purpose":"exploratory reused pilot"},
+  "metseg": {
+    "kaile_source": "https://github.com/Strange-Noah/BrainSeg-Longitudinal/commit/1803705483c6ca4654c422dcce3935adfc2388c9",
+    "pilot_kaggle": "https://www.kaggle.com/code/mathewzhou/novo-metseg-phase-0i-20261206-final",
+    "pilot_acceptance_sha256": "59569094422c5064008932aa69dee0de3792bfb1ff41a612f46062d0c3fd8f66",
+    "pilot_science_sha256": "475289a4cb84a945806a823fce9d40ff295f8efdc47b4ef2ed58b11272e45148",
+    "anatomy_weights_sha256":"aa52a2aabbcc78ba9fc8763825e22fe7a7f5c18104b747f341a525a8c3c6679c"
+  },
+  "synthmorph": {
+    "source": "https://github.com/freesurfer/freesurfer/tree/21b31bf1b58ac195567c7777b21228130e4326e1/mri_synthmorph",
+    "weights": {
+      "synthmorph.affine.2.h5": {"bytes":51455312,"sha256":"1ac5304b683036e5177f5b4ad38fa09fcbbe7883e742d6fa5bdaedd0e619ced6"},
+      "synthmorph.deform.3.h5": {"bytes":3508630424,"sha256":"95b367cd30788cc647e4704b650642fc1d70d7e419c20c04f1ba1b2902bc6536"}
+    },
+    "python":"3.11.14", "tensorflow":"2.17.0", "numpy":"1.26.4",
+    "mode":"joint","regularization":0.5,"extent":256,"integration_steps":7,"cpu_threads":4,
+    "transform":"RAS-mm displacement on target native lattice, evaluated as a pull field"
+  },
+  "lesionlocator_ceiling": {
+    "oracle":"https://github.com/Strange-Noah/BrainSeg-Longitudinal/blob/model/longitudinal-tracking/experiments/lesionlocator_finetune_decision/E1_REGISTRATION_POTENTIAL.md",
+    "propagation":"https://github.com/Strange-Noah/BrainSeg-Longitudinal/blob/model/longitudinal-tracking/experiments/lesionlocator_finetune_decision/E2_PROPAGATION_SELECTION.md"
+  }
+}
