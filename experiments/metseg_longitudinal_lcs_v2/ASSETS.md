@@ -1,0 +1,9 @@
+# Reuse and provenance
+
+- [L/C/S v1 and prior replay](https://github.com/Strange-Noah/BrainSeg-Longitudinal/tree/b676164bc30e0fd2f3586e0d94b2416f1ad611d7/experiments/metseg_longitudinal_lcs). The existing evaluator and Phase II geometry tools are used through the team repository and the sibling experiment directories on PYTHONPATH.
+- [Phase II R0–R3 and transform receipts](https://github.com/Strange-Noah/BrainSeg-Longitudinal/blob/d765f17a30690d3dbbbfb2986bb70fe663ab2daf/experiments/metseg_longitudinal_phase_ii/ACCEPTANCE.md).
+- [Kaile fixed source](https://github.com/Strange-Noah/BrainSeg-Longitudinal/commit/1803705483c6ca4654c422dcce3935adfc2388c9) and [Phase I cache production](https://www.kaggle.com/code/mathewzhou/novo-metseg-phase-0i-20261206-final). Hessian extraction requires Kaile's accepted runtime source on PYTHONPATH. Estimated timings use the frozen axial ensemble.
+- [Swin component-size sweep](https://github.com/Strange-Noah/BrainSeg-Longitudinal/blob/cda028d6cebbcc31daf13de386bf2fe5505cb73b/outputs/swin_unetr_bmets/lesion_uniform_multiscale_p05/component_size_sweep_v1/component_size_sweep.json). Workstream tree, project registry and visible main-bucket experiment/archive prefixes were queried for compatible case-level caches. Aggregate metrics cannot identify same-scan complementarity.
+- [Metrics Reloaded](https://doi.org/10.1038/s41592-023-02151-z), [metric pitfalls](https://doi.org/10.1038/s41592-023-02150-0), [surface Dice](https://www.jmir.org/2021/7/e26151/) and [registration surrogate limitations](https://pubmed.ncbi.nlm.nih.gov/21827972/).
+
+Private archive namespace is `s3://novo-nordisk-pbl/novo-nordisk/experiments/metseg-longitudinal/phase-ii-r/20261208-audit-v2/`. It holds named-case rows, original controlled thresholds, candidate and GT lineage, and immutable receipts. Public data are aggregates.

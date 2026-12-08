@@ -1,0 +1,12 @@
+test_candidate_inside_far_from_centroid (__main__.ClosureCases.test_candidate_inside_far_from_centroid) ... ok
+test_fingerprinted_cache_condition (__main__.ClosureCases.test_fingerprinted_cache_condition) ... ok
+test_oblique_direction_and_rounding (__main__.ClosureCases.test_oblique_direction_and_rounding) ... ok
+test_oracle_preserves_unlinked_history (__main__.ClosureCases.test_oracle_preserves_unlinked_history) ... ok
+test_rematch_when_primary_disappears (__main__.ClosureCases.test_rematch_when_primary_disappears) ... ok
+test_single_roi_differs_from_union (__main__.ClosureCases.test_single_roi_differs_from_union) ... ok
+test_surface_affine_and_empty (__main__.ClosureCases.test_surface_affine_and_empty) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.003s
+
+OK
