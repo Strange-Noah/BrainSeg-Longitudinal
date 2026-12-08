@@ -23,3 +23,5 @@ The runtime checks two CUDA T4s, checks remaining wall time before starting a wa
 - [A1 historical reader packages and readiness](READINESS.md)
 - [B/V matrix and Swin asset dependency](PHASE_III_BV.md)
 - [CPU acceptance](PROMPT_TEST_RESULTS.txt)
+
+Private archive verification confirmed both checkpoint object sizes against the accepted source inventory. Full SHA-256 readbacks cover the Prompt masks, model runtime manifest, visit intake and execution freeze. The receipt for the execution freeze has SHA-256 `f4c495d6db812d47d070570c0ccb60f6bc3ef15d2ba6551f3494bbb7124e246d`. The package is not a new GPU execution receipt.

@@ -76,6 +76,10 @@ def result_keys(task):
     return prefix+'/native-logits.npz',prefix+'/receipt.json'
 
 
+class ReviewNotAdmitted(ValueError):
+    pass
+
+
 def validate(task, directory):
     cond=task['condition']
     if cond not in CONDITIONS or task['history']!=SOURCE_LABELS[cond]:
@@ -113,7 +117,7 @@ def validate(task, directory):
             raise ValueError('Input was not admitted')
     if cond in LINKED:
         if task['review_sha256']!=task['files']['review']['sha256']:
-            raise ValueError('Reader receipt identity mismatch')
+            raise ReviewNotAdmitted('Reader receipt identity mismatch')
         review=json.loads(resolved['review'].read_bytes())
         links=review.get('accepted_links',[])
         if (any(review.get(k)!=task[k] for k in ('pair','patient','previous','visit'))
@@ -122,7 +126,7 @@ def validate(task, directory):
             or any(not isinstance(link,list) or len(link)!=2 or any(type(v) is not int or v<1 for v in link) for link in links)
             or any(len({link[i] for link in links})!=len(links) for i in (0,1))
             or review.get('approved_priors',{}).get(cond)!=task['files']['prior']['sha256']):
-            raise ValueError('Linked Oracle requires dual-reader, adjudicated one-to-one identities')
+            raise ReviewNotAdmitted('Linked Oracle requires dual-reader, adjudicated one-to-one identities')
     elif task['review_sha256'] is not None:
         raise ValueError('Independent arm must use intake, not adjudication')
     if cond not in ZERO:

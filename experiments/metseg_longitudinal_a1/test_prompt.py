@@ -4,10 +4,12 @@ import unittest
 import json
 import numpy as np
 import nibabel as nib
-from runner import canonical, digest, hash_file, validate, forward_identity, result_keys, SOURCE_LABELS, ORACLE, ZERO
+from runner import canonical, digest, hash_file, validate, forward_identity, result_keys, SOURCE_LABELS, ORACLE, ZERO, WORKER_ENUM
 from runner import DirectoryStore, run_task
 from dispatch_prompt import dispatch
 from prompt import prompts
+from freeze import freeze
+from package_prompt import package
 
 
 class PromptReadiness(unittest.TestCase):
@@ -66,6 +68,40 @@ class PromptReadiness(unittest.TestCase):
 
             self.assertEqual(run_task(tasks['P1'],d,store,infer,dry=True),'committed')
             self.assertEqual(run_task(tasks['P1'],d,store,lambda *_:self.fail('unexpected rerun'),dry=True),'reused')
+
+    def test_freeze_subset_and_package(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            img=np.zeros((5,5,5),np.uint8)
+            img[2,2,2]=1
+            source={}
+            for name in ('T1','T1c','T2','FLAIR','history_T1c','P1','P2','A3'):
+                path=root/f'{name}.nii.gz'
+                nib.save(nib.Nifti1Image(img,np.eye(4)),path)
+                source[name]=path.name
+            for name in ('epoch04','epoch06','run_config','worker'):
+                (root/name).write_text(WORKER_ENUM if name=='worker' else name)
+                source[name]=name
+            (root/'runtime_manifest').write_bytes(canonical([{'path':'worker','sha256':hash_file(root/'worker')}]))
+            source['runtime_manifest']='runtime_manifest'
+            ids=dict(pair='fixture',patient='p',previous='0001',visit='0002',previous_order=1,
+                     visit_order=2,dataset_manifest='m',split_sha256='s')
+            expected={k:hash_file(root/v) for k,v in source.items() if k not in ('P1','P2','A3')}
+            (root/'intake').write_bytes(canonical(dict(**ids,partition='train',history_patient='p',inputs=expected,
+                priors={k:{'source':SOURCE_LABELS[k],'sha256':hash_file(root/source[k])} for k in ('P1','P2','A3')})))
+            (root/'review').write_bytes(canonical({'state':'pending'}))
+            source.update(intake='intake',review='review')
+            pair=dict(**ids,partition='train',source_identity='fixture',input_paths=source,expected_sha256=expected,
+                      estimated_seconds=1068,conditions=['P0','P1','P2','A3','A4'])
+            frozen=freeze(pair,root)
+            self.assertEqual(set(frozen['unavailable']),{'A3','A4'})
+            forwards={task['condition']:task['forward_sha256'] for task in frozen['tasks']}
+            (root/'P0-cache').write_bytes(b'fixture old object')
+            pair['conditions']=['P0','P1','P2']
+            pair['cache_admissions']={'P0':{'path':'P0-cache','sha256':hash_file(root/'P0-cache'),
+                'forward_sha256':forwards['P0'],'origin_receipt_sha256':'a'*64,'origin_object':'fixture/old/P0.npz'}}
+            plan=package({'pair_contract':pair,'forward_sha256':forwards},root,'fixture-a')
+            self.assertEqual([[t['condition'] for t in wave] for wave in plan['waves']],[['P0'],['P1','P2']])
 
     def test_dispatch_claim_budget_and_hash(self):
         with tempfile.TemporaryDirectory() as tmp:

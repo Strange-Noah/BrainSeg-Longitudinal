@@ -2,8 +2,9 @@ test_five_conditions_and_recovery (test_a1.A1DryRun.test_five_conditions_and_rec
 test_oracle_keeps_unlinked_and_excludes_unlinked_current (test_a1.A1DryRun.test_oracle_keeps_unlinked_and_excludes_unlinked_current) ... ok
 test_conditions_identity_and_resume (test_prompt.PromptReadiness.test_conditions_identity_and_resume) ... ok
 test_dispatch_claim_budget_and_hash (test_prompt.PromptReadiness.test_dispatch_claim_budget_and_hash) ... ok
+test_freeze_subset_and_package (test_prompt.PromptReadiness.test_freeze_subset_and_package) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.142s
+Ran 5 tests in 0.177s
 
 OK

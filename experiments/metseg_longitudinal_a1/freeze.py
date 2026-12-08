@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse
 import json
-from runner import CONDITIONS, SOURCE_LABELS, ZERO, ORACLE, LINKED, WORKER_ENUM, EXTENDED_ENUM, forward_identity, canonical, hash_file, digest, result_keys, validate
+from runner import ReviewNotAdmitted, CONDITIONS, SOURCE_LABELS, ZERO, ORACLE, LINKED, WORKER_ENUM, EXTENDED_ENUM, forward_identity, canonical, hash_file, digest, result_keys, validate
 
 
 def freeze(pair,root):
@@ -44,7 +44,11 @@ def freeze(pair,root):
         task=dict(**common,files=files,condition=c,history=SOURCE_LABELS[c],oracle=c in ORACLE,
                   review_sha256=entries['review']['sha256'] if c in LINKED else None,
                   expected_seconds=pair['estimated_seconds'])
-        resolved=validate(task,root)
+        try:
+            resolved=validate(task,root)
+        except ReviewNotAdmitted:
+            unavailable[c]='Linked Oracle review is incomplete or not admitted'
+            continue
         task['forward_sha256']=forward_identity(task,resolved)
         admitted=pair.get('cache_admissions',{}).get(c)
         if admitted:
