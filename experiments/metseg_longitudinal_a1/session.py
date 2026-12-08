@@ -4,13 +4,14 @@ from pathlib import Path
 import argparse
 import json
 import os
+import subprocess
 import time
 
 from runner import GrantedStore, infer_cuda, run_task, task_identity, validate
 
 
 def preflight(plan,directory):
-    if plan['cap_seconds']>5400 or len(plan['waves'])>5 or not plan['waves']:
+    if plan['cap_seconds']>(3600 if plan.get('campaign')=='prompt-utilization' else 5400) or len(plan['waves'])>5 or not plan['waves']:
         raise ValueError('Session exceeds the planning envelope')
     reserved=plan['reserve_seconds']
     seen=set()
@@ -55,4 +56,30 @@ if __name__=='__main__':
     from runner import hash_file
     if not approved or approved!=hash_file(a.plan):
         raise SystemExit('Trusted dispatcher must pin the exact authorized package')
-    print(json.dumps(execute(plan,a.plan.parent,GrantedStore(plan['grants']),infer_cuda),sort_keys=True))
+    from runner import canonical, persist
+    import tempfile
+    import torch
+    names=[torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]
+    if len(names)!=2 or any('T4' not in n for n in names):
+        raise SystemExit('Expected two Tesla T4 CUDA devices')
+    store=GrantedStore(plan['grants'])
+    import re
+    execution_id=plan['execution_id']
+    if not re.fullmatch(r'[a-z0-9-]{8,80}',execution_id):
+        raise SystemExit('Invalid execution identity')
+    event_root=f"prompt-control/{execution_id}"
+    def event(name,data):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            path=root/'event.json'
+            path.write_bytes(canonical(data))
+            persist(store,f'{event_root}/{name}.json',path,root)
+    event('gpu-ready',{'plan':approved,'devices':names})
+    try:
+        results=execute(plan,a.plan.parent,store,infer_cuda)
+        event('terminal',{'plan':approved,'status':'complete' if len(results)==sum(map(len,plan['waves'])) else 'budget_stop',
+                          'units':results})
+    except (ValueError,RuntimeError,TimeoutError,subprocess.TimeoutExpired) as error:
+        event('terminal',{'plan':approved,'status':'failed','category':type(error).__name__})
+        raise
+    print(json.dumps(results,sort_keys=True))

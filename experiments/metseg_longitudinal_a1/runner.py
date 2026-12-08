@@ -8,9 +8,15 @@ import subprocess
 import sys
 import tempfile
 
-CONDITIONS = ('A0','A1','A2','A3','A4')
+CONDITIONS = ('A0','A1','A2','A3','A4','P0','P1','P2')
+ZERO = {'A0','P0'}
+LINKED = {'A3','A4'}
+ORACLE = LINKED | {'P1','P2'}
+WORKER_ENUM = '{"prediction", "reviewed_prior_gt"}'
+EXTENDED_ENUM = '{"prediction", "reviewed_prior_gt", "diagnostic_location", "diagnostic_target", "prompt_sphere", "prompt_target"}'
 SOURCE_LABELS = {'A0':'zero','A1':'prediction','A2':'reviewed_prior_gt',
-                 'A3':'diagnostic_location','A4':'diagnostic_target'}
+                 'A3':'diagnostic_location','A4':'diagnostic_target',
+                 'P0':'zero','P1':'prompt_sphere','P2':'prompt_target'}
 MODALITIES = ('T1','T1c','T2','FLAIR')
 
 
@@ -43,14 +49,29 @@ def task_identity(task):
         if not re.fullmatch('[a-f0-9]{64}',value['sha256']):
             raise ValueError('Invalid input hash')
     identity={k:task[k] for k in ('pair','patient','visit','previous','condition','history',
-                                'checkpoint_identity','source_identity','preprocessing','review_sha256',
+                                'checkpoint_identity','source_identity','preprocessing','review_sha256','intake_sha256',
                                 'dataset_manifest','split_sha256','preprocessed_worker_sha256','runtime_manifest_sha256')}
+    identity['cache_admission']=task.get('cache_admission')
     identity['files']={k:v['sha256'] for k,v in files.items()}
     return digest(canonical(identity))
 
 
+def forward_identity(task, resolved):
+    import nibabel as nib
+    import numpy as np
+    prior='zero'
+    if 'prior' in resolved:
+        data=np.asarray(nib.load(resolved['prior']).dataobj,dtype=np.uint8)
+        if data.any():
+            prior=digest(canonical(list(data.shape))+np.ascontiguousarray(data).tobytes())
+    files={k:task['files'][k]['sha256'] for k in (*MODALITIES,'history_T1c','run_config','epoch04','epoch06')}
+    return digest(canonical({'inputs':files,'prior':prior,'runtime':task['runtime_manifest_sha256'],
+                             'worker_semantics':task['files']['worker']['sha256'],
+                             'preprocessing':task['preprocessing'],'visit':task['visit']}))
+
+
 def result_keys(task):
-    namespace='diagnostic-oracle' if task['condition'] in ('A3','A4') else 'observational'
+    namespace='diagnostic-oracle' if task['condition'] in ORACLE else 'observational'
     prefix=f"a1/{namespace}/{task_identity(task)}"
     return prefix+'/native-logits.npz',prefix+'/receipt.json'
 
@@ -59,10 +80,12 @@ def validate(task, directory):
     cond=task['condition']
     if cond not in CONDITIONS or task['history']!=SOURCE_LABELS[cond]:
         raise ValueError('Condition/history mismatch')
-    if task['oracle']!=(cond in ('A3','A4')) or task['previous_order']>=task['visit_order']:
+    if task['oracle']!=(cond in ORACLE) or task['previous_order']>=task['visit_order']:
         raise ValueError('Diagnostic flag or chronology mismatch')
-    required=set(MODALITIES)|{'history_T1c','epoch04','epoch06','run_config','worker','review','runtime_manifest'}
-    if cond!='A0':
+    required=set(MODALITIES)|{'history_T1c','epoch04','epoch06','run_config','worker','intake','runtime_manifest'}
+    if cond in LINKED:
+        required.add('review')
+    if cond not in ZERO:
         required.add('prior')
     if set(task['files'])!=required:
         raise ValueError('Unexpected or missing input')
@@ -78,19 +101,34 @@ def validate(task, directory):
         runtime_path=(directory/entry['path']).resolve()
         if not runtime_path.is_relative_to(directory.resolve()) or hash_file(runtime_path)!=entry['sha256']:
             raise ValueError('Materialized runtime does not match its frozen manifest')
-    if task['review_sha256']!=task['files']['review']['sha256']:
-        raise ValueError('Reader receipt identity mismatch')
-    review=json.loads(resolved['review'].read_bytes())
-    if (review['pair'],review['patient'],review['previous'],review['visit'])!=(
-            task['pair'],task['patient'],task['previous'],task['visit']):
-        raise ValueError('Reader receipt belongs to a different pair')
-    if review.get('state')!='approved' or len(set(review.get('reader_ids',[])))!=2:
-        raise ValueError('Two independent reader records are required')
-    if cond!='A0' and review.get('approved_priors',{}).get(cond)!=task['files']['prior']['sha256']:
-        raise ValueError('Prior hash not bound to adjudication and preparation receipt')
-    if task['oracle'] and (not review.get('accepted_links') or not review.get('adjudicator')):
-        raise ValueError('Oracle requires adjudicated stable identities')
-    if cond!='A0':
+    intake=json.loads(resolved['intake'].read_bytes())
+    ids=('pair','patient','previous','visit','previous_order','visit_order','dataset_manifest','split_sha256')
+    if (task['intake_sha256']!=task['files']['intake']['sha256']
+        or intake.get('partition') not in ('train','validation_replay')
+        or any(intake.get(k)!=task[k] for k in ids)
+        or intake.get('history_patient')!=task['patient']):
+        raise ValueError('Patient, chronology or source intake mismatch')
+    for key in (*MODALITIES,'history_T1c','epoch04','epoch06','run_config','worker','runtime_manifest'):
+        if intake['inputs'].get(key)!=task['files'][key]['sha256']:
+            raise ValueError('Input was not admitted')
+    if cond in LINKED:
+        if task['review_sha256']!=task['files']['review']['sha256']:
+            raise ValueError('Reader receipt identity mismatch')
+        review=json.loads(resolved['review'].read_bytes())
+        links=review.get('accepted_links',[])
+        if (any(review.get(k)!=task[k] for k in ('pair','patient','previous','visit'))
+            or review.get('state')!='approved' or len(set(review.get('reader_ids',[])))!=2
+            or not review.get('adjudicator') or not links
+            or any(not isinstance(link,list) or len(link)!=2 or any(type(v) is not int or v<1 for v in link) for link in links)
+            or any(len({link[i] for link in links})!=len(links) for i in (0,1))
+            or review.get('approved_priors',{}).get(cond)!=task['files']['prior']['sha256']):
+            raise ValueError('Linked Oracle requires dual-reader, adjudicated one-to-one identities')
+    elif task['review_sha256'] is not None:
+        raise ValueError('Independent arm must use intake, not adjudication')
+    if cond not in ZERO:
+        prior=intake.get('priors',{}).get(cond,{})
+        if prior.get('sha256')!=task['files']['prior']['sha256'] or prior.get('source')!=SOURCE_LABELS[cond]:
+            raise ValueError('Prior origin or bytes not admitted')
         binary_geometry(resolved['prior'],resolved['T1c'])
     return resolved
 
@@ -171,6 +209,9 @@ def run_task(task,directory,store,infer,dry=False):
     directory=Path(directory)
     files=validate(task,directory)
     key,receipt_key=result_keys(task)
+    forward=forward_identity(task,files)
+    if task.get('forward_sha256',forward)!=forward:
+        raise ValueError('Forward identity mismatch')
     with tempfile.TemporaryDirectory() as tmp:
         tmp=Path(tmp)
         output=tmp/'result.npz'
@@ -178,18 +219,28 @@ def run_task(task,directory,store,infer,dry=False):
         already=store.get(receipt_key,receipt)
         if already:
             record=json.loads(receipt.read_bytes())
-            if (record['identity']!=task_identity(task) or record['object']!=key or record['dry_run']!=dry
+            if (record['identity']!=task_identity(task) or record.get('forward_identity')!=forward or record['object']!=key or record['dry_run']!=dry
                 or not store.get(key,output) or hash_file(output)!=record['sha256']):
                 raise ValueError('Recovery identity mismatch')
         else:
-            # Recompute if a previous upload has no independent verification receipt.
-            infer(task,files,output,tmp)
+            admitted=task.get('cache_admission')
+            if admitted:
+                path=(directory/admitted['path']).resolve()
+                if (not path.is_relative_to(directory.resolve()) or admitted['forward_sha256']!=forward
+                    or hash_file(path)!=admitted['sha256'] or not admitted.get('origin_receipt_sha256')
+                    or not admitted.get('origin_object')):
+                    raise ValueError('Legacy cache lacks an exact admitted identity')
+                output=path
+            else:
+                infer(task,files,output,tmp)
             validate_result(output,files['T1c'])
             persist(store,key,output,tmp)
         validate_result(output,files['T1c'])
         if not already:
             receipt.write_bytes(canonical(dict(identity=task_identity(task),object=key,
-                               sha256=hash_file(output),dry_run=dry)))
+                               sha256=hash_file(output),forward_identity=forward,dry_run=dry,
+                               cache_origin=task.get('cache_admission'),
+                               actual_forward=not bool(task.get('cache_admission')))))
             persist(store,receipt_key,receipt,tmp)
         return 'reused' if already else 'committed'
 
@@ -199,10 +250,10 @@ def infer_cuda(task,files,output,temp,gpu,timeout):
     import shutil
     worker=files['worker']
     original=worker.read_text()
-    needle='{"prediction", "reviewed_prior_gt"}'
+    needle=WORKER_ENUM
     if original.count(needle)!=1:
         raise ValueError('Frozen worker provenance hook differs')
-    derived=original.replace(needle,'{"prediction", "reviewed_prior_gt", "diagnostic_location", "diagnostic_target"}')
+    derived=original.replace(needle,EXTENDED_ENUM)
     if digest(derived.encode())!=task['preprocessed_worker_sha256']:
         raise ValueError('Derived worker identity mismatch')
     run=temp/'runs'/'v3_combined_070mm'
@@ -215,7 +266,13 @@ def infer_cuda(task,files,output,temp,gpu,timeout):
     job=dict(patient_id=task['patient'],exam_id=task['visit'],previous_exam_id=task['previous'],
              previous_patient_id=task['patient'],paths={k:str(files[k]) for k in MODALITIES},
              previous_t1c=str(files['history_T1c']),runs=str(run.parent),precision='fp32',probe=False)
-    if task['condition']!='A0':
+    if task['condition'] not in ZERO:
+        import nibabel as nib
+        import numpy as np
+        prior_present=np.asarray(nib.load(files['prior']).dataobj).any()
+    else:
+        prior_present=False
+    if prior_present:
         job.update(previous_mask=str(files['prior']),previous_mask_source=task['history'])
     job_path=temp/'job.json'
     job_path.write_bytes(canonical(job))

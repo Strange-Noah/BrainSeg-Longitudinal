@@ -4,7 +4,7 @@ import tempfile
 import unittest
 import numpy as np
 import nibabel as nib
-from runner import DirectoryStore, hash_file, result_keys, task_identity, SOURCE_LABELS, run_task
+from runner import LINKED, DirectoryStore, hash_file, result_keys, task_identity, SOURCE_LABELS, run_task
 from priors import build
 from session import preflight, execute
 
@@ -31,9 +31,17 @@ class A1DryRun(unittest.TestCase):
                 checkpoint_identity='fake',source_identity='fixture',preprocessing={'precision':'fp32'},
                 review_sha256=files['review']['sha256'],dataset_manifest='fixture',split_sha256='fixture',
                 preprocessed_worker_sha256='fixture',runtime_manifest_sha256=files['runtime_manifest']['sha256'])
-            tasks=[dict(**common,condition=c,history=h,oracle=c in ('A3','A4'),expected_seconds=8,
-                        files={k:v for k,v in files.items() if c!='A0' or k!='prior'})
-                   for c,h in SOURCE_LABELS.items()]
+            intake=root/'intake'
+            id_fields=('pair','patient','previous','visit','previous_order','visit_order','dataset_manifest','split_sha256')
+            intake.write_text(json.dumps(dict(**{k:common[k] for k in id_fields},partition='train',history_patient='p',
+                inputs={k:v['sha256'] for k,v in files.items()},
+                priors={c:{'sha256':files['prior']['sha256'],'source':SOURCE_LABELS[c]} for c in ('A1','A2','A3','A4')})))
+            files['intake']=dict(path=intake.name,sha256=hash_file(intake))
+            common['intake_sha256']=files['intake']['sha256']
+            tasks=[dict(common,condition=c,history=SOURCE_LABELS[c],oracle=c in LINKED,expected_seconds=8,
+                        review_sha256=common['review_sha256'] if c in LINKED else None,
+                        files={k:v for k,v in files.items() if (c!='A0' or k!='prior') and (c in LINKED or k!='review')})
+                   for c in ('A0','A1','A2','A3','A4')]
             plan=dict(waves=[tasks[:2],tasks[2:4],tasks[4:]],reserve_seconds=10,cap_seconds=120)
             store=DirectoryStore(root/'store')
             self.assertEqual(len(preflight(plan,root)),5)

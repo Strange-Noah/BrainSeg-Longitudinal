@@ -1,8 +1,8 @@
-"""Bind a reviewed pair and local materialized inputs to five exact task identities."""
+"""Bind admitted condition subsets to exact tasks and optional cache provenance."""
 from pathlib import Path
 import argparse
 import json
-from runner import CONDITIONS, SOURCE_LABELS, canonical, hash_file, digest, result_keys, validate
+from runner import CONDITIONS, SOURCE_LABELS, ZERO, ORACLE, LINKED, WORKER_ENUM, EXTENDED_ENUM, forward_identity, canonical, hash_file, digest, result_keys, validate
 
 
 def freeze(pair,root):
@@ -17,30 +17,43 @@ def freeze(pair,root):
     common={k:pair[k] for k in ('pair','patient','visit','previous','visit_order','previous_order',
                                 'source_identity','dataset_manifest','split_sha256')}
     original=(root/entries['worker']['path']).read_text()
-    before='{"prediction", "reviewed_prior_gt"}'
-    after='{"prediction", "reviewed_prior_gt", "diagnostic_location", "diagnostic_target"}'
+    before,after=WORKER_ENUM,EXTENDED_ENUM
     if original.count(before)!=1:
         raise ValueError('Unsupported worker source')
     common.update(checkpoint_identity=digest(canonical([entries[k]['sha256'] for k in ('epoch04','epoch06')])),
-        review_sha256=entries['review']['sha256'],runtime_manifest_sha256=entries['runtime_manifest']['sha256'],
+        intake_sha256=entries['intake']['sha256'],runtime_manifest_sha256=entries['runtime_manifest']['sha256'],
         preprocessed_worker_sha256=digest(original.replace(before,after).encode()),
         preprocessing={'precision':'fp32','run_config':entries['run_config']['sha256'],
                        'member':'v3','epochs':[4,6],'tta':4,'reference':'T1c'})
-    for key in (*MODALITIES,'history_T1c','worker','run_config','epoch04','epoch06'):
+    for key in (*MODALITIES,'history_T1c','worker','run_config','epoch04','epoch06','runtime_manifest'):
         if entries[key]['sha256']!=pair['expected_sha256'][key]:
             raise ValueError(f'Preapproved identity differs: {key}')
     base_files={k:v for k,v in entries.items() if k not in CONDITIONS}
-    tasks=[]
-    for c in CONDITIONS:
-        files=dict(base_files)
-        if c!='A0':
+    tasks=[]; unavailable={}
+    requested=pair.get('conditions',CONDITIONS)
+    if len(set(requested))!=len(requested) or set(requested)-set(CONDITIONS):
+        raise ValueError('Invalid requested conditions')
+    for c in requested:
+        files={k:v for k,v in base_files.items() if k!='review' or c in LINKED}
+        missing=[k for k in ([c] if c not in ZERO else [])+(['review'] if c in LINKED else []) if k not in entries]
+        if missing:
+            unavailable[c]='Missing required condition material'
+            continue
+        if c not in ZERO:
             files['prior']=entries[c]
-        task=dict(**common,files=files,condition=c,history=SOURCE_LABELS[c],oracle=c in ('A3','A4'),
+        task=dict(**common,files=files,condition=c,history=SOURCE_LABELS[c],oracle=c in ORACLE,
+                  review_sha256=entries['review']['sha256'] if c in LINKED else None,
                   expected_seconds=pair['estimated_seconds'])
-        validate(task,root)
+        resolved=validate(task,root)
+        task['forward_sha256']=forward_identity(task,resolved)
+        admitted=pair.get('cache_admissions',{}).get(c)
+        if admitted:
+            if admitted['forward_sha256']!=task['forward_sha256']:
+                raise ValueError('Cache admission is for a different model input')
+            task['cache_admission']=admitted
         task['result_object'],task['recovery_object']=result_keys(task)
         tasks.append(task)
-    return tasks
+    return {'tasks':tasks,'unavailable':unavailable}
 
 
 if __name__=='__main__':
