@@ -1,0 +1,17 @@
+{
+  "status": "READY_DESIGN",
+  "stage": "III-V-II",
+  "workers": "reuse full III-A1 V3 Axial worker",
+  "application_point": "after volume loader preprocessing and prior injection, before view install and infer_logits",
+  "channels_by_frozen_config": ["current T1", "current T1c", "current T2", "current FLAIR", "TUBE", "BLOB", "PRIOR_T1c", "PRIOR_ET"],
+  "operator_contracts": {
+    "historical_T1c_off": "set named PRIOR_T1c volume to zero; keep PRIOR_ET unchanged",
+    "tube_off": "set only named TUBE volume to zero",
+    "blob_off": "set only named BLOB volume to zero",
+    "hessian_off": "set TUBE and BLOB together to zero",
+    "neighbors_off": "replace the four off-center planes with the center plane in every channel at window assembly; preserve edge padding semantics and shape",
+    "prior_mask_off": "alias A0 only when MRI and all other identities match"
+  },
+  "V_III_required_matches": ["patient folds and composition", "data and sampling budgets", "initial weights and optimizer state", "augmentation", "training schedule", "threshold and evaluator", "checkpoint-selection rule", "paired seeds"],
+  "interpretation": "Frozen-weight channel interventions measure input dependence. Treat zero-input distribution shift separately from the value of that input during training."
+}

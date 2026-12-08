@@ -1,0 +1,7 @@
+test_five_conditions_and_recovery (__main__.A1DryRun.test_five_conditions_and_recovery) ... ok
+test_oracle_keeps_unlinked_and_excludes_unlinked_current (__main__.A1DryRun.test_oracle_keeps_unlinked_and_excludes_unlinked_current) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.089s
+
+OK

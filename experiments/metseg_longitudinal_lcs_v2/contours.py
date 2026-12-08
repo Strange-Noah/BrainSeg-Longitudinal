@@ -12,6 +12,7 @@ from trace_candidates import load_prob
 from run_pilot import groups, dice_pair, STRUCTURE
 from evaluator import mask_metrics
 from metro import bank_model, point
+from route_cache import route_path
 
 
 def score(mask,gt,affine):
@@ -31,7 +32,7 @@ def score(mask,gt,affine):
     return dict(own=per,gt=len(truth),catalog=rows,team=legacy)
 
 
-def run(root,cache,i):
+def run(root,cache,i,acceptance):
     def load(visit):
         ref=nib.load(root/f'visit{visit}/gt.nii.gz')
         return ref,np.asarray(ref.dataobj)==3
@@ -51,7 +52,7 @@ def run(root,cache,i):
             if v['strict_history_id'] is not None}
     result={}
     for prior,mask in [('reviewed',old_gt),('prediction',hist)]:
-        route=baseline if prior=='reviewed' and i==3 else load_prob(cache/f'{i}-{prior}.npz',ref)
+        route=load_prob(route_path(cache,i,prior,old_gt,acceptance),ref)
         modes={'baseline':base,'A':score(decode(route,empty,.99),gt,ref.affine),
                'B':score(decode(baseline,mask,.85),gt,ref.affine),
                'AB':score(decode(route,mask,.85),gt,ref.affine)}
@@ -68,7 +69,8 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     for key in ('root','cache','output'):p.add_argument(key,type=Path)
     p.add_argument('visit',type=int,choices=(1,3,4))
+    p.add_argument('--phase-i-acceptance',type=Path,required=True)
     a=p.parse_args()
-    data=run(a.root,a.cache,a.visit)
+    data=run(a.root,a.cache,a.visit,a.phase_i_acceptance)
     a.output.write_text(json.dumps(data,allow_nan=False,default=lambda x:x.tolist())+'\n')
     print(f'Current contour replay pair {a.visit}',flush=True)
