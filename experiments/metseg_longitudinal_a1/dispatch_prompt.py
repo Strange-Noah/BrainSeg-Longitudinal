@@ -16,6 +16,11 @@ def dispatch(lease, folder, claim, submit=subprocess.check_output):
         raise ValueError('Entry must be inside the launch package')
     cap=lease['authorized_wall_seconds']
     spec=json.loads(plan.read_bytes())
+    recovery=spec.get('attempt')=='recovery'
+    if recovery and (spec.get('execution_id')!=lease.get('execution_id')
+                     or not spec['execution_id'] or spec['execution_id']==lease.get('previous_execution_id')
+                     or lease.get('previous_gpu_released') is not True):
+        raise ValueError('Recovery requires a new execution and prior Interactive release evidence')
     if (lease['authorized'] is not True or not 0<cap<=3600 or not 2*cap<=lease['device_seconds']<=7200
         or spec.get('campaign')!='prompt-utilization' or spec['cap_seconds']!=cap
         or hash_file(plan)!=lease['plan_sha256'] or hash_file(meta_path)!=lease['metadata_sha256']

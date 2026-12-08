@@ -7,6 +7,9 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
+
+from worker_launch import MARKER, STAGES, instrument, sanitized_failure
 
 CONDITIONS = ('A0','A1','A2','A3','A4','P0','P1','P2')
 ZERO = {'A0','P0'}
@@ -249,9 +252,32 @@ def run_task(task,directory,store,infer,dry=False):
         return 'reused' if already else 'committed'
 
 
-def infer_cuda(task,files,output,temp,gpu,timeout):
+class WorkerFailure(RuntimeError):
+    def __init__(self, diagnostic):
+        super().__init__('Frozen axial worker failed')
+        self.diagnostic=diagnostic
+
+
+def check_runtime(runtime_root, files):
+    if not runtime_root.is_absolute() or runtime_root.resolve()!=runtime_root:
+        raise ValueError('Require the explicit materialized runtime root')
+    expected={'worker':runtime_root/'tools/met_seg/kit/member_worker.py',
+              'run_config':runtime_root/'runs/v3_combined_070mm/run_config.json'}
+    entries=json.loads(files['runtime_manifest'].read_bytes())
+    admitted={(files['runtime_manifest'].parent/row['path']).resolve():row['sha256'] for row in entries}
+    for name,path in expected.items():
+        if path!=files[name] or admitted.get(path)!=hash_file(path):
+            raise ValueError('Worker or run config is outside the content-verified runtime layout')
+    for relative in ('research/evaluate.py','research/geometry.py','cloud/manifest.py'):
+        path=runtime_root/relative
+        if admitted.get(path)!=hash_file(path):
+            raise ValueError('Missing frozen project dependency')
+
+
+def infer_cuda(task,files,output,temp,gpu,timeout,*,runtime_root,event=None,device='cuda'):
     # Reuse the frozen Phase I worker loader and inference. Only provenance enum is extended.
     import shutil
+    check_runtime(runtime_root,files)
     worker=files['worker']
     original=worker.read_text()
     needle=WORKER_ENUM
@@ -280,13 +306,47 @@ def infer_cuda(task,files,output,temp,gpu,timeout):
         job.update(previous_mask=str(files['prior']),previous_mask_source=task['history'])
     job_path=temp/'job.json'
     job_path.write_bytes(canonical(job))
-    env=dict(os.environ,METSEG_DEVICE='cuda',METSEG_GPU_INDEX=str(gpu))
-    env['PYTHONPATH']=str(worker.parents[2]) + os.pathsep + env.get('PYTHONPATH','')
-    with tempfile.NamedTemporaryFile(dir=worker.parent,suffix='.py',mode='w') as adapter:
+    if device not in ('cpu','cuda'):
+        raise ValueError('Unknown device mode')
+    derived=instrument(derived)
+    env=dict(os.environ,METSEG_DEVICE=device,METSEG_GPU_INDEX=str(gpu),
+             PYTHONPATH=str(runtime_root),METSEG_RUNTIME_ROOT=str(runtime_root),
+             OPENBLAS_NUM_THREADS='2',OMP_NUM_THREADS='2')
+    stage='runtime-ready'
+    def emit(name, detail):
+        if event:
+            event(name,detail)
+    emit(stage,{'worker_sha256':digest(derived.encode())})
+    deadline=time.monotonic()+timeout
+    stdout=temp/'worker.stdout'
+    stderr=temp/'worker.stderr'
+    with tempfile.NamedTemporaryFile(dir=worker.parent,prefix='_metseg_worker_',suffix='.py',mode='w') as adapter:
         adapter.write(derived)
         adapter.flush()
-        result=subprocess.run([sys.executable,'-B',adapter.name,str(job_path),'v3',str(output)],
-                       cwd=worker.parent.parent,env=env,timeout=timeout,capture_output=True)
-        if result.returncode:
-            raise RuntimeError('Frozen axial worker failed')
-
+        with stdout.open('wb') as out, stderr.open('wb') as err, stdout.open('r') as progress:
+            child=subprocess.Popen([sys.executable,'-B',adapter.name,str(job_path),'v3',str(output)],
+                                    cwd=runtime_root,env=env,stdout=out,stderr=err)
+            def drain():
+                nonlocal stage
+                for line in progress:
+                    if line.startswith(MARKER):
+                        row=json.loads(line.removeprefix(MARKER))
+                        name=row.pop('stage')
+                        if name not in STAGES or STAGES.index(name)!=STAGES.index(stage)+1:
+                            raise ValueError('Worker produced out-of-sequence stage evidence')
+                        stage=name
+                        emit(name,row)
+            try:
+                while child.poll() is None and time.monotonic()<deadline:
+                    drain()
+                    time.sleep(.2)
+                timed_out=child.poll() is None
+            finally:
+                if child.poll() is None:
+                    child.kill()
+                child.wait()
+            drain()
+    if timed_out or child.returncode or stage!='inference-complete':
+        detail=sanitized_failure(stderr.read_text(errors='replace'),child.returncode,stage)
+        detail['timeout']=timed_out
+        raise WorkerFailure(detail)
