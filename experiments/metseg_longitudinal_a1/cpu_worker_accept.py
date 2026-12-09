@@ -9,6 +9,7 @@ import time
 
 import nibabel as nib
 import numpy as np
+from scipy import ndimage
 
 from runner import (digest, EXTENDED_ENUM, hash_file, infer_cuda, MODALITIES,
                     SOURCE_LABELS, validate_result, WorkerFailure, WORKER_ENUM)
@@ -21,12 +22,19 @@ def synthetic_inputs(root, condition):
     lesion=(x-26)**2+(y-23)**2+(z-3)**2<5
     if condition=='P2':
         lesion=(x-26)**2+2*(y-23)**2+(z-3)**2<14
+    prior=lesion
+    if condition=='P3':
+        prior=ndimage.binary_erosion(lesion)
+    elif condition=='P4':
+        prior=ndimage.binary_dilation(lesion)
+    elif condition=='P5':
+        prior=ndimage.shift(lesion,(2,0,0),order=0)
     inputs=root/'inputs'
     inputs.mkdir(exist_ok=True)
     files={}
     for i,name in enumerate((*MODALITIES,'history_T1c','prior')):
         path=inputs/f'{condition}-{name}.nii.gz'
-        values=lesion.astype('uint8') if name=='prior' else np.where(
+        values=prior.astype('uint8') if name=='prior' else np.where(
             tissue,80 + i + x*.7 + y*.3 + z + (10+i)*lesion,0).astype('float32')
         image=nib.Nifti1Image(values,affine)
         image.header.set_xyzt_units('mm')
@@ -35,7 +43,7 @@ def synthetic_inputs(root, condition):
     return files
 
 
-def main(root,output):
+def main(root,output,conditions=('P1','P2')):
     runtime=(root/'runtime').resolve()
     manifest=root/'runtime_manifest.json'
     for row in json.loads(manifest.read_bytes()):
@@ -50,7 +58,7 @@ def main(root,output):
         if hash_file(path)!=expected[key]:
             raise ValueError('CPU checkpoint identity mismatch')
     evidence={}
-    for condition in ('P1','P2'):
+    for condition in conditions:
         files={**synthetic_inputs(root,condition),**weights,'worker':worker,'run_config':cfg,
                'runtime_manifest':manifest}
         task={'patient':'cpu-fixture','visit':'fixture-0002','previous':'fixture-0001',
@@ -80,5 +88,6 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('root',type=Path)
     p.add_argument('output',type=Path)
+    p.add_argument('--condition',action='append',choices=('P1','P2','P3','P4','P5'))
     args=p.parse_args()
-    main(args.root.resolve(),args.output)
+    main(args.root.resolve(),args.output,args.condition or ('P1','P2'))

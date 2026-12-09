@@ -79,3 +79,10 @@ Repository organization work does not authorize model training.
 - Run essential startup checks within the authorized run. Observe approximately ten minutes of actual healthy computation and then leave cloud execution unattended.
 - Retain immutable committed results. Recover unfinished units within the approved experiment, exact source, resources and compute budget.
 - Stop on completion, a genuine technical blocker or a budget limit. Use existing scoped authorization and avoid redundant benchmarks or infrastructure.
+
+### Longitudinal Kaggle execution ownership
+
+- For authorized longitudinal Kaggle experiments, the agent owns routine operations end to end. Read provider and R2 logs, diagnose failures, verify data and releases, repair and test code, recover immutable results, and resume eligible unfinished units within the approved source, data, spending and cumulative GPU boundaries.
+- Use the authorized Kaggle Batch path first. If a prolonged queue prevents execution, verify the original job is terminal and resources are released, then publish the checked Interactive fallback without running it. Request only the owner's single Run All action, with the precise private notebook link and current authorization window. Resume autonomous diagnosis, monitoring and recovery immediately afterward.
+- Use authorized API, CLI, execution and private receipt channels for routine checks. Preserve the exact run identity and report inaccessible diagnostics with the supporting provider response. Keep workstream changes on the existing longitudinal branch.
+- Continue from intermediate milestones while authorized and operationally feasible. Report actual experiment completion, a verified technical blocker, or exhaustion of the approved budget. Compute availability and owner authorization are independent requirements.

@@ -70,6 +70,19 @@ class Refinement(unittest.TestCase):
         self.assertEqual(scores['R_reject']['delta'],.5)
         self.assertIsNone(correction(base,arm,np.zeros_like(missing),excess)['R_missing']['delta'])
 
+    def test_excess_distinguishes_background_and_other_lesions(self):
+        base=np.array([False,True,False])
+        arm=np.array([True,False,True])
+        missing=np.array([True,False,False])
+        background=np.array([False,True,False])
+        other=np.array([False,False,True])
+        scores=correction(base,arm,missing,background|other,background=background,other=other)
+        self.assertEqual(scores['R_reject']['delta'],0.)
+        self.assertEqual(scores['R_reject_background']['delta'],1.)
+        self.assertEqual(scores['other_lesion_occupancy']['delta'],1.)
+        self.assertEqual(scores['R_reject_background']['region_n'],1)
+        self.assertEqual(scores['other_lesion_occupancy']['region_n'],1)
+
 
 if __name__=='__main__':
     unittest.main()

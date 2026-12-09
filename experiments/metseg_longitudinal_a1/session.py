@@ -1,5 +1,5 @@
 """Bounded execution of a frozen, prereviewed A1 wave manifest."""
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 import argparse
 import json
@@ -12,10 +12,13 @@ from runner import (GrantedStore, WorkerFailure, canonical, infer_cuda, persist,
                     run_task, task_identity, validate)
 
 
-def preflight(plan,directory):
-    if plan['cap_seconds']>(3600 if plan.get('campaign')=='prompt-utilization' else 5400) or len(plan['waves'])>5 or not plan['waves']:
+def preflight(plan,directory,*,require_full_budget=True):
+    upper=3600 if plan.get('campaign')=='prompt-utilization' else 5400
+    if not 0<plan['cap_seconds']<=upper or not 1<=len(plan['waves'])<=5:
         raise ValueError('Session exceeds the planning envelope')
     reserved=plan['reserve_seconds']
+    if reserved<0:
+        raise ValueError('Invalid session closure reserve')
     seen=set()
     for wave in plan['waves']:
         if not 1<=len(wave)<=2:
@@ -27,66 +30,93 @@ def preflight(plan,directory):
             if unit in seen:
                 raise ValueError('Duplicate task')
             seen.add(unit)
-    if reserved>plan['cap_seconds']:
+    if require_full_budget and reserved>plan['cap_seconds']:
         raise ValueError('Schedule has insufficient time for conservative per-unit bounds')
     return seen
 
 
-def execute(plan,directory,store,backend=None,dry=False,*,runtime_root=None,event=None):
-    start=time.monotonic()
-    preflight(plan,directory)
+def execute(plan,directory,store,backend=None,dry=False,*,runtime_root=None,event=None,
+            execution=None,deadline=None,device='cuda'):
+    deadline=deadline if deadline is not None else time.monotonic()+plan['cap_seconds']
+    preflight(plan,directory,require_full_budget=False)
     if backend is None and runtime_root is None:
         raise ValueError('Real worker needs an explicit runtime root')
-    result={}
+    reserve=plan['reserve_seconds']
+    result={task_identity(t):'pending' for wave in plan['waves'] for t in wave}
+
+    def run(gpu,task):
+        unit=task_identity(task)
+        def emit(stage, detail):
+            if event:
+                event(f'{unit}/{stage}',{'task':unit,'condition':task['condition'],'gpu_index':gpu,**detail})
+
+        def infer(*args):
+            remaining=int(deadline-time.monotonic()-reserve)
+            if remaining<=0:
+                raise TimeoutError('No budget remains for inference')
+            if backend is not None:
+                return backend(*args,gpu,remaining)
+            return infer_cuda(*args,gpu,remaining,runtime_root=runtime_root,event=emit,device=device)
+
+        emit('task-admitted',{'forward_sha256':task.get('forward_sha256'),'state':'running'})
+        try:
+            status=run_task(task,directory,store,infer,dry=dry,execution=execution)
+        except Exception as error:
+            detail=error.diagnostic if isinstance(error,WorkerFailure) else {'exception':type(error).__name__}
+            emit('failed',{'state':'failed',**detail})
+            if isinstance(store,GrantedStore):
+                from requests import RequestException
+                if isinstance(error,RequestException):
+                    raise
+            return 'failed'
+        emit('result-committed',{'status':status,'state':status})
+        return status
+
     for wave in plan['waves']:
-        if time.monotonic()-start+max(t['expected_seconds'] for t in wave)+plan['reserve_seconds']>plan['cap_seconds']:
-            break
-        def run(entry):
-            gpu,task=entry
-            timeout=max(1,int(plan['cap_seconds']-(time.monotonic()-start)-plan['reserve_seconds']))
-            unit=task_identity(task)
-            def emit(stage, detail):
-                if event:
-                    event(f'{unit}/{stage}',{'task':unit,'condition':task['condition'],'gpu_index':gpu,**detail})
-            def infer(*args):
-                if backend is not None:
-                    return backend(*args,gpu,timeout)
-                return infer_cuda(*args,gpu,timeout,runtime_root=runtime_root,event=emit)
-            emit('task-admitted',{'forward_sha256':task.get('forward_sha256')})
-            try:
-                status=run_task(task,directory,store,infer,dry=dry)
-                emit('result-committed',{'status':status})
-            except Exception as error:
-                detail=error.diagnostic if isinstance(error,WorkerFailure) else {'exception':type(error).__name__}
-                emit('failed',detail)
-                raise
-            return unit,status
-        with ThreadPoolExecutor(max_workers=len(wave)) as pool:
-            result.update(pool.map(run,enumerate(wave)))
+        eligible=[task for task in wave if task['expected_seconds']+reserve<=deadline-time.monotonic()]
+        if not eligible:
+            continue
+        with ThreadPoolExecutor(max_workers=len(eligible)) as pool:
+            futures={pool.submit(run,gpu,task):task_identity(task) for gpu,task in enumerate(eligible)}
+            shared_failure=None
+            for future in as_completed(futures):
+                unit=futures[future]
+                try:
+                    result[unit]=future.result()
+                except Exception as error:
+                    result[unit]='failed'
+                    shared_failure=error
+            if shared_failure is not None:
+                # A receipt transport failure compromises the shared persistence boundary.
+                break
     return result
 
 
-def receipted_session(plan,directory,runtime_root,store,*,source,devices,evidence=None):
+def receipted_session(plan,directory,runtime_root,store,*,source,devices,evidence=None,
+                      deadline=None,attempt_id=None,started=None,device='cuda'):
     execution_id=plan['execution_id']
     if not re.fullmatch(r'[a-z0-9-]{8,80}',execution_id):
         raise ValueError('Invalid execution identity')
-    started=time.time()
+    started=started if started is not None else time.monotonic()
+    execution=dict(execution_id=execution_id,source=source,attempt_id=attempt_id)
     event_root=f'prompt-control/{execution_id}'
     def event(name,data):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
             path=root/'event.json'
-            path.write_bytes(canonical({'execution_id':execution_id,'source':source,'unix_time':time.time(),**data}))
+            path.write_bytes(canonical({**execution,'unix_time':time.time(),**data}))
             persist(store,f'{event_root}/{name}.json',path,root)
     event('gpu-ready',{'devices':devices,**(evidence or {})})
     try:
-        result=execute(plan,directory,store,runtime_root=runtime_root,event=event)
+        result=execute(plan,directory,store,runtime_root=runtime_root,event=event,
+                       execution=execution,deadline=deadline,device=device,dry=device=='cpu')
     except Exception as error:
         event('terminal',{'status':'failed','category':type(error).__name__,
-                          'wall_seconds':time.time()-started})
+                          'wall_seconds':time.monotonic()-started})
         raise
-    event('terminal',{'status':'complete' if len(result)==sum(map(len,plan['waves'])) else 'budget_stop',
-                      'units':result,'wall_seconds':time.time()-started})
+    complete=all(state in ('committed','reused') for state in result.values())
+    status='complete' if complete else 'partial_failure' if 'failed' in result.values() else 'budget_stop'
+    event('terminal',{'status':status,'units':result,'wall_seconds':time.monotonic()-started})
     return result
 
 

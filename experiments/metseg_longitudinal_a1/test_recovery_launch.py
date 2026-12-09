@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import tempfile
+import time
 import unittest
 
 from dispatch_prompt import dispatch
@@ -16,11 +17,12 @@ class RecoveryLaunch(unittest.TestCase):
             metadata=folder/'kernel-metadata.json'
             entry=folder/'entry.ipynb'
             entry.write_text('{}')
-            plan.write_bytes(canonical({'attempt':'recovery','execution_id':'p01-recovery',
+            expires=int(time.time())+7200
+            plan.write_bytes(canonical({'attempt':'recovery','execution_id':'p01-recovery','expires':expires,
                                         'campaign':'prompt-utilization','cap_seconds':3600}))
             metadata.write_bytes(canonical({'id':'owner/test','is_private':True,'enable_gpu':True,
                                             'code_file':entry.name}))
-            lease=dict(authorized=True,authorized_wall_seconds=3600,device_seconds=7200,
+            lease=dict(authorized=True,authorized_wall_seconds=3600,device_seconds=7200,expires=expires,
                        notebook='owner/test',execution_id='p01-recovery',previous_execution_id='p01-old',
                        plan_sha256=hash_file(plan),metadata_sha256=hash_file(metadata),entry_sha256=hash_file(entry))
             rejected=lambda *args:self.fail('No provider call before old GPU release')

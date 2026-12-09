@@ -49,16 +49,27 @@ class A1DryRun(unittest.TestCase):
             self.assertNotEqual(task_identity(tasks[1]),task_identity(tasks[2]))
             def synthetic(task,files,out,tmp,gpu,timeout):
                 np.savez(out,shape=shape,pos=[0,1,2],logit=[-.2,.1,.4],affine=np.eye(4))
-            first=execute(plan,root,store,synthetic,dry=True)
+            execution=dict(execution_id='fixture-a1',source='fixture',attempt_id='first')
+            first=execute(plan,root,store,synthetic,dry=True,execution=execution)
             self.assertEqual(len(first),5)
             self.assertEqual(set(first.values()),{'committed'})
             second=execute(plan,root,store,lambda *_:self.fail('Unexpected rerun'),dry=True)
             self.assertEqual(set(second.values()),{'reused'})
+            fault_store=DirectoryStore(root/'fault-store')
+            def fault(task,*args):
+                if task['condition']=='A0':
+                    raise RuntimeError('Injected independent worker failure')
+                return synthetic(task,*args)
+            partial=execute({**plan,'waves':[tasks[:2]]},root,fault_store,fault,dry=True)
+            self.assertEqual([partial[task_identity(task)] for task in tasks[:2]],['failed','committed'])
+            limited=execute({**plan,'waves':[[{**tasks[0],'expected_seconds':90},tasks[1]]],
+                             'cap_seconds':25},root,DirectoryStore(root/'budget-store'),synthetic,dry=True)
+            self.assertEqual([limited[task_identity(task)] for task in tasks[:2]],['pending','committed'])
             (store.root/result_keys(tasks[0])[1]).unlink()
-            self.assertEqual(run_task(tasks[0],root,store,lambda *a:synthetic(*a,0,50),dry=True),'committed')
+            self.assertEqual(run_task(tasks[0],root,store,lambda *_:self.fail('Unexpected orphan rerun'),
+                                      dry=True,execution=execution,recover_only=True),'reused')
             (store.root/result_keys(tasks[0])[0]).write_bytes(b'bad cache')
-            with self.assertRaises(ValueError):
-                execute(plan,root,store,synthetic,dry=True)
+            self.assertEqual(execute(plan,root,store,synthetic,dry=True)[task_identity(tasks[0])],'failed')
             with self.assertRaises(ValueError):
                 preflight({**plan,'cap_seconds':20},root)
             (root/'history_T1c.nii.gz').write_bytes(b'bad input')

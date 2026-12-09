@@ -12,6 +12,8 @@ CONTROL=('runner.py','worker_launch.py','session.py','freeze.py','package_prompt
 
 
 def make_package(spec,source,root,notebook,read_grant,write_grant,expires):
+    if expires-time.time()<spec['cap_seconds']+300:
+        raise ValueError('Object authorization does not cover the execution and closure')
     dataset=f'{notebook}-input'
     source_files={name:base64.b64encode(Path(__file__).with_name(name).read_bytes()).decode() for name in CONTROL}
     kernel=root/'kernel'
@@ -22,7 +24,8 @@ def make_package(spec,source,root,notebook,read_grant,write_grant,expires):
                   cap_seconds=spec['cap_seconds'],recovery_plan_sha256=spec['recovery_plan_sha256'],
                   inputs={k:read_grant(v) for k,v in spec['input_objects'].items()},
                   output_grants={k:write_grant(k) for k in spec['output_keys']},
-                  result_keys=spec['result_keys'],source_files=source_files)
+                  result_keys=spec['result_keys'],source_files=source_files,
+                  **({'conditions':spec['conditions']} if 'conditions' in spec else {}))
     raw=canonical(envelope)
     (inputs/'prompt-task.json').write_bytes(raw)
     (inputs/'prompt-task.json').chmod(0o600)
@@ -42,6 +45,7 @@ def make_package(spec,source,root,notebook,read_grant,write_grant,expires):
                     'enable_tpu':False,'enable_internet':True,'dataset_sources':[dataset]}))
     plan=kernel/'plan.json'
     plan.write_bytes(canonical({'attempt':'recovery','campaign':'prompt-utilization','cap_seconds':spec['cap_seconds'],
+                   'expires':expires,
                    'execution_id':spec['execution_id'],'envelope_sha256':digest(raw)}))
     return {'execution_id':spec['execution_id'],'notebook':notebook,'dataset':dataset,
             'envelope_sha256':digest(raw),'entry_sha256':hash_file(entry),'metadata_sha256':hash_file(metadata),

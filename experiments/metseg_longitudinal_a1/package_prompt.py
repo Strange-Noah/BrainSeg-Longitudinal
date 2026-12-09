@@ -8,7 +8,7 @@ from runner import REFINEMENT, canonical, hash_file
 from session import preflight
 
 
-def package(frozen, root, execution_id, *, recovery=False):
+def package(frozen, root, execution_id, *, recovery=False, conditions=None, cap=3600):
     pair=frozen['pair_contract']
     compiled=freeze(pair,root)
     if frozen.get('experiment')=='prompt-refinement':
@@ -19,10 +19,14 @@ def package(frozen, root, execution_id, *, recovery=False):
             raise ValueError('Refinement forward identity differs from the freeze')
         if set(frozen['existing_controls'])!={'P0','P1','P2'}:
             raise ValueError('Only the three accepted archived controls can be reused')
-        plan=dict(campaign='prompt-utilization',cap_seconds=3600,reserve_seconds=600,
+        selected=set(REFINEMENT if conditions is None else conditions)
+        if not selected or not selected<=set(REFINEMENT):
+            raise ValueError('Invalid frozen refinement recovery subset')
+        waves=[[tasks[key] for key in wave if key in selected] for wave in (('P3','P4'),('P5',))]
+        plan=dict(campaign='prompt-utilization',cap_seconds=cap,reserve_seconds=600,
                   execution_id=execution_id,external_controls=frozen['existing_controls'],
-                  waves=[[tasks['P3'],tasks['P4']],[tasks['P5']]])
-        preflight(plan,root)
+                  waves=[wave for wave in waves if wave])
+        preflight(plan,root,require_full_budget=False)
         return plan
     if compiled['unavailable']:
         raise ValueError('The frozen Prompt subset requires P0/P1/P2')

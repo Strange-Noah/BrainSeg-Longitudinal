@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from runner import canonical, digest, result_keys, task_identity
+from runner import canonical, digest, intent_key, result_keys, task_identity
 from worker_launch import STAGES
 
 
@@ -12,7 +12,9 @@ def spec(frozen, plan, readiness_prefix):
     waves=plan['waves']
     refined=frozen.get('experiment')=='prompt-refinement'
     conditions=[['P3','P4'],['P5']] if refined else [['P1','P2']]
-    if [[task['condition'] for task in wave] for wave in waves]!=conditions:
+    selected={task['condition'] for wave in waves for task in wave}
+    expected=[[key for key in wave if key in selected] for wave in conditions]
+    if [[task['condition'] for task in wave] for wave in waves]!=[wave for wave in expected if wave]:
         raise ValueError('Unexpected Prompt wave assignment')
     if refined and not frozen.get('shared_prefix'):
         raise ValueError('Refinement must name the original shared runtime')
@@ -37,12 +39,12 @@ def spec(frozen, plan, readiness_prefix):
         if task['forward_sha256']!=frozen['forward_sha256'][condition]:
             raise ValueError('A recovery task changes the frozen model input')
         results[condition]=list(result_keys(task))
-        grant_keys.extend(results[condition])
+        grant_keys.extend((*results[condition],intent_key(results[condition][0])))
         for phase in ('task-admitted',*STAGES,'result-committed','failed'):
             grant_keys.append(f'{control}/{task_identity(task)}/{phase}.json')
     return {'execution_id':execution,'cap_seconds':plan['cap_seconds'],
             'recovery_plan_sha256':digest(canonical(plan)),'input_objects':sources,
-            'output_keys':grant_keys,'result_keys':results}
+            'output_keys':grant_keys,'result_keys':results,**({'conditions':list(results)} if refined else {})}
 
 
 if __name__=='__main__':

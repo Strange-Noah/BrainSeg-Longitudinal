@@ -184,27 +184,51 @@ class DirectoryStore:
 
 
 class GrantedStore:
-    def __init__(self,grants):
+    def __init__(self,grants,deadline=None):
         self.grants=grants
+        self.deadline=deadline
+
+    def timeout(self, seconds):
+        if self.deadline is None:
+            return seconds
+        remaining=self.deadline-time.monotonic()
+        if remaining<=0:
+            raise TimeoutError('Execution deadline reached')
+        return min(seconds,remaining)
 
     def get(self,key,path):
         import requests
-        with requests.get(self.grants[key]['get'],stream=True,timeout=(15,90)) as response:
+        with requests.get(self.grants[key]['get'],stream=True,timeout=(self.timeout(15),self.timeout(30))) as response:
             if response.status_code==404:
                 return False
             response.raise_for_status()
             with Path(path).open('wb') as stream:
                 for block in response.iter_content(2**20):
+                    self.timeout(1)
                     stream.write(block)
         return True
 
     def put(self,key,path):
         import requests
         with Path(path).open('rb') as stream:
-            response=requests.put(self.grants[key]['put'],data=stream,
-                                  headers={'If-None-Match':'*'},timeout=(15,180))
+            content=DeadlineUpload(stream,self)
+            response=requests.put(self.grants[key]['put'],data=content,
+                                  headers={'If-None-Match':'*'},timeout=(self.timeout(15),self.timeout(90)))
             if response.status_code!=412:
                 response.raise_for_status()
+
+
+class DeadlineUpload:
+    def __init__(self,stream,store):
+        self.stream=stream
+        self.store=store
+
+    def __len__(self):
+        return os.fstat(self.stream.fileno()).st_size
+
+    def read(self,size=-1):
+        self.store.timeout(1)
+        return self.stream.read(size)
 
 
 def persist(store,key,output,work):
@@ -214,44 +238,60 @@ def persist(store,key,output,work):
         raise ValueError('Independent object readback did not match')
 
 
-def run_task(task,directory,store,infer,dry=False):
+def intent_key(output_key):
+    return output_key.rsplit('/',1)[0]+'/result-intent.json'
+
+
+def run_task(task,directory,store,infer,dry=False,*,execution=None,recover_only=False):
     directory=Path(directory)
     files=validate(task,directory)
     key,receipt_key=result_keys(task)
     forward=forward_identity(task,files)
     if task.get('forward_sha256',forward)!=forward:
         raise ValueError('Forward identity mismatch')
+    admission=task.get('cache_admission')
+    identity=dict(identity=task_identity(task),object=key,forward_identity=forward,dry_run=dry,
+                  cache_origin=admission,actual_forward=not dry and admission is None)
     with tempfile.TemporaryDirectory() as tmp:
         tmp=Path(tmp)
         output=tmp/'result.npz'
         receipt=tmp/'receipt.json'
-        already=store.get(receipt_key,receipt)
-        if already:
+        committed=store.get(receipt_key,receipt)
+        has_output=store.get(key,output)
+        if committed or has_output:
+            if not committed and (execution is None or not store.get(intent_key(key),receipt)):
+                raise ValueError('Orphan output requires verified execution provenance')
             record=json.loads(receipt.read_bytes())
-            if (record['identity']!=task_identity(task) or record.get('forward_identity')!=forward or record['object']!=key or record['dry_run']!=dry
-                or not store.get(key,output) or hash_file(output)!=record['sha256']):
-                raise ValueError('Recovery identity mismatch')
-        else:
-            admitted=task.get('cache_admission')
-            if admitted:
-                path=(directory/admitted['path']).resolve()
-                if (not path.is_relative_to(directory.resolve()) or admitted['forward_sha256']!=forward
-                    or hash_file(path)!=admitted['sha256'] or not admitted.get('origin_receipt_sha256')
-                    or not admitted.get('origin_object')):
-                    raise ValueError('Legacy cache lacks an exact admitted identity')
-                output=path
-            else:
-                infer(task,files,output,tmp)
+            fields=('identity','forward_identity','object','dry_run') if committed else tuple(identity)
+            if (any(record.get(field)!=identity[field] for field in fields)
+                    or not has_output or hash_file(output)!=record.get('sha256')):
+                raise ValueError('Recovery identity or output content mismatch')
+            if not committed and any(record.get(field)!=execution[field] for field in ('execution_id','source')):
+                raise ValueError('Orphan output provenance mismatch')
             validate_result(output,files['T1c'])
-            persist(store,key,output,tmp)
+            if not committed:
+                persist(store,receipt_key,receipt,tmp)
+            return 'reused'
+
+        if recover_only:
+            raise FileNotFoundError('No existing output to recover')
+        if admission:
+            path=(directory/admission['path']).resolve()
+            if (not path.is_relative_to(directory.resolve()) or admission['forward_sha256']!=forward
+                    or hash_file(path)!=admission['sha256'] or not admission.get('origin_receipt_sha256')
+                    or not admission.get('origin_object')):
+                raise ValueError('Legacy cache lacks an exact admitted identity')
+            output=path
+        else:
+            infer(task,files,output,tmp)
         validate_result(output,files['T1c'])
-        if not already:
-            receipt.write_bytes(canonical(dict(identity=task_identity(task),object=key,
-                               sha256=hash_file(output),forward_identity=forward,dry_run=dry,
-                               cache_origin=task.get('cache_admission'),
-                               actual_forward=not bool(task.get('cache_admission')))))
-            persist(store,receipt_key,receipt,tmp)
-        return 'reused' if already else 'committed'
+        record=dict(identity,sha256=hash_file(output),**(execution or {}))
+        receipt.write_bytes(canonical(record))
+        if execution is not None:
+            persist(store,intent_key(key),receipt,tmp)
+        persist(store,key,output,tmp)
+        persist(store,receipt_key,receipt,tmp)
+        return 'committed'
 
 
 class WorkerFailure(RuntimeError):

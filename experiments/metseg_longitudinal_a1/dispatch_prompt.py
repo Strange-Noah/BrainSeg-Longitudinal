@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import subprocess
+import time
 
 from runner import canonical, hash_file
 
@@ -21,6 +22,10 @@ def dispatch(lease, folder, claim, submit=subprocess.check_output):
                      or not spec['execution_id'] or spec['execution_id']==lease.get('previous_execution_id')
                      or lease.get('previous_gpu_released') is not True):
         raise ValueError('Recovery requires a new execution and prior Interactive release evidence')
+    if recovery and (spec.get('expires')!=lease.get('expires')
+                     or not isinstance(spec.get('expires'),int)
+                     or spec['expires']-time.time()<cap+300):
+        raise ValueError('Object authorization does not cover the execution and closure')
     if (lease['authorized'] is not True or not 0<cap<=3600 or not 2*cap<=lease['device_seconds']<=7200
         or spec.get('campaign')!='prompt-utilization' or spec['cap_seconds']!=cap
         or hash_file(plan)!=lease['plan_sha256'] or hash_file(meta_path)!=lease['metadata_sha256']

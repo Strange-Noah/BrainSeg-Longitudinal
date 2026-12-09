@@ -79,7 +79,10 @@ def _metseg_stage(name, **data):
     for model, _ in models.values():
         model.register_forward_hook(receipt_hook)
     if device.type == "cuda":  # optional'''),
-        ('    dtype = {"fp32"', '''    _metseg_stage("input-ready", shape=list(volume.images.shape), prior=bool(job.get("previous_mask")))
+        ('    dtype = {"fp32"', '''    prior_channel=volume.images[v3.PRIOR_MASK]
+    _metseg_stage("input-ready", shape=list(volume.images.shape), prior=bool(job.get("previous_mask")),
+                  working_prior_nonzero=int(np.count_nonzero(prior_channel)),
+                  working_prior_voxel_mm3=float(abs(np.linalg.det(volume.working_affine[:3,:3]))))
     dtype = {"fp32"'''),
         ('\n\nif __name__ == "__main__":','\n    _metseg_stage("inference-complete")\n\nif __name__ == "__main__":'),
     ]
