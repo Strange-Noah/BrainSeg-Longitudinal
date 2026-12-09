@@ -1,0 +1,61 @@
+{
+  "arms": 3,
+  "cpu_sources_sha256": {
+    "p01_instances.py": "e39f78f7061af8bbcb78edd8e0d25fbff2207a00699f0e15ef923bd8ee253f71",
+    "p01_mechanism.py": "a0bff04d31ac68b60f9225e8a822f88b0bfa56a86d598755ce1327afe7deeb9b",
+    "p01_merge_forensics.py": "98cbc82bcd23d8fdb948184a12a0eec697adf779de9d0b8fd1964f57b08d0afc",
+    "p01_public_summary.py": "9a4c8e1b7281fcc0571884ec617c9ee955c17400f7cd9c6d93c45aeb24b5d3c7"
+  },
+  "execution_id": "p01-prompt-20261209-r2",
+  "frozen_probability_sha256": {
+    "P0": "5b77a4916976ef0d3151626c2bea96255143099d9cd6e9840c6c3f4426bcc1db",
+    "P1": "b1920862ef9301152d434ceb7bff7187cdbbc5b18430de961340e64057f9a427",
+    "P2": "a4b38ee3a6ad6a096a60aa55bb97a441a8e3e1c137d848355227b4c2d1f70857"
+  },
+  "gpu_jobs_this_study": 0,
+  "gpu_source": "fad60882b5c17c8ec18bfd8911c68afaffe6f995",
+  "gt_instances": 8,
+  "status": "verified",
+  "verified_r2_objects": {
+    "P01_ASSIGNMENTS_PRIVATE.npz": {
+      "bytes": 432794,
+      "sha256": "bb6e276d7bd1337998ae648dfeff5eca794dd31d27f40756d1b32abfc80e1a92",
+      "uri": "s3://novo-nordisk-pbl/novo-nordisk/experiments/metseg-longitudinal/phase-iii-a1/prompt-utilization-readiness-v1/execution/p01-prompt-20261209-r2/mechanism-v1/private/P01_ASSIGNMENTS_PRIVATE.npz"
+    },
+    "P01_LESION_LEDGER_PRIVATE.md": {
+      "bytes": 2017,
+      "sha256": "28df8c7f06d720427b74a421efabbfd8eb12c0f69d2139d7e90ea6bba30424d8",
+      "uri": "s3://novo-nordisk-pbl/novo-nordisk/experiments/metseg-longitudinal/phase-iii-a1/prompt-utilization-readiness-v1/execution/p01-prompt-20261209-r2/mechanism-v1/private/P01_LESION_LEDGER_PRIVATE.md"
+    },
+    "P01_MECHANISM_AGGREGATES.json": {
+      "bytes": 263628,
+      "sha256": "9ed19e78e072ec488e946659727be869c39ab913c30d32067724f03612090956",
+      "uri": "s3://novo-nordisk-pbl/novo-nordisk/experiments/metseg-longitudinal/phase-iii-a1/prompt-utilization-readiness-v1/execution/p01-prompt-20261209-r2/mechanism-v1/aggregate/P01_MECHANISM_AGGREGATES.json"
+    },
+    "P01_MECHANISM_PRIVATE.json": {
+      "bytes": 991387,
+      "sha256": "f459de8518f4cde17f9e4e01daeee6f77fd485eec74a799f6ce57ceb0438cf45",
+      "uri": "s3://novo-nordisk-pbl/novo-nordisk/experiments/metseg-longitudinal/phase-iii-a1/prompt-utilization-readiness-v1/execution/p01-prompt-20261209-r2/mechanism-v1/private/P01_MECHANISM_PRIVATE.json"
+    },
+    "P01_MECHANISM_REPORT.md": {
+      "bytes": 5142,
+      "sha256": "29335dce368b68e0ac3fd0faff239f0f6864befdbcc38b0f85f83ee9eeefafa1",
+      "uri": "s3://novo-nordisk-pbl/novo-nordisk/experiments/metseg-longitudinal/phase-iii-a1/prompt-utilization-readiness-v1/execution/p01-prompt-20261209-r2/mechanism-v1/aggregate/P01_MECHANISM_REPORT.md"
+    },
+    "P01_MERGE_PRIVATE.json": {
+      "bytes": 246,
+      "sha256": "66b894b92c605b664bc9cd83be8c688c917870c82ac16d062a484cdccb0fbbcc",
+      "uri": "s3://novo-nordisk-pbl/novo-nordisk/experiments/metseg-longitudinal/phase-iii-a1/prompt-utilization-readiness-v1/execution/p01-prompt-20261209-r2/mechanism-v1/private/P01_MERGE_PRIVATE.json"
+    },
+    "P01_NEXT_PROMPT_DESIGN.md": {
+      "bytes": 2537,
+      "sha256": "9ea52fe43fcbeb77619ea24d2807d8cc27183cc5e413c4796f5eec374cdf7a15",
+      "uri": "s3://novo-nordisk-pbl/novo-nordisk/experiments/metseg-longitudinal/phase-iii-a1/prompt-utilization-readiness-v1/execution/p01-prompt-20261209-r2/mechanism-v1/aggregate/P01_NEXT_PROMPT_DESIGN.md"
+    },
+    "P01_R2_SCIENCE_REPORT.md": {
+      "bytes": 4159,
+      "sha256": "b2e2945c1a200e872670a61970c0e60a81c63e4711a5fab8625ad5165b41e823",
+      "uri": "s3://novo-nordisk-pbl/novo-nordisk/experiments/metseg-longitudinal/phase-iii-a1/prompt-utilization-readiness-v1/execution/p01-prompt-20261209-r2/mechanism-v1/aggregate/P01_R2_SCIENCE_REPORT.md"
+    }
+  }
+}
