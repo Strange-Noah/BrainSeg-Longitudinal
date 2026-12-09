@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse
 import json
-from runner import ReviewNotAdmitted, CONDITIONS, SOURCE_LABELS, ZERO, ORACLE, LINKED, WORKER_ENUM, EXTENDED_ENUM, forward_identity, canonical, hash_file, digest, result_keys, validate
+from runner import REFINEMENT, ReviewNotAdmitted, CONDITIONS, SOURCE_LABELS, ZERO, ORACLE, LINKED, WORKER_ENUM, EXTENDED_ENUM, forward_identity, canonical, hash_file, digest, result_keys, validate
 
 
 def freeze(pair,root):
@@ -30,7 +30,7 @@ def freeze(pair,root):
             raise ValueError(f'Preapproved identity differs: {key}')
     base_files={k:v for k,v in entries.items() if k not in CONDITIONS}
     tasks=[]; unavailable={}
-    requested=pair.get('conditions',CONDITIONS)
+    requested=pair.get('conditions',tuple(c for c in CONDITIONS if c not in REFINEMENT))
     if len(set(requested))!=len(requested) or set(requested)-set(CONDITIONS):
         raise ValueError('Invalid requested conditions')
     for c in requested:

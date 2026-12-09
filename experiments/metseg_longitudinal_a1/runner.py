@@ -11,15 +11,17 @@ import time
 
 from worker_launch import MARKER, STAGES, instrument, sanitized_failure
 
-CONDITIONS = ('A0','A1','A2','A3','A4','P0','P1','P2')
+CONDITIONS = ('A0','A1','A2','A3','A4','P0','P1','P2','P3','P4','P5')
 ZERO = {'A0','P0'}
 LINKED = {'A3','A4'}
-ORACLE = LINKED | {'P1','P2'}
+REFINEMENT = ('P3','P4','P5')
+ORACLE = LINKED | {'P1','P2',*REFINEMENT}
 WORKER_ENUM = '{"prediction", "reviewed_prior_gt"}'
 EXTENDED_ENUM = '{"prediction", "reviewed_prior_gt", "diagnostic_location", "diagnostic_target", "prompt_sphere", "prompt_target"}'
 SOURCE_LABELS = {'A0':'zero','A1':'prediction','A2':'reviewed_prior_gt',
                  'A3':'diagnostic_location','A4':'diagnostic_target',
-                 'P0':'zero','P1':'prompt_sphere','P2':'prompt_target'}
+                 'P0':'zero','P1':'prompt_sphere',
+                 **dict.fromkeys(('P2',*REFINEMENT),'prompt_target')}
 MODALITIES = ('T1','T1c','T2','FLAIR')
 
 

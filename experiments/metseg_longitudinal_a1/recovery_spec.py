@@ -10,23 +10,29 @@ from worker_launch import STAGES
 def spec(frozen, plan, readiness_prefix):
     execution=plan['execution_id']
     waves=plan['waves']
-    if len(waves)!=1 or [task['condition'] for task in waves[0]]!=['P1','P2']:
-        raise ValueError('Recovery must run P1 and P2 in one dual-worker wave')
+    refined=frozen.get('experiment')=='prompt-refinement'
+    conditions=[['P3','P4'],['P5']] if refined else [['P1','P2']]
+    if [[task['condition'] for task in wave] for wave in waves]!=conditions:
+        raise ValueError('Unexpected Prompt wave assignment')
+    if refined and not frozen.get('shared_prefix'):
+        raise ValueError('Refinement must name the original shared runtime')
+    shared=frozen['shared_prefix'] if refined else readiness_prefix
     control=f'prompt-control/{execution}'
     sources={}
     for key in ('T1','T1c','T2','FLAIR','history_T1c','epoch04','epoch06'):
         sources[frozen['pair_contract']['input_paths'][key]]=frozen['input_objects'][key]
-    for key in ('P1','P2'):
+    for key in (k for wave in conditions for k in wave):
         sources[f'{key}.nii.gz']={'key':f'{readiness_prefix}/diagnostic-oracle/{key}.nii.gz',
                                  'sha256':frozen['input_objects'][key]['sha256']}
     sources['runtime.tar.gz']=frozen['source_bundle']
-    sources['runtime_manifest.json']={'key':f'{readiness_prefix}/private/runtime_manifest.json',
+    sources['runtime_manifest.json']={'key':f'{shared}/private/runtime_manifest.json',
                                       'sha256':frozen['runtime_manifest_sha256']}
-    sources['INTAKE.json']={'key':f'{readiness_prefix}/private/INTAKE.json',
+    intake=frozen['pair_contract']['input_paths']['intake']
+    sources[intake]={'key':f'{readiness_prefix}/private/{intake}',
                             'sha256':waves[0][0]['intake_sha256']}
     results={}
     grant_keys=[f'{control}/{phase}.json' for phase in ('session-claim','gpu-ready','terminal')]
-    for task in waves[0]:
+    for task in (task for wave in waves for task in wave):
         condition=task['condition']
         if task['forward_sha256']!=frozen['forward_sha256'][condition]:
             raise ValueError('A recovery task changes the frozen model input')

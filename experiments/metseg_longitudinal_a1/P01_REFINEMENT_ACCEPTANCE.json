@@ -1,0 +1,59 @@
+{
+  "status": "CPU_VERIFIED_GPU_AUTHORIZATION_PENDING",
+  "gpu_submissions": 0,
+  "geometry": {
+    "P3": {
+      "instances": 8,
+      "primary_eligible": 3,
+      "erode_fallback": 4,
+      "split": 1,
+      "merged": 0,
+      "maximum_rendering_error_mm": 0.31821391786629355
+    },
+    "P4": {
+      "instances": 8,
+      "primary_eligible": 2,
+      "erode_fallback": 0,
+      "split": 0,
+      "merged": 6,
+      "maximum_rendering_error_mm": 0.28179224125668306
+    },
+    "P5": {
+      "instances": 8,
+      "primary_eligible": 8,
+      "erode_fallback": 0,
+      "split": 0,
+      "merged": 0,
+      "maximum_rendering_error_mm": 0.0
+    }
+  },
+  "waves": [
+    [
+      "P3",
+      "P4"
+    ],
+    [
+      "P5"
+    ]
+  ],
+  "cpu_tests": 12,
+  "old_control_arms": [
+    "P0",
+    "P1",
+    "P2"
+  ],
+  "history_objects_present": 6,
+  "private_readback": {
+    "EXECUTION_FREEZE.json": "4a60a660ca59e21553e32edbdfa3bf77ba3bdeb364f97a2689bf688436b7b214",
+    "INTAKE_REFINEMENT.json": "d4aee0bd0d12d022649555b0b6c2f6fe4b476a34ed26b90191b42c83401e154c",
+    "MAINLINE_A_SCREEN_PRIVATE.json": "d526deafbc74e3ffb6db3fb6f8b955253ecc7bb4cc943b3eec4c194764ae80ce",
+    "P3.nii.gz": "20e361f0da618f15e40a0d33d78e432ccf7b0067658b802c320d619e357d8841",
+    "P4.nii.gz": "3a48d7aea7db48d590d76e025ba06bc2a1af2a72dcdecbbd34e4da6cc9f44b04",
+    "P5.nii.gz": "731b3c4b2ab52d5a5a4c002d4478249bc55859ee56d9c9382c48337d3e9e75e3",
+    "PLAN.json": "d999280ffde5a16fd5558ebe80da943bfee0ca48a82843ea7657330cfbe5f32f",
+    "REFINEMENT_GEOMETRY_PRIVATE.json": "56260510c0f92b5dfae98c075ae72b7ad00e3dd2fd31929bb57532dce4b95a8b",
+    "REFINEMENT_SUPPORT_PRIVATE.npz": "deb24b6f50353a826253eae1991a3590c3ffae9d29f07327e19a6ff1d72027ec",
+    "STAGING_SPEC.json": "7adcb34d56251a0736c91d3254aaf134311458abaa2247a7529903e5ec07ca6a"
+  },
+  "readback_uri": "s3://novo-nordisk-pbl/novo-nordisk/experiments/metseg-longitudinal/phase-iii-a1/prompt-refinement-v1/private/READBACK.json"
+}

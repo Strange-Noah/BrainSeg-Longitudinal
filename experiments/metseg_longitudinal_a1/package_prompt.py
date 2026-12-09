@@ -4,13 +4,26 @@ import json
 from pathlib import Path
 
 from freeze import freeze
-from runner import canonical, hash_file
+from runner import REFINEMENT, canonical, hash_file
 from session import preflight
 
 
 def package(frozen, root, execution_id, *, recovery=False):
     pair=frozen['pair_contract']
     compiled=freeze(pair,root)
+    if frozen.get('experiment')=='prompt-refinement':
+        tasks={t['condition']:t for t in compiled['tasks']}
+        if compiled['unavailable'] or set(tasks)!=set(REFINEMENT):
+            raise ValueError('The refinement plan must contain exactly the three new diagnostic arms')
+        if any(t['forward_sha256']!=frozen['forward_sha256'][k] for k,t in tasks.items()):
+            raise ValueError('Refinement forward identity differs from the freeze')
+        if set(frozen['existing_controls'])!={'P0','P1','P2'}:
+            raise ValueError('Only the three accepted archived controls can be reused')
+        plan=dict(campaign='prompt-utilization',cap_seconds=3600,reserve_seconds=600,
+                  execution_id=execution_id,external_controls=frozen['existing_controls'],
+                  waves=[[tasks['P3'],tasks['P4']],[tasks['P5']]])
+        preflight(plan,root)
+        return plan
     if compiled['unavailable']:
         raise ValueError('The frozen Prompt subset requires P0/P1/P2')
     tasks={task['condition']:task for task in compiled['tasks']}
