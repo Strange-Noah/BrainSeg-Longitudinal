@@ -11,9 +11,11 @@ from runner import canonical, digest, hash_file
 CONTROL=('runner.py','worker_launch.py','session.py','freeze.py','package_prompt.py')
 
 
-def make_package(spec,source,root,notebook,read_grant,write_grant,expires):
+def make_package(spec,source,root,notebook,read_grant,write_grant,expires,*,diagnostic=None,mode='gpu'):
     if expires-time.time()<spec['cap_seconds']+300:
         raise ValueError('Object authorization does not cover the execution and closure')
+    if mode not in ('cpu','gpu') or (mode=='cpu' and not diagnostic):
+        raise ValueError('CPU publication requires the independent diagnostic startup cell')
     dataset=f'{notebook}-input'
     source_files={name:base64.b64encode(Path(__file__).with_name(name).read_bytes()).decode() for name in CONTROL}
     kernel=root/'kernel'
@@ -33,15 +35,23 @@ def make_package(spec,source,root,notebook,read_grant,write_grant,expires):
                                                            'licenses':[{'name':'unknown'}]}))
     entry=kernel/'prompt.ipynb'
     bootstrap=Path(__file__).with_name('prompt_bootstrap.py').read_text()
-    code=f'ENVELOPE_HASH={digest(raw)!r}\n'+bootstrap
-    compile(code,entry.name,'exec')
+    code=f'ENVELOPE_HASH={digest(raw)!r}\nBOOT_MODE={mode!r}\n'+bootstrap
+    cells=[]
+    if diagnostic:
+        probe=Path(__file__).with_name('prompt_start_probe.py').read_text()
+        header=(f'PROBE_SLOTS={diagnostic!r}\nPROBE_MODE={mode!r}\n'
+                f'PROBE_EXECUTION={spec["execution_id"]!r}\n')
+        cells.append(header+probe)
+    cells.append(code)
+    for body in cells:
+        compile(body,entry.name,'exec')
     entry.write_bytes(canonical({'cells':[{'cell_type':'code','metadata':{},'execution_count':None,'outputs':[],
-                                         'source':code.splitlines(keepends=True)}],
+                                         'source':body.splitlines(keepends=True)} for body in cells],
         'metadata':{'kernelspec':{'name':'python3','display_name':'Python 3','language':'python'}},
         'nbformat':4,'nbformat_minor':4}))
     metadata=kernel/'kernel-metadata.json'
     metadata.write_bytes(canonical({'id':notebook,'title':notebook.split('/')[-1],'code_file':entry.name,
-                    'language':'python','kernel_type':'notebook','is_private':True,'enable_gpu':True,
+                    'language':'python','kernel_type':'notebook','is_private':True,'enable_gpu':mode=='gpu',
                     'enable_tpu':False,'enable_internet':True,'dataset_sources':[dataset]}))
     plan=kernel/'plan.json'
     plan.write_bytes(canonical({'attempt':'recovery','campaign':'prompt-utilization','cap_seconds':spec['cap_seconds'],

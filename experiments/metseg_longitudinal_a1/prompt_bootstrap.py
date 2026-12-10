@@ -28,7 +28,7 @@ def failure(stage,error,attempt,execution):
                 traceback=frames,attempt_id=attempt,execution_id=execution)
 
 
-def boot(expected_hash,input_root=Path('/kaggle/input'),log_root=Path('/kaggle/working')):
+def boot(expected_hash,input_root=Path('/kaggle/input'),log_root=Path('/kaggle/working'),*,probe=None,mode='gpu'):
     started=time.monotonic()
     attempt=uuid.uuid4().hex
     execution=None
@@ -54,6 +54,8 @@ def boot(expected_hash,input_root=Path('/kaggle/input'),log_root=Path('/kaggle/w
         inputs=list(input_root.rglob('prompt-task.json'))
         if len(inputs)!=1:
             raise ValueError('Expected one private task manifest')
+        if probe:
+            probe('MOUNT_VERIFIED',{'manifest_count':len(inputs)})
         mark('envelope-verification')
         if sha(inputs[0])!=expected_hash:
             raise ValueError('Task manifest content mismatch')
@@ -61,6 +63,8 @@ def boot(expected_hash,input_root=Path('/kaggle/input'),log_root=Path('/kaggle/w
         execution=envelope['execution_id']
         if not re.fullmatch(r'[a-z0-9-]{8,80}',execution):
             raise ValueError('Invalid execution identity')
+        if probe:
+            probe('ENVELOPE_VERIFIED',{'sha256':expected_hash})
         mark('lease-verification')
         cap=envelope['cap_seconds']
         if not 0<cap<=3600:
@@ -100,12 +104,6 @@ def boot(expected_hash,input_root=Path('/kaggle/input'),log_root=Path('/kaggle/w
         if missing:
             subprocess.run([sys.executable,'-m','pip','install','-q',*missing],
                            check=True,timeout=remaining(120),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-        mark('gpu-allocation')
-        import torch
-        devices=[torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]
-        if len(devices)!=2 or any('T4' not in name for name in devices):
-            raise RuntimeError('Expected two CUDA T4s')
-        print('CUDA allocation verified:',devices,flush=True)
         mark('asset-download')
         import requests
 
@@ -145,15 +143,39 @@ def boot(expected_hash,input_root=Path('/kaggle/input'),log_root=Path('/kaggle/w
             raise ValueError('Materialized plan differs from admitted plan')
         if {t['condition']:list(result_keys(t)) for wave in plan['waves'] for t in wave}!=envelope['result_keys']:
             raise ValueError('Admitted result namespace mismatch')
-        mark('worker-and-result-commit')
-        receipted_session(plan,work,(work/'runtime').resolve(),store,source=envelope['source'],devices=devices,
-                          evidence={'envelope_sha256':expected_hash,'setup_seconds':time.monotonic()-started},
-                          deadline=deadline,attempt_id=attempt,started=started)
+        if probe:
+            probe('RUNTIME_READY',{'assets':len(envelope['inputs']),
+                                   'plan_sha256':envelope['recovery_plan_sha256']})
+        mark('device-verification')
+        import torch
+        devices=[torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]
+        if mode=='cpu':
+            if devices or not probe:
+                raise RuntimeError('Cloud CPU acceptance requires a CPU session with the diagnostic cell')
+            probe('CPU_ACCEPTED',{'plan_sha256':envelope['recovery_plan_sha256'],
+                                  'forwards':{t['condition']:t['forward_sha256']
+                                              for wave in plan['waves'] for t in wave},
+                                  'gpu_devices':0,'inference':False})
+        else:
+            if len(devices)!=2 or any('T4' not in name for name in devices):
+                raise RuntimeError('Expected two CUDA T4s')
+            if probe:
+                probe('CUDA_READY',{'devices':devices})
+            print('CUDA allocation verified:',devices,flush=True)
+            mark('worker-and-result-commit')
+            receipted_session(plan,work,(work/'runtime').resolve(),store,source=envelope['source'],devices=devices,
+                              evidence={'envelope_sha256':expected_hash,'setup_seconds':time.monotonic()-started},
+                              deadline=deadline,attempt_id=attempt,started=started,probe=probe)
         mark('terminal')
     except Exception as error:
         detail=failure(stage,error,attempt,execution)
         detail['wall_seconds']=time.monotonic()-started
         print('METSEG_BOOTSTRAP_FAILURE '+json.dumps(detail),flush=True)
+        if probe:
+            try:
+                probe('FAILURE',detail)
+            except Exception as error:
+                print('METSEG_DIAGNOSTIC_TRANSPORT '+type(error).__name__,flush=True)
         if log_root.is_dir():
             try:
                 (log_root/f'metseg-failure-{attempt}.json').write_text(json.dumps(detail))
@@ -169,4 +191,8 @@ def boot(expected_hash,input_root=Path('/kaggle/input'),log_root=Path('/kaggle/w
 
 
 if 'ENVELOPE_HASH' in globals():
-    boot(ENVELOPE_HASH)
+    mode=globals().get('BOOT_MODE','gpu')
+    if mode=='gpu' and 'PROBE_SLOTS' not in globals():
+        boot(ENVELOPE_HASH)
+    else:
+        boot(ENVELOPE_HASH,probe=globals().get('prompt_probe'),mode=mode)

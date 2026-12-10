@@ -93,7 +93,7 @@ def execute(plan,directory,store,backend=None,dry=False,*,runtime_root=None,even
 
 
 def receipted_session(plan,directory,runtime_root,store,*,source,devices,evidence=None,
-                      deadline=None,attempt_id=None,started=None,device='cuda'):
+                      deadline=None,attempt_id=None,started=None,device='cuda',probe=None):
     execution_id=plan['execution_id']
     if not re.fullmatch(r'[a-z0-9-]{8,80}',execution_id):
         raise ValueError('Invalid execution identity')
@@ -106,6 +106,8 @@ def receipted_session(plan,directory,runtime_root,store,*,source,devices,evidenc
             path=root/'event.json'
             path.write_bytes(canonical({**execution,'unix_time':time.time(),**data}))
             persist(store,f'{event_root}/{name}.json',path,root)
+        if probe and name.endswith('/first-forward'):
+            probe('FIRST_FORWARD',{'condition':data['condition'],'gpu_index':data['gpu_index']})
     event('gpu-ready',{'devices':devices,**(evidence or {})})
     try:
         result=execute(plan,directory,store,runtime_root=runtime_root,event=event,
