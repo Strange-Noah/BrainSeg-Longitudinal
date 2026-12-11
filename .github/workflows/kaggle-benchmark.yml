@@ -9,7 +9,7 @@ on:
         default: unet25d
       mode:
         type: choice
-        options: [prepare, validate, benchmark, collect, formal, recover]
+        options: [prepare, validate, benchmark, collect, formal, recover, metseg-probe]
         required: true
       gpu_session_seconds:
         type: number
@@ -36,6 +36,7 @@ permissions:
   contents: read
 jobs:
   orchestrate:
+    if: github.event_name != 'workflow_dispatch' || inputs.mode != 'metseg-probe'
     strategy:
       fail-fast: false
       matrix:
@@ -106,3 +107,55 @@ jobs:
           R2_OUTPUT_ACCESS_KEY_ID: ${{ secrets.R2_OUTPUT_ACCESS_KEY_ID }}
           R2_OUTPUT_SECRET_ACCESS_KEY: ${{ secrets.R2_OUTPUT_SECRET_ACCESS_KEY }}
         run: python -c 'import os,runpy; runpy.run_module(os.environ["ENTRYPOINT"], run_name="__main__")'
+  metseg-probe:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'Strange-Noah' &&
+      github.triggering_actor == 'Strange-Noah' &&
+      inputs.mode == 'metseg-probe' &&
+      inputs.workstream == 'metseg-p35' &&
+      inputs.dataset == '' && inputs.kernel == '' &&
+      inputs.approved_gpu_budget_seconds == 0 &&
+      !inputs.formal_training_authorized && !inputs.free_resource_authorized
+    environment: tcia-verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install existing Kaggle client
+        run: python -m pip install -q kaggle==2.2.4
+      - name: Read Kaggle quota and exact MetSeg provider state
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          from kaggle import api
+
+          def observe(label, read):
+              try:
+                  value = read()
+              except Exception as error:
+                  response = getattr(error, "response", None)
+                  status = getattr(response, "status_code", None)
+                  print(f"{label}: {type(error).__name__} HTTP={status}", flush=True)
+                  return status == 404
+              print(f"{label}: {value}", flush=True)
+              return True
+
+          def quota():
+              value = api.quota_view().gpu_quota
+              return {"reserved_seconds": value.time_reserved.total_seconds(),
+                      "paid_enabled": value.is_pay_to_scale_enabled}
+
+          base = "mathewzhou/novo-metseg-p35-final-20261211-b1"
+          results = [
+              observe("quota", quota),
+              observe("dataset", lambda: api.dataset_status(base + "-input")),
+              observe("notebook", lambda: api.kernels_status(base).status.name),
+          ]
+          if not results[0] or not all(results[1:]):
+              raise SystemExit("Kaggle connectivity or provider state could not be confirmed")
+          PY
