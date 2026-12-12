@@ -86,3 +86,8 @@ Repository organization work does not authorize model training.
 - Use the authorized Kaggle Batch path first. If a prolonged queue prevents execution, verify the original job is terminal and resources are released, then publish the checked Interactive fallback without running it. Request only the owner's single Run All action, with the precise private notebook link and current authorization window. Resume autonomous diagnosis, monitoring and recovery immediately afterward.
 - Use authorized API, CLI, execution and private receipt channels for routine checks. Preserve the exact run identity and report inaccessible diagnostics with the supporting provider response. Keep workstream changes on the existing longitudinal branch.
 - Continue from intermediate milestones while authorized and operationally feasible. Report actual experiment completion, a verified technical blocker, or exhaustion of the approved budget. Compute availability and owner authorization are independent requirements.
+
+### MetSeg branch governance
+
+- Maintain MetSeg research, Kaggle publication, diagnostics and recovery on `model/longitudinal-tracking`. Initiate a shared-main promotion PR only upon an explicit owner request for that shared deliverable.
+- Check workflow ref restrictions and actual environment branch policies before dispatch. Use a permitted branch route, an existing authorized independent environment or direct authenticated Kaggle publication. Preserve shared credential boundaries, teammate branches and the common submission lock and cumulative budget across routes.
