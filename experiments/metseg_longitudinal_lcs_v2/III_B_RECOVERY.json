@@ -1,0 +1,51 @@
+{
+  "P3_P5": "SUSPENDED; 0/3; prior allocation closed",
+  "base": "4cc80fdf56b109453162e75e19233feb58f0d9b7",
+  "candidates": 137,
+  "closeout": {
+    "closeout/FROC_AGGREGATE.json": "cdfc849c538a90dfcdfbe0f5c218d4f4ef4b0984e075bd1650157db918c6ef37",
+    "closeout/III_B_CLOSEOUT.md": "eb9e63c11fc1e72136322f266a5ad248052a2e3be9e6eae819c3e07798e00dac"
+  },
+  "drive_package_inventory_sha256": "9f9bb05ff01f99a48f9726b316d1be35b6d4cfd7778b9c17ae28f9f645831cf9",
+  "kaile": "1803705483c6ca4654c422dcce3935adfc2388c9",
+  "manifest_sha256": "040ec6c523d5beae43a30b64fede2bee226e1a08e8c14b2cca8043b01b9c39f4",
+  "model_forwards": 0,
+  "next": "III-V independent Train visits; no compute authorized",
+  "objects": {
+    "private/asset_inventory.json": {
+      "bytes": 83359,
+      "sha256": "4a40b88489957bf025cfe2c99c16e0ec6ee8e038328cd34995b16b54713411fb"
+    },
+    "private/candidate_bank.json": {
+      "bytes": 248646,
+      "sha256": "944b5b8591658f5ce1c47c44ed4505e89f35a98a553b1cbec976ca889a776b3f"
+    },
+    "private/feature_results.json": {
+      "bytes": 211857,
+      "sha256": "27ece6edf11b0af4282c86cda23d69062ea503b34c9e232a1c0cdd574434e34d"
+    },
+    "reports/MAINLINE_CPU_REPORT.md": {
+      "bytes": 5596,
+      "sha256": "5b3e04d6ded266266ef5fc53fe56ef9a21b8514270b60c18b8e7cd074056b19a"
+    },
+    "reports/mainline_b.py": {
+      "bytes": 9677,
+      "sha256": "2e826fd12544942dd3ba0311a1aad0579aefbef5aefe5099f4c271765f996569"
+    }
+  },
+  "patients": 2,
+  "prefix": "s3://novo-nordisk-pbl/novo-nordisk/experiments/metseg-longitudinal/phase-iii-b/20261213-cpu-mainline-v1/",
+  "primary": 22,
+  "receipt": {
+    "key": "acceptance/ACCEPTANCE.json",
+    "sha256": "8a525fc3e2a915f021e844462d871d41a28a139ed0c3491feb86d13e725b5316"
+  },
+  "reused_identity_sha256": {
+    "HISTORY_ADMISSION_PRIVATE.json": "0b9403b5bfc133ede3c2b48db773fec79d3a0281e17f97eaff25559f11796105",
+    "HISTORY_LCS_PRIVATE.json": "a05b29873c6f146255e72f8e75b26992ede7c9920241babfd2559534dc60f769",
+    "SCREENED_ROSTER.json": "dda18b8a640cff8cd93c87c482e3b255c8f424201c3e80cbe54f779fcf4ad5af"
+  },
+  "split_sha256": "57f5af55141e16ecb0b85fdda63cc355175d9b35271126784eb22766698b36f0",
+  "stage": "III-B exploratory CLOSED",
+  "visits": 5
+}
