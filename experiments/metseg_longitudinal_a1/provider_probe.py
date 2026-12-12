@@ -3,14 +3,14 @@
 BASE = 'mathewzhou/novo-metseg-p35-final-20261211-b1'
 
 
-def observe(label, read, allow_missing=False):
+def observe(label, read):
     try:
         value = read()
     except Exception as error:
         response = getattr(error, 'response', None)
         status = getattr(response, 'status_code', None)
         print(f'{label}: {type(error).__name__} HTTP={status}', flush=True)
-        return allow_missing and status == 404
+        return False
     print(f'{label}: {value}', flush=True)
     return True
 
@@ -28,9 +28,15 @@ def main():
 
     if not observe('quota', quota):
         raise SystemExit(1)
-    dataset = observe('dataset', lambda: api.dataset_status(BASE + '-input'), True)
-    notebook = observe('notebook', lambda: api.kernels_status(BASE).status.name, True)
-    if not (dataset and notebook):
+    def recent():
+        rows = api.kernels_list(mine=True, sort_by='dateRun', page_size=20)
+        return [str(row.last_run_time) for row in rows if row.ref == BASE]
+
+    dataset = observe('dataset', lambda: api.dataset_status(BASE + '-input'))
+    version = observe('notebook v1', lambda: api.kernels_status(BASE + '/1').status.name)
+    latest = observe('notebook latest', lambda: api.kernels_status(BASE).status.name)
+    observe('matching recent runs (UTC)', recent)
+    if not (dataset and version and latest):
         raise SystemExit(1)
 
 
