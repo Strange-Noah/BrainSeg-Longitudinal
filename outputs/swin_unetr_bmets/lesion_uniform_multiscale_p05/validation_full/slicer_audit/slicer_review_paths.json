@@ -1,0 +1,34 @@
+{
+  "BMETS0112_01": {
+    "t1c": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\local_cache\\raw\\a9460a71fd11e6fe922dc9f872824583f71c797698b3b36fc4674147bc77d4e5.nii.gz",
+    "reference": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\local_cache\\raw\\bbca1ef354c8a4833b1e89140ea82e29778a692285ba9e1dbf3de2194be5c08f.nii.gz"
+  },
+  "BMETS0112_03": {
+    "t1c": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\local_cache\\raw\\30d61d1dadc870e2da970e17a9391e4718f8721cecdc00acc9ef707bfb0708fb.nii.gz",
+    "reference": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\local_cache\\raw\\1c1043401fddf58a9c9756d5c96df2e2cb778f05239a50d93a97a04e53a56d44.nii.gz"
+  },
+  "BMETS0112_04": {
+    "t1c": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\local_cache\\raw\\3a8900da4eacea8ebfaf29ff728147b874b5e790644a5a286bac0885462832bf.nii.gz",
+    "reference": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\local_cache\\raw\\a834fdcc21387c219b331bed121c50683dd797516cefe5e3feccddef894210e0.nii.gz"
+  },
+  "BMETS0191_03": {
+    "t1c": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\local_cache\\raw\\a65ec0d9c3a556349a7aac32784352f921f755465e2bfde050339078e801a859.nii.gz",
+    "reference": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\local_cache\\raw\\1a673f97c1841c3547a674e01f7ad90f86d064ce577c2d0d09253f3e28b7a501.nii.gz"
+  },
+  "BMETS0230_02": {
+    "t1c": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\local_cache\\raw\\0b8f2f87b4921ab0b687f61e78d0b80fd6f3f42170f8591d451237789368778c.nii.gz",
+    "reference": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\local_cache\\raw\\b0cdad4fb00ae8f52b3d6bdd1649a11eee05f071953dd079cf50bbfcc591fe2f.nii.gz"
+  },
+  "BMETS0238_01": {
+    "t1c": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\local_cache\\raw\\249e28051f5103475377267f221a903494f00f69b27ac41ae7fdc85f3e196e0d.nii.gz",
+    "reference": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\local_cache\\raw\\0ab98a3a601baf95d43984977be0c69cf96720fb6e62383373fb9e352fc4bb32.nii.gz"
+  },
+  "BMETS0281_01": {
+    "t1c": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\local_cache\\raw\\b4fea14d1924e65b04db1f4192bd3dba0dcb8fbbe8cef6fc10c109707f98b548.nii.gz",
+    "reference": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\local_cache\\raw\\00074c7da65fc0d6fc24d4fb9a2afc186f77b6a0729bc3bffafcbd9fbf3e38a3.nii.gz"
+  },
+  "BMETS0281_02": {
+    "t1c": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\local_cache\\raw\\bf56c3a5f2c94a3c3c36f1e37f2219faa79b5ad803cd7e6089acfe79e9aca388.nii.gz",
+    "reference": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\local_cache\\raw\\a5c3c5ab4b4cffd72c3c886c179503ff5b2b3cf884b74511c209bb3eec6b183b.nii.gz"
+  }
+}

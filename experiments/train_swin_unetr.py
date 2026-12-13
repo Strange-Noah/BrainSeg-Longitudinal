@@ -301,6 +301,8 @@ def save_checkpoint(model, output, epoch, args, split_sha, manifest_sha,
                             ),
                             "without_replacement": "per visit within epoch until all components have been sampled",
                             "negative_crop_probability": 0.25,
+                            "hard_negative_fraction_of_negative_crops": args.hard_negative_fraction,
+                            "hard_negative_source_labels": [1, 2, 4] if args.hard_negative_fraction > 0 else [],
                         }
                         if args.sampling in ("lesion_balanced", "lesion_uniform") else {}
                     ),
@@ -338,6 +340,7 @@ def resume_config(args):
         "max_train_visits": args.max_train_visits,
         "max_val_visits": args.max_val_visits,
         "sampling": args.sampling,
+        "hard_negative_fraction": args.hard_negative_fraction,
         "local_crop_scale": args.local_crop_scale,
         "local_crop_probability": args.local_crop_probability,
         "support_mask": args.support_mask,
@@ -402,6 +405,8 @@ def main():
                         help="Checkpoint-selection visits; 45 selects one fixed visit from each validation patient; 0 uses all visits")
     parser.add_argument("--sampling", choices=("voxel", "voxel_patient_balanced", "lesion_balanced", "lesion_uniform"), default="voxel",
                         help="voxel draws once per visit; voxel_patient_balanced balances patient draws but uses voxel centers; lesion_balanced samples volume-weighted components; lesion_uniform samples components uniformly")
+    parser.add_argument("--hard-negative-fraction", type=float, default=0.0,
+                        help="Fraction of lesion-sampler negative crops centered in source labels 1, 2, or 4; 0 disables")
     parser.add_argument("--local-crop-scale", type=float, default=0.75,
                         help="Physical-axis voxel crop fraction for local magnification before resize to --roi")
     parser.add_argument("--local-crop-probability", type=float, default=0.0,
@@ -422,6 +427,14 @@ def main():
         parser.error("MONAI Swin UNETR feature size must be one of 12, 24, or 48")
     if not 0.0 <= args.local_crop_probability <= 1.0:
         parser.error("--local-crop-probability must be between 0 and 1")
+    if not 0.0 <= args.hard_negative_fraction <= 1.0:
+        parser.error("--hard-negative-fraction must be between 0 and 1")
+    if args.hard_negative_fraction > 0 and args.sampling not in (
+        "lesion_balanced", "lesion_uniform"
+    ):
+        parser.error(
+            "--hard-negative-fraction requires lesion_balanced or lesion_uniform sampling"
+        )
     if not 0.0 < args.local_crop_scale <= 1.0:
         parser.error("--local-crop-scale must be in (0, 1]")
     if args.tversky_alpha <= 0 or args.tversky_beta <= 0:
@@ -560,6 +573,15 @@ def main():
             support_bounds = acquisition_bounds(sample["images"]) if args.sampling in ("lesion_balanced", "lesion_uniform") else None
             images = normalize_modalities(sample["images"])
             target = np.asarray(sample["target"], dtype=np.uint8)
+            hard_negative_mask = None
+            if args.hard_negative_fraction > 0:
+                # Labels 1, 2, and 4 are explicit non-target classes for the
+                # binary enhancing-tissue (source label 3) experiment.
+                hard_negative_mask = np.isin(
+                    sample["raw_labels"], [1, 2, 4]
+                )
+                if support is not None:
+                    hard_negative_mask &= support
             if args.sampling in ("lesion_balanced", "lesion_uniform") or args.loss == "lesion_weighted_ce":
                 component_ids, components = component_index(target, sample["reference"].affine)
             else:
@@ -585,6 +607,8 @@ def main():
                     used_component_ids=used_components[index],
                     support=support,
                     support_bounds=support_bounds,
+                    hard_negative_mask=hard_negative_mask,
+                    hard_negative_fraction=args.hard_negative_fraction,
                     local_scale=args.local_crop_scale,
                     local_probability=args.local_crop_probability,
                 )
@@ -643,6 +667,7 @@ def main():
             "validation_patients_seen": val_patients,
             "training_updates": completed_steps,
             "sampling": args.sampling,
+            "hard_negative_fraction": args.hard_negative_fraction,
             "loss": args.loss,
             "support_mask": args.support_mask,
             "local_crop_probability": args.local_crop_probability,

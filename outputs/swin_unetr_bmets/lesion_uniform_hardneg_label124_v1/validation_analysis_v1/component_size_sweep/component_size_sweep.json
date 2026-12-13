@@ -1,0 +1,135 @@
+{
+  "partition": "validation",
+  "probability_threshold": 0.5,
+  "component_rule": "26-connected",
+  "variants": [
+    {
+      "minimum_component_volume_mm3": 0.0,
+      "folder": "min_0mm3",
+      "patient_macro": {
+        "dice": 0.2967041281205934,
+        "dice_defined_patients": 45,
+        "hd95_mm": 69.77385067873435,
+        "hd95_mm_defined_patients": 45,
+        "lesion_sensitivity": 0.42811224969094974,
+        "lesion_sensitivity_defined_patients": 45,
+        "false_positives": 20.966666666666665,
+        "false_positives_defined_patients": 45,
+        "absolute_volume_error_mm3": 1361.9285540295136,
+        "absolute_volume_error_mm3_defined_patients": 45
+      }
+    },
+    {
+      "minimum_component_volume_mm3": 0.25,
+      "folder": "min_0p25mm3",
+      "patient_macro": {
+        "dice": 0.2968075273530662,
+        "dice_defined_patients": 45,
+        "hd95_mm": 69.82722275158342,
+        "hd95_mm_defined_patients": 45,
+        "lesion_sensitivity": 0.4271808069760932,
+        "lesion_sensitivity_defined_patients": 45,
+        "false_positives": 17.635185185185186,
+        "false_positives_defined_patients": 45,
+        "absolute_volume_error_mm3": 1361.8723322875192,
+        "absolute_volume_error_mm3_defined_patients": 45
+      }
+    },
+    {
+      "minimum_component_volume_mm3": 0.5,
+      "folder": "min_0p5mm3",
+      "patient_macro": {
+        "dice": 0.2968971991261654,
+        "dice_defined_patients": 45,
+        "hd95_mm": 69.71176464111971,
+        "hd95_mm_defined_patients": 45,
+        "lesion_sensitivity": 0.42623201868162586,
+        "lesion_sensitivity_defined_patients": 45,
+        "false_positives": 15.596296296296297,
+        "false_positives_defined_patients": 45,
+        "absolute_volume_error_mm3": 1361.8917801235398,
+        "absolute_volume_error_mm3_defined_patients": 45
+      }
+    },
+    {
+      "minimum_component_volume_mm3": 1.0,
+      "folder": "min_1mm3",
+      "patient_macro": {
+        "dice": 0.29715363018095003,
+        "dice_defined_patients": 45,
+        "hd95_mm": 69.90462875637297,
+        "hd95_mm_defined_patients": 45,
+        "lesion_sensitivity": 0.4201220506889419,
+        "lesion_sensitivity_defined_patients": 45,
+        "false_positives": 13.464814814814813,
+        "false_positives_defined_patients": 45,
+        "absolute_volume_error_mm3": 1361.9149191105619,
+        "absolute_volume_error_mm3_defined_patients": 45
+      }
+    },
+    {
+      "minimum_component_volume_mm3": 2.0,
+      "folder": "min_2mm3",
+      "patient_macro": {
+        "dice": 0.29768061111765665,
+        "dice_defined_patients": 45,
+        "hd95_mm": 69.31091417240111,
+        "hd95_mm_defined_patients": 45,
+        "lesion_sensitivity": 0.4131809683575182,
+        "lesion_sensitivity_defined_patients": 45,
+        "false_positives": 10.81111111111111,
+        "false_positives_defined_patients": 45,
+        "absolute_volume_error_mm3": 1361.7086290092184,
+        "absolute_volume_error_mm3_defined_patients": 45
+      }
+    },
+    {
+      "minimum_component_volume_mm3": 5.0,
+      "folder": "min_5mm3",
+      "patient_macro": {
+        "dice": 0.2993567121651336,
+        "dice_defined_patients": 45,
+        "hd95_mm": 68.95651672244574,
+        "hd95_mm_defined_patients": 45,
+        "lesion_sensitivity": 0.39771241683398073,
+        "lesion_sensitivity_defined_patients": 45,
+        "false_positives": 7.090740740740742,
+        "false_positives_defined_patients": 45,
+        "absolute_volume_error_mm3": 1362.7512154005497,
+        "absolute_volume_error_mm3_defined_patients": 45
+      }
+    },
+    {
+      "minimum_component_volume_mm3": 10.0,
+      "folder": "min_10mm3",
+      "patient_macro": {
+        "dice": 0.29992158059183777,
+        "dice_defined_patients": 45,
+        "hd95_mm": 69.12064445482143,
+        "hd95_mm_defined_patients": 45,
+        "lesion_sensitivity": 0.36650674731973815,
+        "lesion_sensitivity_defined_patients": 45,
+        "false_positives": 4.477777777777778,
+        "false_positives_defined_patients": 45,
+        "absolute_volume_error_mm3": 1365.3640511253154,
+        "absolute_volume_error_mm3_defined_patients": 45
+      }
+    },
+    {
+      "minimum_component_volume_mm3": 27.0,
+      "folder": "min_27mm3",
+      "patient_macro": {
+        "dice": 0.34516112541483907,
+        "dice_defined_patients": 45,
+        "hd95_mm": 61.254614800391685,
+        "hd95_mm_defined_patients": 44,
+        "lesion_sensitivity": 0.32940218524609466,
+        "lesion_sensitivity_defined_patients": 45,
+        "false_positives": 1.9537037037037035,
+        "false_positives_defined_patients": 45,
+        "absolute_volume_error_mm3": 1375.532002793467,
+        "absolute_volume_error_mm3_defined_patients": 45
+      }
+    }
+  ]
+}

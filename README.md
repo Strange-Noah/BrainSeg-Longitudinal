@@ -9,8 +9,8 @@ This is the consolidated project README. It combines setup, experiment commands,
 - **Frozen protocol:** 300 patients split into 210 train, 45 validation, and 45 test patients, stratified by visit count. A patient’s visits remain in one partition.
 - **Primary target:** enhancing tissue (original UCSD label 3). Optional secondary target: tumor core (labels 1 and 3).
 - **Inputs:** T1, T1c, T2, FLAIR in that order. Visits are modeled independently.
-- **Current validation finding:** lesion-uniform v1 had the fewest false-positive components among the six full-validation Swin runs below. Local-crop p05 had the highest Dice and sensitivity, but about doubled false positives compared with lesion-uniform v1.
-- **Post-processing finding:** a 0.25 mm³ minimum component volume reduced local-crop p05 false positives by about 70%, with a small sensitivity decrease. This is a validation candidate, not a final setting.
+- **Current validation finding:** label-guided hard-negative training lowered raw false positives from 97.89 to 20.97 per scan versus local-crop p05, while sensitivity decreased from 0.4644 to 0.4281. The joint threshold/component sweep found no configuration with zero false positives on all 159 visits.
+- **Operating-point finding:** hard-negative threshold 0.20 with a 0.25 mm³ component cutoff gave Dice 0.3024, sensitivity 0.4485, and 23.24 false positives per scan. This is a validation candidate only; no test results are available.
 - **Test:** the test partition has not been used for model or threshold selection. Run it once after validation-based choices are frozen.
 
 All scores below are patient-macro means on 45 validation patients and 159 visits. Visit metrics are averaged within patient first, then across patients. Higher Dice/sensitivity and lower HD95/FP/volume error are preferred.
@@ -110,6 +110,8 @@ The trainer uses MONAI 3D Swin UNETR, four inputs, two output classes, batch siz
 
 Runs were randomly initialized, without pretrained Swin weights. A full epoch used 746 optimizer updates. The trainer supports patient/lesion sampling, local crops, support-mask options, alternative losses, patient-balanced checkpoint selection, and epoch-boundary resume.
 
+The trainer also supports label-guided hard-negative crops. With `--hard-negative-fraction 0.5`, half of the existing 25% negative crops are centered on original labels 1, 2, or 4 (about 12.5% of all crops). This changes crop selection only; labels and targets are unchanged. It is not prediction-mined hard-negative training.
+
 ### One-epoch GPU sanity run
 
 Use a fresh output path. This checks the pipeline with four train visits and two validation visits; it is not a reportable baseline.
@@ -161,6 +163,22 @@ python -m experiments.train_swin_unetr `
 ~~~
 
 Voxel controls use --sampling voxel or --sampling voxel_patient_balanced. Current supported modes are voxel, voxel_patient_balanced, lesion_balanced, and lesion_uniform; confirm with python -m experiments.train_swin_unetr --help if code changed.
+
+The completed hard-negative run used the same 21-epoch lesion-uniform p05 settings with `--hard-negative-fraction 0.5`:
+
+~~~powershell
+$run = "$project\outputs\swin_unetr_bmets\lesion_uniform_hardneg_label124_v1"
+python -m experiments.train_swin_unetr `
+  --manifest "$cache\visits.jsonl" `
+  --cache "$cache" `
+  --output "$run" `
+  --epochs 21 --roi 96 --feature-size 24 `
+  --max-val-visits 45 --seed 42 `
+  --sampling lesion_uniform `
+  --local-crop-probability 0.5 --local-crop-scale 0.75 `
+  --loss baseline --support-mask none `
+  --hard-negative-fraction 0.5
+~~~
 
 At 96³, half of lesion-centered p05 draws start from a 0.75-scale crop resized to the same network ROI. The crop can expand to retain the selected lesion plus margin. This increases lesion scale while reducing surrounding context.
 
@@ -282,12 +300,14 @@ All rows use 45 patients and 159 visits. The initial baseline selected from 12 v
 | lesion_balanced_v1 | Lesion-centered, inverse-volume-weighted choice | 16 | 0.2853 | 103.37 | 0.4928 | 144.61 | 1,700.76 |
 | lesion_uniform_v1 | Lesion-centered, uniform choice | 18 | 0.2918 | 75.07 | 0.4423 | 46.96 | 1,514.75 |
 | lesion_uniform_multiscale_p05 | Lesion-uniform plus local crop on 50% of draws | 21 | 0.2948 | 77.35 | 0.4644 | 97.89 | 1,494.06 |
+| lesion_uniform_hardneg_label124_v1 | p05 plus label-guided hard negatives (50% of negative crops) | 21 | 0.2967 | 69.77 | 0.4281 | 20.97 | 1,361.93 |
 
 ### Interpretation
 
 - lesion_balanced_v1 had highest sensitivity but also the most false positives and highest HD95: a mixed outcome.
 - lesion_uniform_v1 had the fewest false positives and lowest volume error in this set, with the second-highest Dice.
 - Local crops modestly raised Dice/sensitivity and slightly reduced volume error versus lesion-uniform v1, while false positives rose from 46.96 to 97.89 per scan and HD95 worsened 2.28 mm. Local crops are not a clear overall improvement.
+- Compared with local-crop p05, hard-negative training reduced false positives by about 78.6%, improved HD95 by 7.58 mm and reduced absolute volume error by about 132 mm³. Dice increased slightly (0.0019), while lesion sensitivity decreased by 3.63 percentage points. This is a substantial false-positive improvement with a measurable recall cost.
 - The first baseline used a 12-patient selector; later runs used 45. Full-partition results share a cohort, but checkpoint selection differs.
 - The local-crop training log ended at epoch 21 with mean loss 0.5987 and selector Dice 0.3566 on the fixed 45-patient, one-visit-per-patient selector. That selector score is separate from the 159-visit patient-macro Dice of 0.2948.
 - Some run metadata records a dirty working tree. Keep source SHA and experiment-code hash with each run; comparisons are not perfectly source-frozen.
@@ -333,14 +353,88 @@ The validation set had 320 lesions from 27–200 mm³ and 182 at least 200 mm³.
 
 **Interpretation:** 0.25 mm³ is a promising validation candidate: false positives fell about 70%, overall patient-macro sensitivity changed from 0.4644 to 0.4591, and five small plus three medium matched lesions were lost. The 27 mm³ cutoff had the best Dice and lowest false-positive rate but removed nearly all small-lesion matches. Do not choose a cutoff based on Dice alone. Review patient-level changes, agree on a sensitivity/false-positive rule, then lock one setting on validation and apply it once to test. Keep raw and filtered predictions separate.
 
+### Hard-negative threshold and component-size results
+
+The 21-epoch hard-negative run was evaluated on all 159 validation visits. The probability sweep tested 0.20 through 0.80 in 0.05 steps. The component sweep tested minimum volumes at probability >0.50. Both reports use patient-macro metrics. “Zero-FP visits” counts visits with no unmatched predicted components; it is not the patient-macro FP value.
+
+Training completed 21 epochs with 746 updates per epoch. The final training loss was 0.5913 and the fixed 45-patient selector Dice was 0.3192; this selector score is separate from the full 159-visit patient-macro Dice of 0.2967.
+
+| Probability threshold | Dice | Sensitivity | FP/scan | HD95 (mm) | Zero-FP visits |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.20 | 0.3022 | 0.4500 | 31.13 | 71.41 | 10/159 |
+| 0.25 | 0.3010 | 0.4430 | 28.69 | 71.09 | 10/159 |
+| 0.50, raw | 0.2967 | 0.4281 | 20.97 | 69.77 | 13/159 |
+| 0.80 | 0.2888 | 0.4229 | 15.82 | 68.27 | 15/159 |
+
+| Minimum component volume at probability >0.50 (mm³) | Dice | Sensitivity | FP/scan | HD95 (mm) | Zero-FP visits |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0, raw | 0.2967 | 0.4281 | 20.97 | 69.77 | 13/159 |
+| 0.25 | 0.2968 | 0.4272 | 17.64 | 69.83 | 13/159 |
+| 0.5 | 0.2969 | 0.4262 | 15.60 | 69.71 | 13/159 |
+| 1 | 0.2972 | 0.4201 | 13.46 | 69.90 | 13/159 |
+| 2 | 0.2977 | 0.4132 | 10.81 | 69.31 | 15/159 |
+| 5 | 0.2994 | 0.3977 | 7.09 | 68.96 | 18/159 |
+| 10 | 0.2999 | 0.3665 | 4.48 | 69.12 | 20/159 |
+| 27 | 0.3452 | 0.3294 | 1.95 | 61.25 | 48/159 |
+
+The joint evaluator in `experiments/sweep_swin_joint_threshold_components.py` tested all 104 combinations (13 thresholds × 8 component cutoffs). It computes Dice, lesion sensitivity, false positives, and volume error for the full grid, then calculates HD95 for selected candidates only.
+
+| Threshold | Minimum volume (mm³) | Dice | Sensitivity | FP/scan | HD95 (mm) | Zero-FP visits |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.20 | 0 | 0.3022 | 0.4500 | 31.13 | 71.41 | 10/159 |
+| 0.20 | 0.25 | 0.3024 | 0.4485 | 23.24 | 71.27 | 10/159 |
+| 0.40 | 27 | 0.3474 | 0.3304 | 2.16 | Not computed | 44/159 |
+
+The threshold 0.20 / minimum 0.25 mm³ setting was the highest-sensitivity point under the configured patient-macro FP limit of 29.34; sensitivity was 0.4485. No grid point met both FP/scan ≤29.34 and sensitivity ≥0.45. No grid point produced zero false-positive components across all validation visits. The highest-Dice point shown above has substantially lower lesion sensitivity, and its HD95 was not computed in this run.
+
+The hard-negative threshold and component-only sweeps used the same prediction folder and validation manifest:
+
+~~~powershell
+$hardRun = "$project\outputs\swin_unetr_bmets\lesion_uniform_hardneg_label124_v1"
+$hardValidation = "$hardRun\validation_full"
+$analysis = "$hardRun\validation_analysis_v1"
+python -m experiments.sweep_swin_thresholds `
+  --manifest "$cache\visits.jsonl" `
+  --cache "$cache" `
+  --predictions "$hardValidation" `
+  --output "$analysis\threshold_sweep.json" `
+  --fp-limit 29.34
+
+python -m experiments.sweep_swin_component_sizes `
+  --manifest "$cache\visits.jsonl" `
+  --cache "$cache" `
+  --predictions "$hardValidation" `
+  --output "$analysis\component_size_sweep" `
+  --minimum-mm3 "0,0.25,0.5,1,2,5,10,27"
+~~~
+
+The joint sweep used the same run and validation settings:
+
+~~~powershell
+$hardRun = "$project\outputs\swin_unetr_bmets\lesion_uniform_hardneg_label124_v1"
+$hardValidation = "$hardRun\validation_full"
+$analysis = "$hardRun\validation_analysis_v1"
+python -m experiments.sweep_swin_joint_threshold_components `
+  --manifest "$cache\visits.jsonl" `
+  --cache "$cache" `
+  --predictions "$hardValidation" `
+  --output "$analysis\joint_threshold_components_v1.json" `
+  --fp-limit 29.34 `
+  --sensitivity-floor 0.45
+~~~
+
+The script refuses to overwrite an existing output file. Use a fresh output name if reproducing the sweep.
+
+The probability and component-only results are in `outputs/swin_unetr_bmets/lesion_uniform_hardneg_label124_v1/validation_analysis_v1/threshold_sweep.json` and `.../component_size_sweep/component_size_sweep.json`. The joint report is `.../joint_threshold_components_v1.json`.
+
 ## Recommended next steps
 
-1. **Review 0.25 mm³ per patient.** Compare filtered/unfiltered metrics and inspect visits where a reference lesion stops matching, especially lesions below 27 mm³. In Slicer, check if removed voxels were isolated specks or parts of a real lesion.
-2. **Record the selection rule before test.** Agree on an acceptable false-positive rate and minimum small-lesion sensitivity.
-3. **Freeze one checkpoint/filter from validation.** Record probability threshold, connectivity, minimum physical volume, code SHA, checkpoint, split hash, and report.
-4. **Run test once.** Apply the frozen checkpoint and filter; report raw and filtered metrics side by side. Do not tune on test.
-5. **For another training experiment, target hard negatives.** Use false-positive regions in training patients to make background crops. Compare current 25% negative crops with a predeclared alternative such as 50%, holding model, seed, positive sampling, loss, and validation selector fixed.
-6. **Keep small-lesion performance visible.** Report volume-stratified sensitivity with Dice, HD95, false positives, and volume error.
+1. **Review the joint candidates.** Inspect lesions missed and remaining FP components for threshold 0.20 / cutoff 0.25 mm³, and compare them with the local-crop p05 0.25 mm³ operating point. Keep raw predictions for reference.
+2. **Decide whether the validation target is acceptable.** The tested grid did not find a setting with zero FPs on all visits or one meeting both sensitivity ≥0.45 and FP/scan ≤29.34. Report the sensitivity/FP trade-off rather than describing any setting as zero-FP.
+3. **If further training is needed, use verified training-set negatives.** Compare a small, predeclared range of `--hard-negative-fraction` values while holding architecture, seed, sampling, local-crop settings, loss, epoch budget, and validation selector constant. Use only training-patient data to build training negatives; do not mine validation/test predictions as training examples.
+4. **Keep lesion-size sensitivity visible.** Report the number of true lesions matched in small, medium, and large volume bins for every candidate, alongside Dice, HD95, FP/scan, and volume error.
+5. **Freeze one validation-selected configuration, then evaluate test once.** Record checkpoint, threshold, component rule, split hash, source SHA, and metrics. Do not adjust settings based on test results.
+6. **Prepare the tracking handoff.** Export the selected prediction candidates in original T1c geometry and retain visit-level component volumes and world-coordinate centroids.
 
 ## Viewer setup and deployment notes
 
@@ -383,6 +477,7 @@ A private Hugging Face Space was not created because the account plan returned H
 - protocol/v1/split.json and protocol/v1/patients.csv — frozen split
 - experiments/SWINUNETR_BMETS.md — detailed Swin commands and original baseline
 - experiments/SWIN_UNETR_BMETS_BASELINE_REPORT.md — original baseline analysis
+- experiments/sweep_swin_joint_threshold_components.py — joint validation sweep implementation
 - docs/longitudinal/swinunetr-new-code-implementation.md — sampling, losses, cache, resume, implementation
 - docs/longitudinal/active-experiments.md — work log
 - docs/longitudinal/handoff.md and docs/longitudinal/verification.md — storage, deployment, recovery

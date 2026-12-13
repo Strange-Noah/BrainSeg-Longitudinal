@@ -1,0 +1,37 @@
+{
+  "partition": "validation",
+  "visit_count": 159,
+  "patient_count": 45,
+  "probability_threshold": 0.5,
+  "minimum_component_volume_mm3": 0.25,
+  "component_rule": "26-connected; same matching rule as shared evaluator",
+  "raw_patient_macro": {
+    "dice": 0.29479960350564693,
+    "hd95_mm": 77.35271952884634,
+    "lesion_sensitivity": 0.46441619575105925,
+    "false_positives": 97.89074074074075,
+    "absolute_volume_error_mm3": 1494.0607928934455
+  },
+  "filtered_patient_macro": {
+    "dice": 0.2962127546544996,
+    "hd95_mm": 74.69303539607746,
+    "lesion_sensitivity": 0.45907783269664687,
+    "false_positives": 29.33333333333334,
+    "absolute_volume_error_mm3": 1488.7719178381408
+  },
+  "truth_lesions": 1238,
+  "matched_truth_lesions_before": 385,
+  "matched_truth_lesions_after": 377,
+  "lesions_matched_before_but_not_after_by_size": {
+    "<27": 5,
+    "27-200": 3,
+    ">=200": 0
+  },
+  "predicted_components_before": 14827,
+  "predicted_components_retained": 4761,
+  "predicted_components_removed": 10066,
+  "outputs": [
+    "lesion_match_audit.csv",
+    "prediction_component_audit.csv"
+  ]
+}

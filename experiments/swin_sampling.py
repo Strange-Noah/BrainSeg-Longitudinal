@@ -213,6 +213,14 @@ def _negative_center(target, roi, rng, support=None, bounds=None, attempts=32):
     return np.asarray([rng.randrange(size) for size in shape], dtype=int)
 
 
+def _mask_center(mask, rng):
+    """Choose a random voxel from a supplied candidate-center mask."""
+    coordinates = np.argwhere(mask)
+    if not len(coordinates):
+        return None
+    return coordinates[rng.randrange(len(coordinates))]
+
+
 def sample_training_patch(
     images,
     target,
@@ -226,6 +234,8 @@ def sample_training_patch(
     support=None,
     support_bounds=None,
     negative_probability=0.25,
+    hard_negative_mask=None,
+    hard_negative_fraction=0.0,
     local_scale=1.0,
     local_probability=0.0,
 ):
@@ -246,7 +256,17 @@ def sample_training_patch(
             volume_weighted=(sampling == "lesion_balanced"),
         )
     elif lesion_sampling:
-        center = _negative_center(target, roi, rng, support=support, bounds=support_bounds)
+        center = None
+        if (
+            hard_negative_mask is not None
+            and hard_negative_fraction > 0
+            and rng.random() < hard_negative_fraction
+        ):
+            center = _mask_center(hard_negative_mask, rng)
+        if center is None:
+            center = _negative_center(
+                target, roi, rng, support=support, bounds=support_bounds
+            )
     elif sampling in ("voxel", "voxel_patient_balanced"):
         positive = np.argwhere(target > 0)
         if len(positive) and rng.random() < 0.7:
