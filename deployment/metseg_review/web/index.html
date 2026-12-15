@@ -6,24 +6,26 @@
 <div class="brand"><span class="logo"><i></i><i></i><i></i></span>MetSeg</div><span class="rule"></span><span class="subtitle">Longitudinal review</span>
 <div class="fill"></div>
 <button id="source" class="plain" title="Study details" data-icon="info">Study details</button>
-<button id="open" class="primary" data-icon="folder">Open study</button>
+<button id="open" class="primary" data-icon="folder">Load cases</button>
 </header>
 <main>
 <section class="context">
-<div class="case"><span class="kicker">STUDY</span><div><strong id="study">Demo 01</strong><span id="synthetic">Synthetic GT</span></div></div>
+<div class="case"><div><label class="choose"><select id="study" aria-label="Case"></select></label><span id="synthetic">Synthetic GT</span></div></div>
 <div class="timeline" id="timeline" aria-label="Visit timeline"></div>
 <div class="options"><button id="reset" data-icon="reset" title="Reset view" aria-label="Reset view"></button><button id="full" data-icon="full" title="Full screen" aria-label="Full screen"></button></div>
 </section>
 <div class="workspace">
 <section class="viewer">
 <div class="toolbar">
-<div class="group" id="planes" aria-label="View"><button data-plane="2">Axial</button><button data-plane="1">Coronal</button><button data-plane="0">Sagittal</button><button data-plane="3" data-icon="box">3D</button></div>
+<button id="ghost" title="Overlay the current outline on the earlier scan">Ghost</button>
+<button id="plane" title="Show the active section in 3D">Slice plane</button>
+<button id="spin" title="Rotate both views automatically">Rotate</button><span id="rate" aria-live="polite"></span>
 <div class="fill"></div><button id="cross" class="tool" data-icon="cross" title="Toggle crosshair" aria-label="Toggle crosshair"></button><button id="sync" class="tool" data-icon="link" title="Link slices" aria-label="Link slices"></button><span class="rule"></span>
 <label class="choose"><select id="layer" aria-label="Segmentation layer"></select></label>
 </div>
 <div id="panes"></div>
 <div id="scrub"><span>Slice</span><button id="prev" aria-label="Previous slice">−</button><input id="slider" aria-label="Slice" type="range" min="1" max="189" value="92"><button id="next" aria-label="Next slice">+</button><span class="mono" id="position"></span></div>
-<div class="bottom"><div id="legend"></div><div class="fill"></div><label id="opacityLabel">Opacity <input type="range" min="0" max="100" value="48" id="opacity"><span id="pct">48%</span></label></div>
+<div class="bottom"><div id="legend"></div><div class="fill"></div><label id="opacityLabel">Opacity <input type="range" min="0" max="100" value="66" id="opacity"><span id="pct">48%</span></label></div>
 </section>
 <aside>
 <section class="summary"><div class="sectionTitle"><h2 id="volTitle">Total ET volume</h2><button class="mini" id="clear" hidden>Show total</button></div>
@@ -39,5 +41,5 @@
 </main>
 <dialog id="modal"><div class="modalhead"><h2 id="modalTitle"></h2><button id="close" aria-label="Close">×</button></div><div id="body"></div></dialog>
 <div id="loading" role="status">Loading reference volume…</div>
-<script src="engine.js"></script><script src="app.js"></script>
+<script src="engine.js"></script><script src="scene.js"></script><script src="app.js"></script>
 </body></html>

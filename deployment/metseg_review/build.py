@@ -24,8 +24,11 @@ def build(atlas,out):
         raise ValueError('Use the pinned Nilearn ICBM 2009a symmetric template from web/ATLAS.txt')
     def read(name):return (WEB/name).read_text(encoding='utf-8')
     page=read('index.html').replace('<link rel="stylesheet" href="style.css">','<style>'+read('style.css')+'</style>')
-    content='window.ATLAS64="'+base64.b64encode(data).decode('ascii')+'";'
+    from bake import bake
+    turn=base64.b64encode(bake(atlas)).decode("ascii")
+    content='window.TURN64="'+turn+'";window.ATLAS64="'+base64.b64encode(data).decode('ascii')+'";'
     page=page.replace('<script src="engine.js"></script>','<script>'+content+'</script><script>'+read('engine.js')+'</script>')
+    page=page.replace('<script src="scene.js"></script>','<script>'+read('scene.js')+'</script>')
     page=page.replace('<script src="app.js"></script>','<script>'+read('app.js')+'</script>')
     if '<script src=' in page or 'rel="stylesheet"' in page:
         raise ValueError('Unresolved asset')

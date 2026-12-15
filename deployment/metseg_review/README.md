@@ -4,7 +4,7 @@ This workstream contains a browser viewer, a private NIfTI packer, and a separat
 
 ## Offline and Hugging Face build
 
-From this directory, download the exact template linked in [web/ATLAS.txt](web/ATLAS.txt) using GitHub's raw-file download. The builder checks its SHA-256. Do not add the volume or generated folder to the team repository.
+Use Python 3.12 with Pillow (WebP enabled) and Node.js 18+. From this directory, download the exact template linked in [web/ATLAS.txt](web/ATLAS.txt) using GitHub's raw-file download. The builder checks its SHA-256. Do not add the volume or generated folder to the team repository.
 
     python build.py /path/to/mni_icbm152_t1_tal_nlin_sym_09a_converted.nii.gz space
 
@@ -12,14 +12,15 @@ Open space/MetSeg_Review.html directly in a recent browser supporting Decompress
 
 ### Rehearsal
 
-1. Show the synthetic reference pair, scroll across slices or click a voxel. The template stays fixed and only simulated masks change.
-2. Click lesion 02. Show a growing lesion despite the decline in aggregate volume. Switch to Follow-up 2, select 04 and compare the same plane on the earlier visit.
-3. Switch to 3D and drag. This is a projected volume with depth-independent masks. Return to the axial view to inspect precise locations. The reset control resets the view of the selected pair.
-4. To compare a real prediction with GT, import a privately prepared .mscase file via Open study. Select GT + MetSeg. GT is teal, prediction is orange, and intersections are pale yellow. Dice is full-grid binary Dice. Empty/empty is undefined. The row list remains GT-based. Local files have independent coordinates and 26-connected component IDs within each visit. No real cross-visit correspondence is inferred.
+1. Choose one of three illustrative five-visit time courses on the same atlas. These are simulated masks, not model outputs. D0 opens D0 and D42. Each later selection opens its immediate predecessor and the chosen visit.
+2. In Mixed response, jump to D84 and select lesion 04. The violet outline in the earlier pane is the later mask. Toggle Ghost for the original. The traced crosshair links the two 3D views and all three sections per visit. Click a section or scroll over it to move its plane. The slider operates on the most recently active plane.
+3. Rotate either view by dragging or run Rotate. The anatomical surface is an intensity threshold in physical RAS space, not a brain segmentation. A separate depth buffer lets you see lesions through the anatomy. The simulated centers on the Near/Far scale use camera-relative depth. The dotted guide extends to the base of the grid. Surface points and perspective are approximate. Use the sections to interpret boundaries.
+4. To reduce work during atlas rotation, bake.cjs and bake.py precompute 180 camera angles at fixed elevation and the viewer temporarily substitutes equivalent-volume markers. The paused view, arbitrary pitch and local cases use voxel-derived surfaces. Local cases do not use the atlas turntable. Use Study details → Check playback on the presenting machine. The brief solid-color stage compares basic canvas refresh with paired rotation. Frame callbacks are a proxy, not measured physical display refresh. Drawing time excludes compositing.
+5. Load cases accepts up to three approved private .mscase files. Switch between them in the case menu. GT is teal and prediction is orange. Pale yellow shows intersections on slices. Full-grid binary Dice is undefined for two empty masks. GT component IDs in real studies are local to each visit and no automatic lesion pairing is assumed.
 
 ## Private case preparation
 
-Install NumPy and SimpleITK. Make a private manifest like this, using two or three consecutive visits of a single authorized non-test subject. Paths are relative to the manifest. Check subject identity, actual intervals, modality order, membership, and the source mask mapping from the original manifest before use. This packer cannot verify these from stripped NIfTI files alone.
+Install NumPy and SimpleITK. Make a private manifest like this, using two to eight consecutive visits of a single authorized non-test subject. Paths are relative to the manifest. Check subject identity, actual intervals, modality order, membership, and the source mask mapping from the original manifest before use. This packer cannot verify these from stripped NIfTI files alone.
 
 ~~~json
 [
@@ -29,6 +30,14 @@ Install NumPy and SimpleITK. Make a private manifest like this, using two or thr
 ~~~
 
     python pack.py /private/visits.json /private/review.mscase
+
+If all visits have already been registered, resampled to a shared display grid and independently checked, add --registered to pack.py. This flag records an operator attestation and checks matching grid geometry. The flag never registers images. Registration alone does not establish lesion identities. Keep native-space metrics separate from display-grid statistics. Never feed the resampled display studies to the model in place of the original inputs. For a native worker result, use the cached et.nii.gz files as sources for the independently registered display copies.
+
+For a single private offline presentation, after confirming audience approval, include two or three prepared studies via
+
+    python private_show.py space/MetSeg_Review.html /private/show.html /private/a.mscase /private/b.mscase
+
+Keep the resulting HTML private and outside all repositories, online viewers and HF builds. It contains the complete study data in recoverable form. Prefer Load cases if combined compressed inputs exceed 150 MiB. Check every study before presenting. The case menu loads one at a time.
 
 Use original integer labels 0–4. Only label 3 is included. For already computed masks, add "prediction" with a verified binary MetSeg NIfTI path on every visit. The viewer cannot authenticate user-supplied provenance. The packaged image is an 8-bit display window of T1c with binary masks and millimetre spacing. The original image is untouched. Grid validation checks shape, direction, origin, and spacing against each visit's reference. Only axis-aligned NIfTI-1 in mm with a defined transform is supported. RAS display uses axis permutation and flips without resampling. Oversized or oblique studies require a separately validated display workflow. Maximum 50 Mi voxels per visit and 420 MiB uncompressed overall. Memory usage can exceed file size.
 

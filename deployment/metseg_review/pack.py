@@ -1,4 +1,4 @@
-"""Create a private, local-only review file from two or three prepared visits."""
+"""Create a private, local-only review file from two to eight prepared visits."""
 from pathlib import Path
 import gzip, json, os, struct, tempfile
 import numpy as np
@@ -33,7 +33,7 @@ def read(path, ref=None):
     return im
 
 def validate(rows):
-    check(isinstance(rows,list) and 2<=len(rows)<=3,'Choose two or three visits')
+    check(isinstance(rows,list) and 2<=len(rows)<=8,'Choose two to eight visits')
     check(all(isinstance(r,dict) and type(r.get('day')) is int and 0<=r['day']<=100000 for r in rows),'Invalid day')
     check(rows[0]['day']==0 and all(x['day']<y['day'] for x,y in zip(rows,rows[1:])),'Day order must start at 0 and increase')
     check(len({Path(r['t1c']).resolve() for r in rows})==len(rows),'Duplicate reference')
@@ -44,7 +44,7 @@ def mask_array(im,gt):
     check(np.isin(arr,[0,1,2,3,4] if gt else [0,1]).all(),'Unexpected mask labels')
     return (arr==(3 if gt else 1)).astype('uint8')
 
-def pack(rows,out):
+def pack(rows,out,*,registered=False):
     validate(rows)
     out=Path(out)
     check(not out.exists(),'Choose a new output path')
@@ -53,6 +53,14 @@ def pack(rows,out):
         for row in rows:
             ref=read(row['t1c'])
             img=sitk.DICOMOrient(ref,'RAS')
+            if registered:
+                # Caller attests registration QC separately. Matching headers alone do not prove alignment.
+                if not meta:
+                    baseline=img
+                else:
+                    check(img.GetSize()==baseline.GetSize() and all(np.allclose(a,b,atol=1e-5,rtol=0)
+                          for a,b in [(img.GetSpacing(),baseline.GetSpacing()),(img.GetDirection(),baseline.GetDirection()),
+                                      (img.GetOrigin(),baseline.GetOrigin())]),'Registered grid mismatch')
             check(np.allclose(np.reshape(img.GetDirection(),(3,3)),np.diag([-1,-1,1]),rtol=0,atol=1e-4),
                   'Oblique study. Use a validated shared display grid before export')
             x=sitk.GetArrayFromImage(img).astype(np.float32)
@@ -70,7 +78,7 @@ def pack(rows,out):
             spool.write(mask_array(read(row['gt'],ref),True).tobytes())
             if pred:
                 spool.write(mask_array(read(row['prediction'],ref),False).tobytes())
-        header=json.dumps(dict(format='metseg-review-1',visits=meta),separators=(',',':')).encode()
+        header=json.dumps(dict(format='metseg-review-1',registered=registered,visits=meta),separators=(',',':')).encode()
         spool.seek(0)
         import shutil
         with out.open('xb') as stream:
@@ -94,7 +102,8 @@ if __name__=='__main__':
     import argparse
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('manifest');p.add_argument('out')
+    p.add_argument('--registered',action='store_true',help='Only after independent shared-space registration QC')
     args=p.parse_args()
     os.umask(0o077)
-    result=pack(load_rows(args.manifest),args.out)
+    result=pack(load_rows(args.manifest),args.out,registered=args.registered)
     print('Packed',len(result),'visits. Keep the review file private.')

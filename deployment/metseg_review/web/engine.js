@@ -41,7 +41,7 @@ function parse(bytes){
  const header=new DataView(bytes.buffer,bytes.byteOffset,bytes.length).getUint32(0,true);
  requireOK(header>0&&header<65536&&header+4<bytes.length,'Invalid study header.');
  const obj=JSON.parse(new TextDecoder().decode(bytes.subarray(4,header+4)));
- requireOK(obj.format==='metseg-review-1'&&Array.isArray(obj.visits)&&[2,3].includes(obj.visits.length),'Choose a two- or three-visit .mscase package.');
+ requireOK(obj.format==='metseg-review-1'&&Array.isArray(obj.visits)&&obj.visits.length>=2&&obj.visits.length<=8,'Choose a 2–8 visit .mscase package.');
  let off=4+header;
  function take(n){requireOK(off+n<=bytes.length,'Truncated study.');off+=n;return bytes.subarray(off-n,off)}
  const visits=obj.visits.map((m,i)=>{
@@ -54,13 +54,17 @@ function parse(bytes){
   v.lesions=components(v);Object.assign(v,voi(v,v.gt));return v
  });
  requireOK(off===bytes.length,'Unexpected study payload.');
- return {demo:false,visits}
+ const registered=obj.registered===true;
+ if(registered)requireOK(visits.every(v=>v.dims.every((n,j)=>n===visits[0].dims[j]&&Math.abs(v.spacing[j]-visits[0].spacing[j])<1e-5)),'Different registered grids');
+ return {demo:false,registered,visits}
 }
-function phantom(raw){
+function phantom(raw,caseID=0){
  requireOK(raw.length===8675641,'Reference could not be loaded.');
  const dims=[197,233,189],img=raw.subarray(352);
- const specs=[[60,150,91,[9,6.4,4.8]],[140,110,92,[5.3,6.2,6.6]],[74,78,78,[4.5,3.7,3.2]],[127,160,73,[0,0,3.9]]];
- const visits=[0,42,84].map((day,vi)=>{
+ const specs=[[[60,150,91,[9,6.4,4.8,3.8,3.2]],[140,110,92,[5.3,6.2,6.6,7.4,8.2]],[74,78,78,[4.5,3.7,3.2,2.8,2.3]],[127,160,73,[0,0,3.9,4.6,5.8]]],
+ [[98,80,105,[10,8,6,4,2]],[62,121,80,[7,5,4,3,1.4]]],
+ [[143,113,107,[4,6,6.8,8,9]],[72,137,79,[0,3.5,4,5,6]],[95,62,82,[0,0,0,3,4.2]]]][caseID];
+ const visits=[0,42,84,126,168].map((day,vi)=>{
   const v={img,atlas:true,dims,spacing:[1,1,1],dv:1,day,gt:new Uint8Array(img.length),pred:null,lesions:[]};
   specs.forEach(([cx,cy,cz,rad],j)=>{
     const r=rad[vi];if(!r)return;
@@ -74,9 +78,9 @@ function phantom(raw){
   });
   Object.assign(v,voi(v,v.gt));return v
  });
- return {demo:true,visits}
+ return {demo:true,registered:true,caseID,visits}
 }
-function project(v,axis,pos,layer,opacity){
+function project(v,axis,pos,layer,opacity,ghost=null){
  const [a,b]=[[1,2],[0,2],[0,1]][axis],D=v.dims,step=[1,D[0],D[0]*D[1]],w=D[a],h=D[b],buf=new Uint8ClampedArray(w*h*4);
  const gt=['gt','both'].includes(layer),pr=['pred','both'].includes(layer)&&v.pred;
  function contour(m,t,x,y){return !x||!y||x===w-1||y===h-1||!m[t-step[a]]||!m[t+step[a]]||!m[t-step[b]]||!m[t+step[b]]}
@@ -87,39 +91,13 @@ function project(v,axis,pos,layer,opacity){
   const color=g&&p?[255,239,176]:g?[58,242,196]:p?[255,151,79]:null;
   const alpha=color?((g&&contour(v.gt,t,x,y)||p&&contour(v.pred,t,x,y))?Math.min(1,opacity*2.3):opacity):0;
   for(let c=0;c<3;c++)buf[j+c]=color?gray*(1-alpha)+alpha*color[c]:gray;
+  if(ghost&&((gt&&ghost.gt[t]&&contour(ghost.gt,t,x,y))||(pr&&ghost.pred[t]&&contour(ghost.pred,t,x,y)))){
+   buf[j]=211;buf[j+1]=168;buf[j+2]=255
+  }
   buf[j+3]=255
  }
  return {buf,w,h,a,b}
 }
-// Orthographic maximum intensity projection with a translucent surface and depth-independent masks.
-function mip(v,angle,layer,opacity,tilt=.24){
- const [w,h,d]=v.dims,[sx,sy,sz]=v.spacing,N=370,szm=Math.max(w*sx,h*sy,d*sz),scale=N*.88/szm;
- const raw=new Uint8Array(N*N),seg=new Uint8Array(N*N),depth=new Float32Array(N*N).fill(-1e5),buf=new Uint8ClampedArray(N*N*4);
- const ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt);
- const delta=Math.max(1,Math.floor(Math.cbrt(v.img.length/9000000)));
- const gt=['gt','both'].includes(layer),pr=['pred','both'].includes(layer)&&v.pred;
- for(let z=0;z<d;z++)for(let y=0;y<h;y++){
-   const base=(z*h+y)*w,Y=(y-h/2)*sy,Z=(z-d/2)*sz,skip=y%delta||z%delta;
-   for(let x=0;x<w;x++){
-     const t=base+x,g=v.img[t],m=(gt&&v.gt[t]?1:0)|(pr&&v.pred[t]?2:0);
-     if(!m&&(g<40||skip||x%delta))continue;
-     const X=(x-w/2)*sx,Q=X*sa+Y*ca,U=X*ca-Y*sa,V=Z*ct+Q*st,W=Z*st-Q*ct;
-     const u=Math.round(N/2+U*scale),r=Math.round(N/2-V*scale);
-     if(u<1||u>=N-1||r<1||r>=N-1)continue;
-     const n=r*N+u;
-     for(let index=0;index<4;index++){const k=n+(index&1)+(index>1?N:0);
-       if(g>raw[k])raw[k]=g;if(g>(v.atlas?140:85)&&W>depth[k])depth[k]=W;seg[k]|=m
-     }
-   }
- }
- for(let i=N;i<N*N-N;i++){
-  const z=depth[i],gx=depth[i+1]-depth[i-1],gy=depth[i+N]-depth[i-N];
-  const shade=z< -999?0:Math.max(0,(2-gx*.5-gy*.65)/Math.hypot(2,gx,gy));
-  const b=raw[i]*(.12+.27*shade+.12*Math.max(0,z/szm)),col=[[0,0,0],[72,239,195],[255,148,72],[255,230,156]][seg[i]],a=seg[i]?Math.min(1,opacity*2):0;
-  for(let c=0;c<3;c++)buf[4*i+c]=b*(.85+.085*c)*(1-a)+col[c]*a;buf[4*i+3]=255
- }
- return {buf,w:N,h:N}
-}
-return {unpack,phantom,parse,project,mip,components,voi}
+return {unpack,phantom,parse,project,components,voi}
 })();
 if(typeof module!=='undefined')module.exports=Engine;

@@ -11,5 +11,13 @@ for(const v of s.visits){
  for(const axis of [0,1,2]){
   const p=E.project(v,axis,[8,7,4],'both',.6);assert.equal(p.buf.length,p.w*p.h*4)
  }
- assert(E.mip(v,.25,'both',.6).buf.some((x,i)=>i%4===1&&x>160));
+ const scene=require('./web/scene.js');
+ const render=scene.render(v,.25,.42,200,'both',.65,null);
+ assert(render.buf.some((x,i)=>i%4===1&&x>160));
+ const p=render.cam.point(v.lesions[0].xyz);
+ assert(p.every(Number.isFinite));
+ const empty={...v,gt:new Uint8Array(v.gt.length)};
+ const ghost=E.project(empty,2,v.lesions[0].xyz,'gt',.6,v);
+ assert(ghost.buf.some((x,i)=>i%4===0&&x===211&&ghost.buf[i+1]===168&&ghost.buf[i+2]===255));
+ assert.notDeepEqual(scene.render(empty,.25,.42,200,'gt',.65,v).buf,scene.render(empty,.25,.42,200,'gt',.65,null).buf);
 }

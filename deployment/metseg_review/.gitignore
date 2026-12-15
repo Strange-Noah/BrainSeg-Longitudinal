@@ -7,3 +7,5 @@ __pycache__/
 *.bin
 private/
 space/
+turn.webp
+MetSeg_Review.html

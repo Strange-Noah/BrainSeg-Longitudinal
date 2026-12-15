@@ -29,6 +29,20 @@ class ReviewTests(unittest.TestCase):
         pack.pack(self.rows,self.out)
         self.assertNotIn(b'reference0',gzip.decompress(self.out.read_bytes()))
         subprocess.run(['node',str(HERE/'test_web.cjs'),str(self.out),'gt'],check=True)
+    def test_registered_grid(self):
+        self.rows[1]['t1c']=self.save('off',np.arange(self.raw.size,dtype=np.int16).reshape(self.raw.shape),(1,0,0))
+        self.rows[1]['gt']=self.save('off_gt',self.raw,(1,0,0))
+        with self.assertRaisesRegex(ValueError,'Registered grid mismatch'):
+            pack.pack(self.rows,self.out,registered=True)
+        pack.pack(self.rows,self.out)
+        self.assertIn(b'"registered":false',gzip.decompress(self.out.read_bytes()))
+    def test_five_visits(self):
+        for i in range(2,5):
+            path=self.save('five'+str(i),np.arange(self.raw.size,dtype=np.int16).reshape(self.raw.shape))
+            self.rows.append(dict(day=i*42,t1c=path,gt=self.rows[0]['gt']))
+        pack.pack(self.rows,self.out,registered=True)
+        subprocess.run(['node','-e', '''const s=require('./web/engine.js').parse(new Uint8Array(require('zlib').gunzipSync(require('fs').readFileSync(process.argv[1]))));
+if(!s.registered||s.visits.length!==5||s.visits[4].day!==168)process.exit(2)''',str(self.out)],cwd=HERE,check=True)
     def test_geometry(self):
         self.rows[1]['gt']=self.save('off',self.raw,(2,0,0))
         with self.assertRaisesRegex(ValueError,'Grid mismatch'):
