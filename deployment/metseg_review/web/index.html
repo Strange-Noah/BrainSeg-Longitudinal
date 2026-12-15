@@ -17,15 +17,16 @@
 <div class="workspace">
 <section class="viewer">
 <div class="toolbar">
-<button id="ghost" title="Overlay the current outline on the earlier scan">Ghost</button>
-<button id="plane" title="Show the active section in 3D">Slice plane</button>
+<button id="ghost" title="Overlay the later volume on the earlier scan">3D Ghost</button>
+<button id="plane" title="Show all three section frames in 3D">Planes</button>
+<button id="detail" title="Magnify around the crosshair">Detail</button>
 <button id="spin" title="Rotate both views automatically">Rotate</button><span id="rate" aria-live="polite"></span>
 <div class="fill"></div><button id="cross" class="tool" data-icon="cross" title="Toggle crosshair" aria-label="Toggle crosshair"></button><button id="sync" class="tool" data-icon="link" title="Link slices" aria-label="Link slices"></button><span class="rule"></span>
 <label class="choose"><select id="layer" aria-label="Segmentation layer"></select></label>
 </div>
 <div id="panes"></div>
 <div id="scrub"><span>Slice</span><button id="prev" aria-label="Previous slice">−</button><input id="slider" aria-label="Slice" type="range" min="1" max="189" value="92"><button id="next" aria-label="Next slice">+</button><span class="mono" id="position"></span></div>
-<div class="bottom"><div id="legend"></div><div class="fill"></div><label id="opacityLabel">Opacity <input type="range" min="0" max="100" value="66" id="opacity"><span id="pct">48%</span></label></div>
+<div class="bottom"><div id="legend"></div><div class="fill"></div><label>Brain <input aria-label="Brain opacity" type="range" min="0" max="100" value="68" id="brain"></label><label id="ghostLevel">Ghost <input aria-label="Ghost opacity" type="range" min="0" max="100" value="76" id="ghostAlpha"></label><label id="opacityLabel">Mask <input type="range" min="0" max="100" value="76" id="opacity"><span id="pct">48%</span></label></div>
 </section>
 <aside>
 <section class="summary"><div class="sectionTitle"><h2 id="volTitle">Total ET volume</h2><button class="mini" id="clear" hidden>Show total</button></div>

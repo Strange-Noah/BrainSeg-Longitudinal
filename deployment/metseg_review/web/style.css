@@ -34,3 +34,13 @@ footer{padding:10px 1px}.entry .swatch{background:#54dfbf}.summary{position:rela
 @media(max-width:960px){.workspace{display:flex;flex-direction:column}.viewer{min-height:580px}aside{display:grid;grid-template-columns:1fr 1fr}.summary{border-right:1px solid var(--border);border-bottom:none}.context{gap:8px}.case>div{flex-direction:column;align-items:flex-start;gap:3px}.options{gap:5px}.case #study{height:31px;font-size:13px}.case #synthetic{padding:1px 4px;font-size:11px}}
 @media(max-width:725px){header{gap:7px;padding:0 10px}.brand{font-size:20px}.subtitle,header .rule,.toolbar .rule{display:none}#source{font-size:0;padding:0;width:32px;gap:0}.context{flex-wrap:wrap;padding:10px 1px 7px}.timeline{order:3;flex-basis:100%}.case>div{flex-direction:row;align-items:center;gap:8px}.toolbar,.bottom,footer,#legend{flex-wrap:wrap}.toolbar .fill{display:none}.toolbar{padding:8px}.bottom{padding:9px}.viewer{min-height:0}#panes{grid-template-columns:1fr}.pane{grid-template-rows:auto 220px clamp(125px,34vw,188px)}.hint{display:block}.stage .hint,.stage .depth{font-size:10px}#scrub{gap:7px;padding:0 8px}#scrub>span:first-child{min-width:0}.timeline button{min-width:62px}.timeline button:before{width:7px;height:7px}.timeline b{font-size:12px}.timeline small{font-size:10px}.timeline button{padding:2px}aside{display:block}.summary{border:0;border-bottom:1px solid var(--border)}.connector{min-width:3px}#rate{font-size:10px}.toolbar button:not(.tool){padding:0 8px}}
 .stage{contain:strict;isolation:isolate}.stage canvas{will-change:transform;transform:translate3d(0,0,0)}
+
+.cut div:before{content:"";display:inline-block;height:7px;width:7px;border-radius:50%;background:var(--guide);margin-right:6px}
+.cut div{justify-content:start}.cut div span{margin-left:auto}.cut.active div{color:var(--guide);background:#19222b}
+#brain,#ghostAlpha,#opacity{width:clamp(44px,5.2vw,90px)}
+#ghostAlpha{background:linear-gradient(to right,#cfabff var(--pos),#35424c var(--pos))}
+#ghostAlpha::-webkit-slider-thumb{background:#d4aaff;border-color:#eddcff}
+.bottom label{gap:7px}.bottom{gap:15px;flex-wrap:wrap;padding-block:6px}
+#ghost:before{border-style:solid;background:radial-gradient(circle at 30% 25%,#f1ceff,#a254f285 70%)}
+.toolbar{flex-wrap:wrap}
+@media(max-width:1150px){.bottom{gap:8px}#legend{flex-wrap:wrap;gap:8px}.toolbar button:not(.tool){padding:0 7px}}

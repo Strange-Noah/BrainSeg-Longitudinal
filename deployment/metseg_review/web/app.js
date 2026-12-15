@@ -42,7 +42,7 @@ function reset(){
  stopSpin();axis=2;chosen=null;cross=true;focus=1;linked=ghost=study.registered;showPlane=true;angle=.59;tilt=.39;
  coords=visits.map(v=>v.lesions[0]?.xyz.slice()||center(v));
  if(linked)coords[first]=coords[last].slice();
- $('opacity').value=66;$('layer').value='gt';refresh()
+ detail=false;$('brain').value=68;$('ghostAlpha').value=76;$('opacity').value=76;$('layer').value='gt';refresh()
 }
 function switchPair(i){
  selected=i;last=Math.max(1,i);first=last-1;chosen=null;focus=1;
@@ -92,9 +92,12 @@ function controls(){
  const l=$('layer').value;
  $('sync').disabled=!study.registered;$('sync').title=study.registered?'Link both crosshairs':'Registration required';
  $('ghost').disabled=!study.registered||l==='none';
- $('ghost').title=study.registered?'Later mask on the previous scan':'Registration required';
+ $('ghost').title=study.registered?'3D volume of the later mask inside the previous scan':'Registration required';
  for(const [b,on] of [['ghost',ghost&&!$('ghost').disabled],['cross',cross],['sync',linked],['plane',showPlane],['spin',spin]])setActive($(b),on);
  $('legend').innerHTML=l==='none'?'Image only':(l==='pred'?'':'<span class="legendItem"><i class="swatch"></i>GT · ET</span>')+(['both','pred'].includes(l)?'<span class="legendItem"><i class="swatch" style="background:#ff974f"></i>MetSeg</span>':'')+(l==='both'?'<span class="legendItem"><i class="swatch" style="background:#ffefb0"></i>Overlap</span>':'')+(ghost?'<span class="legendItem"><i class="swatch" style="background:#d4a7ff"></i>D'+visits[last].day+' ghost</span>':'');
+ setActive($('detail'),detail);
+ $('ghostLevel').hidden=!ghost||$('ghost').disabled;
+ range($('brain'));range($('ghostAlpha'));
  $('opacityLabel').hidden=l==='none';$('clear').hidden=chosen===null||!study.demo;
 }
 const later=k=>!k&&ghost&&study.registered&&$('layer').value!=='none'?visits[last]:null;
@@ -121,7 +124,7 @@ function paint(){
   pane.querySelector('.vol').textContent=l==='both'?'Dice '+(v.dice?.toFixed(3)??'—'):dec(volume(v))+' mL';
   pane.querySelectorAll('.cut').forEach((el,j)=>{
    const ax=planeOrder[j],c=el.querySelector('canvas'),[g,W,H]=ctx(c);
-   el.classList.toggle('active',ax===axis&&(linked||focus===k));el.querySelector('span').textContent=p[ax]+1;
+   el.style.setProperty('--guide',planeColors[ax]);el.classList.toggle('active',ax===axis&&(linked||focus===k));el.querySelector('span').textContent=p[ax]+1;
    const key=[p[ax],l,$('opacity').value,!!later(k)].join('/');
    if(key!==c.key){c.key=key;c.data=Engine.project(v,ax,p,l,+$('opacity').value/100,later(k));raster(c,c.data.w,c.data.h,c.data.buf)}
    const {w,h,a,b}=c.data,sx=v.spacing[a],sy=v.spacing[b],scale=Math.min(W/(w*sx),H/(h*sy))*(v.atlas?1.15:1);
@@ -129,8 +132,8 @@ function paint(){
    g.drawImage(c.tmp,x,y,iw,ih);c.box={x,y,iw,ih,a,b,w,h};
    const X=x+(p[a]+.5)*iw/w,Y=y+(h-p[b]-.5)*ih/h;
    if(cross){
-    g.strokeStyle='rgba(110,244,217,.72)';g.lineWidth=.9;g.beginPath();
-    for(const [u,t,r,m] of [[X,3,X,Y-9],[X,Y+9,X,H-3],[3,Y,X-9,Y],[X+9,Y,W-3,Y]]){g.moveTo(u,t);g.lineTo(r,m)}g.stroke()
+    g.lineWidth=.9;g.beginPath();
+    for(const [u,t,r,m] of [[X,3,X,Y-9],[X,Y+9,X,H-3],[3,Y,X-9,Y],[X+9,Y,W-3,Y]]){g.beginPath();g.strokeStyle=planeColors[u===r?a:b]+'c9';g.moveTo(u,t);g.lineTo(r,m);g.stroke()}
    }
    g.fillStyle='#b6c7d6';g.font='10px monospace';g.fillText(ax?'L':'P',4,12);g.fillText(ax?'R':'A',W-11,12)
   });
@@ -162,98 +165,83 @@ sheet.onload=async()=>{
  }catch{/* The original sheet remains a fallback. */}
 };
 sheet.src=window.TURN64?'data:image/webp;base64,'+window.TURN64:'turn.webp';
-function spinMasks(g,v,late,point,size,opacity,span){
- const ordered=v.lesions.map(f=>[f,point(f.xyz)]).sort((a,b)=>a[1][2]-b[1][2]);
- function paint(f,[x,y,z],outline){
-  // Equivalent-volume circular markers only during motion. The paused view uses actual mask surfaces.
-  const r=Math.max(1.4,Math.cbrt(f.volume*238.73)*size/span/(1-z/(span*3)));
-  g.beginPath();g.arc(x,y,r,0,Math.PI*2);
-  if(outline){
-   g.fillStyle='#daacff42';g.fill();g.strokeStyle='#d9a6ff';g.lineWidth=1.6;g.stroke();
-  }else{
-   const grad=g.createRadialGradient(x-r*.4,y-r*.4,r*.1,x,y,r);
-   grad.addColorStop(0,'#b7ffdf');grad.addColorStop(.45,'#41efbf');grad.addColorStop(1,'#148277');
-   g.globalAlpha=Math.max(0,Math.min(1,opacity*1.72))*(.84+z/span*.4);g.fillStyle=grad;g.fill();g.globalAlpha=1
-  }
- }
- for(const [f,xy] of ordered)paint(f,xy,false);
- if(late)for(const f of late.lesions)paint(f,point(f.xyz),true)
-}
-function depthScale(g,items,W,H,span){
- if(W<290||H<162)return;
- const h=Math.min(H-85,154),top=(H-h)/2,bottom=top+h,X=W-21;
- g.font='10px Arial';g.textAlign='center';g.fillStyle='#abbfce';
- g.fillText('Near',X,top-9);g.fillText('Far',X,bottom+15);
- const grad=g.createLinearGradient(X,top,X,bottom);
- grad.addColorStop(0,'#bbe9fa');grad.addColorStop(1,'#293747');
- g.fillStyle=grad;g.fillRect(X-1,top,2,h);
- let right=top-14;
- for(const [id,z,color] of items.sort((a,b)=>b[1]-a[1])){
-  const y=top+h*Math.max(0,Math.min(1,.5-z/span)),labelY=Math.max(right+13,y);
-  right=labelY;
-  g.beginPath();g.moveTo(X,y);g.lineTo(X-9,labelY);g.strokeStyle=color;g.stroke();
-  g.fillStyle=color;g.beginPath();g.arc(X,y,2.6,0,2*Math.PI);g.fill();
-  g.font='bold 11px Arial';g.fillText(id,X-16,labelY+4)
- }
-}
-
+const planeColors=['#65acff','#55d699','#efb753'];
+let detail=false;
 function paint3D(){
- const rotating=!!(spin||drag),fast=rotating&&study.demo&&sheet.naturalWidth===3600&&Math.abs(tilt-.39)<.045;
- const index=(Math.round(angle*90/Math.PI)%180+180)%180;
-
- const l=$('layer').value,opacity=+$('opacity').value/100;
+ const moving=!!(spin||drag),fast=moving&&study.demo&&sheet.naturalWidth===3600&&Math.abs(tilt-.39)<.045;
+ const index=(Math.round(angle*90/Math.PI)%180+180)%180,yaw=fast?index*Math.PI/90:angle,pitch=fast?.39:tilt;
+ const l=$('layer').value,opacity=+$('opacity').value/100,brain=+$('brain').value/100;
+ const alpha=+$('ghostAlpha').value/100;
  ids().forEach((vi,k)=>{
   const pane=$('pane'+k),c=pane.querySelector('canvas'),v=visits[vi],p=coords[vi];
-  const [g,W,H]=ctx(c),N=spin||drag?214:Math.max(300,Math.min(500,Math.round(H*1.3)));
-  const key=[angle,tilt,N,l,opacity,!!later(k)].join('/');
-  if(fast){c.cam=Scene.view(v,index*Math.PI/90,.39,N);c.key=null}
-  else if(c.key!==key){const data=Scene.render(v,angle,tilt,N,l,opacity,later(k));c.cam=data.cam;c.key=key;raster(c,N,N,data.buf)}
-  const size=Math.min(W*.90,H)*.99,sc=size/N,dx=(W-size)/2,dy=(H-size)/2;
-  if(fast&&tiles[index])g.drawImage(tiles[index],dx,dy,size,size);
-  else if(fast)g.drawImage(sheet,index%12*300,Math.floor(index/12)*300,300,300,dx,dy,size,size);
-  else g.drawImage(c.tmp,dx,dy,size,size);
-  const point=t=>{const [x,y,z]=c.cam.point(t);return [dx+x*sc,dy+y*sc,z]};
-  if(fast&&l!=='none')spinMasks(g,v,later(k),point,size,opacity,c.cam.span);
-  const line=(P,Q,color,width=1)=>{g.lineWidth=width;g.strokeStyle=color;g.beginPath();g.moveTo(...P.slice(0,2));g.lineTo(...Q.slice(0,2));g.stroke()};
+  const [g,W,H]=ctx(c);
+  const N=moving?168:Math.min(440,Math.max(276,Math.round(H*.95)));
+  const cam=Scene.view(v,yaw,pitch,N),key=[yaw,pitch,N].join('/'),mid=cam.point(p);
+  const size=Math.min(W,H)*(detail?2.75:1.02),sc=size/N;
+  const dx=(W-size)/2+(detail?(N/2-mid[0])*sc:0),dy=(H-size)/2+(detail?(N/2-mid[1])*sc:0);
+  const point=t=>{const [x,y,z]=cam.point(t);return [dx+x*sc,dy+y*sc,z]};
+  const line=(P,Q,color,width=1)=>{g.lineWidth=width;g.strokeStyle=color;g.beginPath();g.moveTo(P[0],P[1]);g.lineTo(Q[0],Q[1]);g.stroke()};
   const dot=(x,y,r,color,fill=false)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);if(fill){g.fillStyle=color;g.fill()}else{g.strokeStyle=color;g.lineWidth=1;g.stroke()}};
-  const [a,b]=[[1,2],[0,2],[0,1]][axis],hit=point(p);
-  if(showPlane){
-   const corner=(f,h)=>{let t=p.slice();t[a]=f*(v.dims[a]-1);t[b]=h*(v.dims[b]-1);return point(t)};
-   const lo=v.atlas?.09:.02,hi=1-lo;
-   const poly=[corner(lo,lo),corner(hi,lo),corner(hi,hi),corner(lo,hi)];
-   g.beginPath();poly.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.closePath();
-   g.fillStyle='#71bafa12';g.fill();g.strokeStyle='#88ceff80';g.lineWidth=.9;g.stroke();
-   for(const i of [a,b]){const q=p.slice(),r=p.slice();q[i]=lo*(v.dims[i]-1);r[i]=hi*(v.dims[i]-1);line(point(q),point(r),'#a1dafc55')}
+  if(brain){
+   g.globalAlpha=brain;
+   if(fast&&tiles[index])g.drawImage(tiles[index],dx,dy,size,size);
+   else if(fast)g.drawImage(sheet,index%12*300,Math.floor(index/12)*300,300,300,dx,dy,size,size);
+   else {
+    if(c.key!==key){raster(c,N,N,Scene.anatomy(v,cam,key));c.key=key}
+    g.drawImage(c.tmp,dx,dy,size,size)
+   }
+   g.globalAlpha=1
+  }
+  const hit=point(p);
+  const lo=v.atlas?[24,26,0]:[0,0,0],hi=v.atlas?[172,208,158]:v.dims.map(n=>n-1);
+  // Intersecting rectangular frames and guide lines match the summer review convention.
+  for(let a=0;a<3;a++){
+   const b=(a+1)%3,d=(a+2)%3,col=planeColors[a];
+   const edge=(i,j)=>{const q=p.slice();q[b]=i[b];q[d]=j[d];return point(q)};
+   if(showPlane){
+    const pts=[edge(lo,lo),edge(hi,lo),edge(hi,hi),edge(lo,hi)];
+    g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();
+    g.strokeStyle=col+(a===axis?'d4':'83');g.lineWidth=a===axis?1.25:.85;g.stroke()
+   }
+   if(cross){
+    const q=p.slice(),t=p.slice();q[a]=Math.min(lo[a],p[a]);t[a]=Math.max(hi[a],p[a]);
+    line(point(q),point(t),col+'df',1.35)
+   }
+  }
+  if(l!=='none'){
+   const res=detail?(moving?300:840):(moving?254:Math.min(620,Math.max(380,Math.round(H*1.45))));
+   const maskKey=[key,l,res,opacity,!!later(k),alpha].join('/');
+   if(c.maskKey!==maskKey){
+    const cam2=Scene.view(v,yaw,pitch,res);
+    const buf=Scene.layers(v,cam2,l,opacity,later(k),alpha);
+    if(!c.masks)c.masks={};
+    raster(c.masks,res,res,buf);c.maskKey=maskKey
+   }
+   g.drawImage(c.masks.tmp,dx,dy,size,size)
   }
   if(cross){
-   let base=p.slice();base[2]=0;const foot=point(base);
-   g.setLineDash([2,3]);line(hit,foot,'#e8f6ffc9');g.setLineDash([]);dot(...foot.slice(0,2),3,'#e2eefb');
-   dot(hit[0],hit[1],Math.max(10,sc*N*.058),'#e1fffaad');
-   dot(hit[0],hit[1],1.6,'white',true)
+   dot(hit[0],hit[1],2,'#ffffffed',true);
+   dot(hit[0],hit[1],3,'#10263299')
   }
   c.hits=[];
   if(study.demo&&l!=='none'){
    const entries=[...v.lesions,...(later(k)?.lesions||[]).filter(f=>!posOf(v,f.id))];
-   const depths=[];
    for(const f of entries){
-    const [x,y,z]=point(f.xyz);c.hits.push([x,y,f.id]);
-    const shade=posOf(v,f.id)?'#85f9dc':'#dfbaff',r=Math.cbrt(f.volume*238.73)*size/c.cam.span;
-    depths.push([f.id,z,shade]);
-    const xx=x+(x>W/2?1:-1)*(r+19),yy=y-r-12;
-    line([x,y-2],[xx,yy],shade+'a0');dot(xx,yy,8,'#0a151f',true);dot(xx,yy,8,chosen===f.id?'#fff':shade);
-    g.fillStyle=shade;g.font='bold 10px Arial';g.textAlign='center';g.fillText(f.id,xx,yy+3.5)
+    const [x,y]=point(f.xyz);c.hits.push([x,y,f.id]);
+    const shade=posOf(v,f.id)?'#95fbe3':'#ecceff',r=Math.cbrt(f.volume*238.73)*size/cam.span;
+    const sign=x>W/2?1:-1,xx=x+sign*(r+17),yy=y-r-10;
+    line([x+sign*.8*r,y-.65*r],[xx,yy],shade+'ae');dot(xx,yy,8,'#08151c',true);dot(xx,yy,8,chosen===f.id?'#fff':shade);
+    g.fillStyle=shade;g.font='bold 10px Arial';g.textAlign='center';g.fillText(f.id,xx,yy+3.5);
+    c.hits.push([xx,yy,f.id])
    }
-   depthScale(g,depths,W,H,c.cam.span)
   }
-  // Direction triad rotates with the physical axes.
-  const org=[34,37],O=point(center(v));
+  const org=[33,35],O=point(center(v));
   for(let j=0;j<3;j++){
-   const q=center(v);q[j]+=17/v.spacing[j];const t=point(q),X=(t[0]-O[0])*c.cam.span/size,Y=(t[1]-O[1])*c.cam.span/size;
-   const col=['#fcad97','#80e5c1','#89baff'][j];line(org,[org[0]+X,org[1]+Y],col,1.4);
-   g.fillStyle=col;g.font='10px Arial';g.textAlign='center';g.fillText('RAS'[j],org[0]+1.4*X,org[1]+1.4*Y+3)
+   const q=center(v);q[j]+=16/v.spacing[j];const t=point(q),X=(t[0]-O[0])*cam.span/size,Y=(t[1]-O[1])*cam.span/size;
+   const col=planeColors[j];line(org,[org[0]+X,org[1]+Y],col,1.5);
+   g.fillStyle=col;g.font='11px Arial';g.textAlign='center';g.fillText('RAS'[j],org[0]+1.5*X,org[1]+1.5*Y+3)
   }
-  if(!study.demo&&cross)depthScale(g,[['+',hit[2],'#ffedbb']],W,H,c.cam.span);
-  const info=fast?'Volume markers':axes[axis]+' · '+(p[axis]+1)+' / '+v.dims[axis];
+  const info=detail?'Detail · 2.7×':axes[axis]+' · '+(p[axis]+1)+' / '+v.dims[axis];
   if(pane.querySelector('.depth').textContent!==info)pane.querySelector('.depth').textContent=info
  })
 }
@@ -347,7 +335,7 @@ async function measure(){
 function modal(title,body){$('modalTitle').textContent=title;$('body').innerHTML=body;$('modal').showModal()}
 $('source').onclick=()=>{modal('Study details',
  (study.demo?'<p><b>Synthetic case.</b> Five visits share the same MNI152 T1-weighted average brain. Lesion masks and visit intervals are simulated. No model was run on this atlas.</p>':'<p><b>Local case.</b> This tab reads your prepared study in memory. Slice linking is available only for a declared, checked registration. No longitudinal lesion identities are inferred.</p>')+
- '<p><b>GT</b> shows enhancing tissue (ET), corresponding to raw label 3. Volumes use the full mask in physical units. Percent change is relative to the earlier visit. The chart uses visit order.</p><p>Scroll to move through slices, click an image to set the crosshair or drag in 3D to rotate the projection. The translucent anatomy is an intensity surface, not a cortical segmentation. Lesions use a separate depth buffer. Near and Far indicate camera-relative depth of simulated lesion centers, or the local crosshair (+). During fixed-angle playback the numbered markers represent equivalent volumes. Pause to inspect actual mask contours. The dotted line locates the crosshair relative to the volume base. The violet outline on the left shows the later mask. Slice views are authoritative.</p>'+
+ '<p><b>GT</b> shows enhancing tissue (ET), corresponding to raw label 3. Volumes use the full mask in physical units. Percent change is relative to the earlier visit. The chart uses visit order.</p><p>Scroll to move through slices, click an image to set the crosshair or drag in 3D to rotate the projection. The gray volume integrates MRI intensity along each viewing ray. The blue, green and gold frames correspond to sagittal, coronal and axial sections. Use Detail to magnify the crosshair. The violet 3D ghost in the previous scan is the later mask at its registered location. On 2D sections its contour is violet. In GT + MetSeg mode the ghost combines the two later masks. Shading and transparency assist orientation. Read boundaries and overlap on the sections.</p>'+
  '<p><b>MetSeg</b> is available when both selected visits include a precomputed prediction. No image is sent to an inference service.</p><small>MNI ICBM 152 nonlinear symmetric 2009a · T1 atlas via Nilearn. Copyright (C) 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. <a target="_blank" rel="noopener noreferrer" href="https://www.bic.mni.mcgill.ca/ServicesAtlases/ICBM152NLin2009">Source and license</a></small><button id="measure">Check playback</button>');$('measure').onclick=()=>{$('modal').close();measure()}};
 $('close').onclick=()=>$('modal').close();
 $('open').onclick=()=>{
@@ -370,6 +358,8 @@ $('layer').onchange=()=>{chosen=null;controls();summary();draw()};
 $('clear').onclick=()=>selectLesion(chosen);
 $('spin').onclick=()=>{if(spin)stopSpin();else{if(study.demo)tilt=.39;spin=true;$('spin').textContent='Pause';controls()}turnFrame()};
 $('plane').onclick=()=>{showPlane=!showPlane;controls();turnFrame()};
+$('detail').onclick=()=>{detail=!detail;controls();turnFrame()};
+for(const id of ['brain','ghostAlpha'])$(id).oninput=()=>{range($(id));turnFrame()};
 $('ghost').onclick=()=>{ghost=!ghost;controls();draw()};
 new ResizeObserver(()=>{if(visits){summary();draw()}}).observe($('panes'));
 async function boot(){
