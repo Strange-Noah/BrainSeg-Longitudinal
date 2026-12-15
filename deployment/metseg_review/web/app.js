@@ -165,6 +165,31 @@ sheet.onload=async()=>{
  }catch{/* The original sheet remains a fallback. */}
 };
 sheet.src=window.TURN64?'data:image/webp;base64,'+window.TURN64:'turn.webp';
+// Exact default-volume previews. Non-default poses, opacities and private studies render on demand.
+let movie=null;
+async function loadMovie(){
+ try{
+  const file=window.GHOST64?new Blob([Uint8Array.from(atob(window.GHOST64),c=>c.charCodeAt(0))]):await (await fetch('ghost.bin')).blob();
+  const data=await Engine.unpack(file),view=new DataView(data.buffer,data.byteOffset,data.length);
+  const frames=[];let off=0;
+  for(let j=0;j<4860;j++){
+   const n=view.getUint32(off,true);off+=4;
+   if(n>224*224*7||off+n>data.length)return;
+   frames.push(data.subarray(off,off+n));off+=n
+  }
+  if(off===data.length)movie=frames
+ }catch{/* Continue with the mask volume integrator. */}
+}
+function playbackFrame(caseID,vi,index,overlay){
+ const data=movie[(caseID*9+vi+(overlay?5:0))*180+index];
+ const pixels=new Uint8ClampedArray(224*224*4);
+ for(let i=0;i<data.length;){
+  const x=data[i++],y=data[i++],n=data[i++];
+  if(!n||x+n>224||y>=224||i+n*4>data.length)return null;
+  pixels.set(data.subarray(i,i+4*n),4*(x+y*224));i+=4*n
+ }
+ return pixels
+}
 const planeColors=['#65acff','#55d699','#efb753'];
 let detail=false;
 function paint3D(){
@@ -209,11 +234,12 @@ function paint3D(){
    }
   }
   if(l!=='none'){
-   const res=detail?(moving?300:840):(moving?254:Math.min(620,Math.max(380,Math.round(H*1.45))));
+   const baked=fast&&movie&&opacity===.76&&(!later(k)||alpha===.76);
+   const res=baked?224:detail?(moving?300:840):(moving?254:Math.min(620,Math.max(380,Math.round(H*1.45))));
    const maskKey=[key,l,res,opacity,!!later(k),alpha].join('/');
    if(c.maskKey!==maskKey){
     const cam2=Scene.view(v,yaw,pitch,res);
-    const buf=Scene.layers(v,cam2,l,opacity,later(k),alpha);
+    const buf=(baked&&playbackFrame(study.caseID,vi,index,!!later(k)))||Scene.layers(v,cam2,l,opacity,later(k),alpha);
     if(!c.masks)c.masks={};
     raster(c.masks,res,res,buf);c.maskKey=maskKey
    }
@@ -365,7 +391,7 @@ new ResizeObserver(()=>{if(visits){summary();draw()}}).observe($('panes'));
 async function boot(){
  try{
   const packed=window.ATLAS64?new Blob([Uint8Array.from(atob(window.ATLAS64),c=>c.charCodeAt(0))]):await (await fetch('atlas.bin')).blob();
-  template=await Engine.unpack(packed);
+  template=await Engine.unpack(packed);loadMovie();
   if(window.LOCAL_CASES?.length){
    local=window.LOCAL_CASES.map(x=>new Blob([Uint8Array.from(atob(x),c=>c.charCodeAt(0))]));
    delete window.LOCAL_CASES;
