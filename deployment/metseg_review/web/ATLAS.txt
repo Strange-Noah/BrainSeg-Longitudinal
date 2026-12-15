@@ -1,0 +1,9 @@
+MNI ICBM 152 nonlinear symmetric 2009a, 1 mm, T1-weighted population template.
+Copyright (C) 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University.
+Distributed under the terms at https://www.bic.mni.mcgill.ca/ServicesAtlases/ICBM152NLin2009
+Provided as is, without warranty. This is a research visualization.
+Fonov et al., NeuroImage 47 (Suppl 1), S102, 2009. doi:10.1016/S1053-8119(09)70884-5
+Nilearn converted atlas file, unchanged gzip content. Source:
+https://github.com/nilearn/nilearn/blob/a5fa8b96e3765dccd2a20005aead0c4229fa7653/nilearn/datasets/data/mni_icbm152_t1_tal_nlin_sym_09a_converted.nii.gz
+SHA256 421a10e872fd6cadae7f61d358dffbcc1795a497d61ee76c5dda2503e1a1e9e6
+Visit intervals and ET masks were created for the demonstration.

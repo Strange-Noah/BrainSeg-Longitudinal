@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>MetSeg · Longitudinal review</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+<div class="brand"><span class="logo"><i></i><i></i><i></i></span>MetSeg</div><span class="rule"></span><span class="subtitle">Longitudinal review</span>
+<div class="fill"></div>
+<button id="source" class="plain" title="Study details" data-icon="info">Study details</button>
+<button id="open" class="primary" data-icon="folder">Open study</button>
+</header>
+<main>
+<section class="context">
+<div class="case"><span class="kicker">STUDY</span><div><strong id="study">Demo 01</strong><span id="synthetic">Synthetic GT</span></div></div>
+<div class="timeline" id="timeline" aria-label="Visit timeline"></div>
+<div class="options"><button id="reset" data-icon="reset" title="Reset view" aria-label="Reset view"></button><button id="full" data-icon="full" title="Full screen" aria-label="Full screen"></button></div>
+</section>
+<div class="workspace">
+<section class="viewer">
+<div class="toolbar">
+<div class="group" id="planes" aria-label="View"><button data-plane="2">Axial</button><button data-plane="1">Coronal</button><button data-plane="0">Sagittal</button><button data-plane="3" data-icon="box">3D</button></div>
+<div class="fill"></div><button id="cross" class="tool" data-icon="cross" title="Toggle crosshair" aria-label="Toggle crosshair"></button><button id="sync" class="tool" data-icon="link" title="Link slices" aria-label="Link slices"></button><span class="rule"></span>
+<label class="choose"><select id="layer" aria-label="Segmentation layer"></select></label>
+</div>
+<div id="panes"></div>
+<div id="scrub"><span>Slice</span><button id="prev" aria-label="Previous slice">−</button><input id="slider" aria-label="Slice" type="range" min="1" max="189" value="92"><button id="next" aria-label="Next slice">+</button><span class="mono" id="position"></span></div>
+<div class="bottom"><div id="legend"></div><div class="fill"></div><label id="opacityLabel">Opacity <input type="range" min="0" max="100" value="48" id="opacity"><span id="pct">48%</span></label></div>
+</section>
+<aside>
+<section class="summary"><div class="sectionTitle"><h2 id="volTitle">Total ET volume</h2><button class="mini" id="clear" hidden>Show total</button></div>
+<div class="measure"><strong id="total">—</strong><span>mL</span><span id="change"></span></div>
+<div id="compareText" class="muted"></div>
+<canvas id="trend" aria-label="Volume by visit" role="img"></canvas>
+</section>
+<section class="lesions"><div class="sectionTitle"><h2 id="listTitle">Lesions</h2><span id="count"></span></div>
+<div id="table"></div><div id="footnote"></div></section>
+</aside>
+</div>
+<footer><span id="origin">MNI152 T1 atlas · Simulated lesions</span><span>Research demo only · Not for clinical use</span></footer>
+</main>
+<dialog id="modal"><div class="modalhead"><h2 id="modalTitle"></h2><button id="close" aria-label="Close">×</button></div><div id="body"></div></dialog>
+<div id="loading" role="status">Loading reference volume…</div>
+<script src="engine.js"></script><script src="app.js"></script>
+</body></html>
