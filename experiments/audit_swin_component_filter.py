@@ -79,8 +79,11 @@ def main():
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--predictions", type=Path, required=True,
-                        help="Validation directory containing visits/<exam_id>/")
+                        help="Partition prediction directory containing visits/<exam_id>/")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--partition", choices=("validation", "test"),
+                        default="validation",
+                        help="Frozen partition to evaluate; use test only after model/threshold selection")
     parser.add_argument("--probability-threshold", type=float, default=0.5)
     parser.add_argument("--min-component-mm3", type=float, default=0.25)
     args = parser.parse_args()
@@ -94,10 +97,10 @@ def main():
 
     dataset = BMETSDataset(
         args.manifest, Path("protocol/v1/patients.csv"),
-        args.cache / "raw", "validation",
+        args.cache / "raw", args.partition,
     )
     if not dataset.visits:
-        raise RuntimeError("No validation visits found")
+        raise RuntimeError(f"No {args.partition} visits found")
 
     args.output.mkdir(parents=True)
     lesion_rows, component_rows = [], []
@@ -238,7 +241,7 @@ def main():
     save_csv(args.output / "prediction_component_audit.csv", component_rows, component_fields)
 
     report = {
-        "partition": "validation",
+        "partition": args.partition,
         "visit_count": len(dataset.visits),
         "patient_count": len({v["patient_id"] for v in dataset.visits}),
         "probability_threshold": args.probability_threshold,

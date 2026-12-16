@@ -10,10 +10,11 @@ This is the consolidated project README. It combines setup, experiment commands,
 - **Primary target:** enhancing tissue (original UCSD label 3). Optional secondary target: tumor core (labels 1 and 3).
 - **Inputs:** T1, T1c, T2, FLAIR in that order. Visits are modeled independently.
 - **Current validation finding:** label-guided hard-negative training lowered raw false positives from 97.89 to 20.97 per scan versus local-crop p05, while sensitivity decreased from 0.4644 to 0.4281. The joint threshold/component sweep found no configuration with zero false positives on all 159 visits.
-- **Operating-point finding:** hard-negative threshold 0.20 with a 0.25 mm³ component cutoff gave Dice 0.3024, sensitivity 0.4485, and 23.24 false positives per scan. This is a validation candidate only; no test results are available.
-- **Test:** the test partition has not been used for model or threshold selection. Run it once after validation-based choices are frozen.
+- **Validation operating point:** threshold 0.20 plus a 0.25 mm³ minimum component volume gave Dice 0.3024, sensitivity 0.4485, and 23.24 false positives per scan. At 0.20 plus 0.50 mm³, Dice was 0.3026, sensitivity 0.4452, and FP/scan 19.84. These are validation results, not universal settings.
+- **Held-out test evaluation:** hard-negative v1 at threshold 0.20 and minimum component volume 0.50 mm³ was evaluated on 45 test patients and 160 visits. Patient-macro Dice was 0.3507, lesion sensitivity 0.4302, FP/scan 23.29, HD95 61.82 mm, and absolute volume error 2,206.64 mm³. Treat this as the recorded test result; do not tune from it.
+- **Additional run:** hard-negative fraction 0.75 training completed 21 epochs, but its full validation inference has no complete metrics report yet. It is not comparable to the completed cohort results until validation finishes.
 
-All scores below are patient-macro means on 45 validation patients and 159 visits. Visit metrics are averaged within patient first, then across patients. Higher Dice/sensitivity and lower HD95/FP/volume error are preferred.
+Unless noted otherwise, full-validation scores below are patient-macro means on 45 validation patients and 159 visits. Visit metrics are averaged within patient first, then across patients. Full-test scores are separately identified. Higher Dice/sensitivity and lower HD95/FP/volume error are preferred.
 
 ## Repository layout
 
@@ -221,7 +222,7 @@ python -m experiments.run_swin_partition `
   --output $validationOutput
 ~~~
 
-After freezing checkpoint and settings from validation, evaluate test once into a new folder:
+The command below documents the test-evaluation workflow. The hard-negative v1 test evaluation has already been completed and is summarized in the results section; do not rerun it to tune settings:
 
 ~~~powershell
 python -m experiments.run_swin_partition `
@@ -324,15 +325,7 @@ All rows use 45 patients and 159 visits. The initial baseline selected from 12 v
 
 ### 3D Slicer review
 
-Three representative local-crop p05 cases were loaded with T1c, label-3 reference, prediction, and probability map. Prediction clones were split into islands and component statistics were exported.
-
-| Visit | Slicer islands | One-voxel islands | Islands <27 mm³ | Evaluator context |
-| --- | ---: | ---: | ---: | --- |
-| BMETS0088_04 | 245 | 213 (87%) | 240 (98%) | Empty reference; 240 false positives |
-| BMETS0243_01 | 266 | 205 (77%) | 249 (94%) | 9/69 lesions matched; 253 false positives |
-| BMETS0281_01 | 270 | 221 (82%) | 254 (94%) | 2/3 lesions matched; 259 false positives |
-
-These examples show many tiny predicted islands but cannot describe all validation visits. Slicer and the evaluator use different connectivity conventions. Use shared evaluator metrics for benchmark results. Classify visual candidates as isolated specks, coherent structures, fragments, or possible alignment/label issues.
+A small sample of local-crop p05 visits was loaded with T1c, label-3 reference, prediction, and probability map. Prediction clones were split into islands and component statistics were exported. The sampled cases showed substantial fragmentation, including one scan with an empty reference and many predicted components. This is a qualitative sample, not a cohort estimate. Slicer and the shared evaluator use different connectivity conventions; use the shared evaluator for benchmark counts and metrics. Visual review can flag isolated specks, coherent structures, fragments, or possible alignment/label issues, but cannot by itself confirm tumor status.
 
 ### Component-size sweep across all validation visits
 
@@ -351,7 +344,7 @@ Input masks used probability >0.5. Metrics are patient-macro except lesion fract
 
 The validation set had 320 lesions from 27–200 mm³ and 182 at least 200 mm³. At 0.25 mm³, 154/320 medium lesions (48.1%) and 161/182 large lesions (88.5%) matched; unfiltered counts were 157/320 and 161/182. At 27 mm³, counts fell to 107/320 medium and 154/182 large, as well as 9/736 small.
 
-**Interpretation:** 0.25 mm³ is a promising validation candidate: false positives fell about 70%, overall patient-macro sensitivity changed from 0.4644 to 0.4591, and five small plus three medium matched lesions were lost. The 27 mm³ cutoff had the best Dice and lowest false-positive rate but removed nearly all small-lesion matches. Do not choose a cutoff based on Dice alone. Review patient-level changes, agree on a sensitivity/false-positive rule, then lock one setting on validation and apply it once to test. Keep raw and filtered predictions separate.
+**Interpretation:** 0.25 mm³ is a validation candidate: false positives fell about 70%, patient-macro sensitivity changed from 0.4644 to 0.4591, and five small plus three medium matched lesions were lost. The 27 mm³ cutoff had the best Dice and lowest false-positive rate but removed nearly all small-lesion matches. The later hard-negative analysis at threshold 0.20 and cutoff 0.50 mm³ reduced validation FP/scan from 31.13 to 19.84, with sensitivity changing from 0.4500 to 0.4452 and Dice from 0.3022 to 0.3026. It removed 1,659 of 5,019 predicted components and also lost eight previously matched lesions (five under 27 mm³ and three from 27–200 mm³). This supports a useful FP reduction, but not zero false positives. Keep raw and filtered outputs distinct and report lesion-size effects.
 
 ### Hard-negative threshold and component-size results
 
@@ -427,14 +420,70 @@ The script refuses to overwrite an existing output file. Use a fresh output name
 
 The probability and component-only results are in `outputs/swin_unetr_bmets/lesion_uniform_hardneg_label124_v1/validation_analysis_v1/threshold_sweep.json` and `.../component_size_sweep/component_size_sweep.json`. The joint report is `.../joint_threshold_components_v1.json`.
 
+## Component-filter audit at threshold 0.20 and 0.50 mm³
+
+The hard-negative v1 validation probabilities were thresholded at 0.20, then 26-connected predicted components smaller than 0.50 mm³ were removed. This post-processing comparison used all 45 validation patients and 159 visits.
+
+| Validation output | Dice | HD95 (mm) | Lesion sensitivity | FP/scan | Absolute volume error (mm³) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Probability threshold 0.20, before size filter | 0.3022 | 71.41 | 0.4500 | 31.13 | 1,357.65 |
+| Threshold 0.20 + minimum 0.50 mm³ | 0.3026 | 71.26 | 0.4452 | 19.84 | 1,357.05 |
+
+The filter removed 1,659 of 5,019 predicted components and retained 3,360. Eight lesions that had been matched before filtering were no longer matched afterward: five were under 27 mm³ and three were 27–200 mm³. No lesion at least 200 mm³ was lost in this comparison. The reduction in false positives came with a small but measurable sensitivity decrease; the remaining 19.84 FP/scan means this is not a zero-FP solution.
+
+The saved component audit also records overlap with original labels 0, 1, 2, 3, and 4, component volume, and probability summaries. Label overlap is a diagnostic clue, not a definitive tumor/non-tumor judgment: unmatched components that overlap label 3 may reflect imperfect lesion matching or annotation, while overlap with other labels or background may reflect model errors or registration/label-boundary effects. Visual review alone does not establish clinical truth.
+
+## Full test-cohort evaluation
+
+The hard-negative v1 checkpoint was evaluated on the frozen test partition using probability threshold 0.20 and a 0.50 mm³ minimum component volume. This is a cohort evaluation, distinct from the one-visit demonstration images.
+
+| Test result | Patients | Visits | Dice | HD95 (mm) | Lesion sensitivity | FP/scan | Absolute volume error (mm³) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hard-negative v1, threshold 0.20 + minimum 0.50 mm³ | 45 | 160 | 0.3507 | 61.82 | 0.4302 | 23.29 | 2,206.64 |
+
+Source report: `outputs/swin_unetr_bmets/lesion_uniform_hardneg_label124_v1/test_final_t020_c05/metrics.json`.
+
+The validation and test cohorts differ, so test metrics need not match validation metrics. The test result shows that the model detects some lesions but continues to produce many unmatched components and misses lesions. Keep it as the final recorded result for this checkpoint and operating point; do not use it to choose new thresholds or training settings. A visual comparison of several models on one test visit is illustrative only and is not a cohort-level model ranking.
+
+## Hard-negative fraction 0.75 exploratory run
+
+A second hard-negative training run used `lesion_uniform`, 50% local crops at scale 0.75, baseline loss, seed 42, ROI 96, feature size 24, and `--hard-negative-fraction 0.75`. Training completed 21 epochs (746 updates per epoch). Its fixed 45-patient checkpoint-selector Dice was 0.3589 at epoch 21. This is a checkpoint-selection score on one visit per validation patient, not a full-validation score, so it must not be compared directly with the 159-visit results above. The run currently has no complete `metrics.json` for full validation and is not yet an evaluated alternative to fraction 0.50.
+
+Finish its validation inference in a new output directory (the existing `validation_full` folder is incomplete):
+
+~~~powershell
+$project = "C:\Users\chany\Desktop\BlendEd\Novo Nordisk Project\bmets\bmets-project"
+$cache = "$project\local_cache"
+$run = "$project\outputs\swin_unetr_bmets\lesion_uniform_hardneg_label124_v2_fraction075"
+$validationOutput = "$run\validation_full_complete"
+$codeSha = (git rev-parse HEAD).Trim()
+
+python -m experiments.run_swin_partition `
+  --manifest "$cache\visits.jsonl" `
+  --cache "$cache" `
+  --checkpoint "$run\best_checkpoint.pt" `
+  --metadata "$run\run_metadata.json" `
+  --partition validation `
+  --model-version "swinunetr-hardneg-label124-v2-f075" `
+  --git-sha $codeSha `
+  --output $validationOutput
+~~~
+
+Then run threshold and component sweeps on that validation output and compare the resulting full-cohort metrics with fraction 0.50. Keep all threshold selection validation-only. Because the test cohort has already been examined, do not use repeated test comparisons to select between new variants; a future confirmatory claim needs an independent cohort or a predeclared evaluation plan.
+
+## Case review and tracking handoff
+
+The work so far includes component-level label-overlap audits, probability/volume summaries, and exploratory 3D Slicer review. Paired-visit review also tested rigid registration and compared voxel overlap, centroid/boundary distances, and local image similarity. These checks help identify failure patterns, but low mask overlap or visual proximity alone cannot establish that two predicted regions are the same biological lesion. Tracking experiments should retain uncertainty and use the original T1c geometry, lesion volumes, and world-coordinate centroids.
+
+Single-visit demo outputs and multi-variant comparison images have also been generated. They are useful for explaining examples, not for making cohort claims. Report the full validation/test metrics for model performance.
+
 ## Recommended next steps
 
-1. **Review the joint candidates.** Inspect lesions missed and remaining FP components for threshold 0.20 / cutoff 0.25 mm³, and compare them with the local-crop p05 0.25 mm³ operating point. Keep raw predictions for reference.
-2. **Decide whether the validation target is acceptable.** The tested grid did not find a setting with zero FPs on all visits or one meeting both sensitivity ≥0.45 and FP/scan ≤29.34. Report the sensitivity/FP trade-off rather than describing any setting as zero-FP.
-3. **If further training is needed, use verified training-set negatives.** Compare a small, predeclared range of `--hard-negative-fraction` values while holding architecture, seed, sampling, local-crop settings, loss, epoch budget, and validation selector constant. Use only training-patient data to build training negatives; do not mine validation/test predictions as training examples.
-4. **Keep lesion-size sensitivity visible.** Report the number of true lesions matched in small, medium, and large volume bins for every candidate, alongside Dice, HD95, FP/scan, and volume error.
-5. **Freeze one validation-selected configuration, then evaluate test once.** Record checkpoint, threshold, component rule, split hash, source SHA, and metrics. Do not adjust settings based on test results.
-6. **Prepare the tracking handoff.** Export the selected prediction candidates in original T1c geometry and retain visit-level component volumes and world-coordinate centroids.
+1. **Complete fraction 0.75 validation.** Run the command above to produce predictions for all 159 validation visits, then verify the output includes aggregate `metrics.json` before analyzing it.
+2. **Compare hard-negative fractions on the same validation protocol.** Apply the same predeclared threshold/component grid to fraction 0.50 and 0.75. Compare Dice, HD95, lesion sensitivity, FP/scan, absolute volume error, zero-FP visits, and sensitivity by reference-lesion size. Keep raw and filtered masks in separate folders.
+3. **Identify the residual FP pattern.** Summarize unmatched predictions by original-label overlap, size, probability, and location; inspect a small stratified sample with a qualified reviewer before labeling a category as a genuine false positive. Do not treat every unmatched component as confirmed non-tumor.
+4. **Freeze the validation-selected model and operating rule.** Record checkpoint SHA-256, code SHA, manifest/split hashes, threshold, component rule, and metrics. The completed test result above is for hard-negative v1 at 0.20/0.50 mm³; avoid tuning against it or repeatedly ranking future variants on the same test set.
+5. **Prepare the tracking handoff.** Export selected predictions in original T1c geometry with per-visit component volume and world-coordinate centroid. Preserve component confidence and uncertainty so the longitudinal pipeline can compare candidates across visits.
 
 ## Viewer setup and deployment notes
 
@@ -460,7 +509,7 @@ app_file: app.py
 ---
 ~~~
 
-A private Hugging Face Space was not created because the account plan returned HTTP 402. The viewer passed local checks with synthetic data; hosted deployment has not been tested. The existing TLOMMP Space was left in place. Details are in docs/longitudinal/verification.md and docs/longitudinal/handoff.md.
+Deployment verification and local viewer setup are documented in docs/longitudinal/verification.md and docs/longitudinal/handoff.md.
 
 ## Collaboration and governance
 

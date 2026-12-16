@@ -11,7 +11,7 @@ import nibabel as nib
 
 from experiments.swin_unetr_common import cached_acquisition_support
 from research.dataset import Dataset as BMETSDataset
-from research.evaluate import evaluate, export, patient_aggregates
+from research.evaluate import components, evaluate, export, patient_aggregates
 
 
 def main():
@@ -24,7 +24,15 @@ def main():
     parser.add_argument("--partition", choices=["validation", "test"], required=True)
     parser.add_argument("--model-version", required=True)
     parser.add_argument("--git-sha", required=True)
+    parser.add_argument("--probability-threshold", type=float, default=0.5)
+    parser.add_argument("--min-component-mm3", type=float, default=0.0,
+                        help="Remove 26-connected predictions smaller than this physical volume")
     args = parser.parse_args()
+
+    if not 0.0 <= args.probability_threshold <= 1.0:
+        parser.error("--probability-threshold must be between 0 and 1")
+    if args.min_component_mm3 < 0.0:
+        parser.error("--min-component-mm3 must be nonnegative")
 
     if not args.checkpoint.is_file():
         parser.error(f"Checkpoint not found: {args.checkpoint}")
@@ -69,8 +77,17 @@ def main():
         probability = np.asarray(
             predict_probabilities(predictor_input), dtype=np.float32
         )
-        # Match the prior argmax rule: exact class ties resolve to background.
-        prediction = (probability > 0.5).astype(np.uint8)
+        # Strict greater-than keeps exact ties assigned to background.
+        raw_prediction = probability > args.probability_threshold
+        component_labels, component_records = components(
+            raw_prediction, sample["reference"].affine
+        )
+        keep_ids = [
+            int(record["candidate_id"])
+            for record in component_records
+            if float(record["volume_mm3"]) >= args.min_component_mm3
+        ]
+        prediction = np.isin(component_labels, keep_ids).astype(np.uint8)
         target = np.asarray(sample["target"], dtype=np.uint8)
         reference = sample["reference"]
         if config.get("support_mask") in ("input", "output"):
@@ -100,6 +117,8 @@ def main():
             "git_sha": args.git_sha,
             "task": "enhancing",
             "split_sha256": split_sha,
+            "probability_threshold": args.probability_threshold,
+            "minimum_component_volume_mm3": args.min_component_mm3,
         }
         metrics = evaluate(prediction, target, reference.affine)
         export(prediction, reference, prediction_root / row["exam_id"], metadata)
@@ -143,6 +162,8 @@ def main():
         "manifest_sha256": manifest_sha,
         "model_version": args.model_version,
         "git_sha": args.git_sha,
+        "probability_threshold": args.probability_threshold,
+        "minimum_component_volume_mm3": args.min_component_mm3,
         "patient_macro": macro,
         "patients": patients,
         "visits": visit_rows,

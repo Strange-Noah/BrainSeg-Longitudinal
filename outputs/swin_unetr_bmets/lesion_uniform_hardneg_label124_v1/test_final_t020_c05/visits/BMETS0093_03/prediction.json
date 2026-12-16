@@ -1,0 +1,369 @@
+{
+  "checkpoint_ref": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\outputs\\swin_unetr_bmets\\lesion_uniform_hardneg_label124_v1\\best_checkpoint.pt",
+  "framework_version": "torch=2.15.0+cu132; monai=1.6.1",
+  "source": {
+    "git_sha": "cda028d6cebbcc31daf13de386bf2fe5505cb73b",
+    "working_tree_dirty": true,
+    "experiment_code_sha256": "3a4e2e97517a6301336bfb72f7258d5db54482b69063f2fdc1ef1a43ec647ae6"
+  },
+  "model_config": {
+    "architecture": "MONAI SwinUNETR",
+    "initialization": "resumed from C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\outputs\\swin_unetr_bmets\\lesion_uniform_hardneg_label124_v1\\last_training_state.pt",
+    "in_channels": 4,
+    "out_channels": 2,
+    "feature_size": 24,
+    "roi": 96,
+    "target": "enhancing tissue, original label 3",
+    "input_order": [
+      "T1",
+      "T1c",
+      "T2",
+      "FLAIR"
+    ],
+    "normalization": "per-volume z-score over nonzero voxels per modality",
+    "sampling": "lesion_uniform",
+    "sampling_details": {
+      "patient_draws_per_epoch": "uniform patient allocation; full training set yields two or three crops per patient",
+      "visit_rotation": "round-robin through each patient's visits by epoch",
+      "crop_center": "selected connected lesion component or negative crop",
+      "lesion_connectivity": 26,
+      "component_selection": "uniform among available connected components",
+      "without_replacement": "per visit within epoch until all components have been sampled",
+      "negative_crop_probability": 0.25,
+      "hard_negative_fraction_of_negative_crops": 0.5,
+      "hard_negative_source_labels": [
+        1,
+        2,
+        4
+      ]
+    },
+    "local_crop_scale": 0.75,
+    "local_crop_probability": 0.5,
+    "support_mask": "none",
+    "support_mask_definition": "largest 26-connected component of the union of nonzero input voxels",
+    "loss": "baseline",
+    "lesion_weight_statistics": null,
+    "lesion_weight_rule": null,
+    "tversky_alpha_fp": 0.6,
+    "tversky_beta_fn": 0.4,
+    "validation_selection_visits": 45,
+    "seed": 42,
+    "optimizer": "AdamW lr=1e-4 weight_decay=1e-5",
+    "amp": "CUDA float16",
+    "split_sha256": "57f5af55141e16ecb0b85fdda63cc355175d9b35271126784eb22766698b36f0",
+    "manifest_sha256": "040ec6c523d5beae43a30b64fede2bee226e1a08e8c14b2cca8043b01b9c39f4",
+    "epoch": 21
+  },
+  "patient_id": "BMETS0093",
+  "exam_id": "BMETS0093_03",
+  "model_version": "swinunetr-hardneg-label124-v1-t020-c05",
+  "git_sha": "4dd07508c56398800df662fd7e298403a56d630b",
+  "task": "enhancing",
+  "split_sha256": "57f5af55141e16ecb0b85fdda63cc355175d9b35271126784eb22766698b36f0",
+  "probability_threshold": 0.2,
+  "minimum_component_volume_mm3": 0.5,
+  "raw_positive_labels": [
+    3
+  ],
+  "prediction_labels": {
+    "0": "background",
+    "1": "enhancing"
+  },
+  "candidates": [
+    {
+      "candidate_id": 1,
+      "volume_mm3": 2.7500000000000004,
+      "centroid_world_mm": [
+        -75.88900756835938,
+        88.04489413174716,
+        36.351962696422234
+      ]
+    },
+    {
+      "candidate_id": 2,
+      "volume_mm3": 3.625000000000001,
+      "centroid_world_mm": [
+        -67.01831791318696,
+        60.48063080886314,
+        -34.07750438821727
+      ]
+    },
+    {
+      "candidate_id": 3,
+      "volume_mm3": 1.1250000000000002,
+      "centroid_world_mm": [
+        -67.3612297905816,
+        90.35802544487848,
+        43.38226572672525
+      ]
+    },
+    {
+      "candidate_id": 4,
+      "volume_mm3": 89.25000000000001,
+      "centroid_world_mm": [
+        -61.186626615978426,
+        70.67291806859463,
+        -32.02949897915709
+      ]
+    },
+    {
+      "candidate_id": 5,
+      "volume_mm3": 2.6250000000000004,
+      "centroid_world_mm": [
+        -63.758055187406995,
+        90.01675560360863,
+        42.310837155296696
+      ]
+    },
+    {
+      "candidate_id": 6,
+      "volume_mm3": 24.500000000000007,
+      "centroid_world_mm": [
+        -62.44513001733897,
+        32.05672159000319,
+        -4.64409481749243
+      ]
+    },
+    {
+      "candidate_id": 7,
+      "volume_mm3": 3.250000000000001,
+      "centroid_world_mm": [
+        -60.19669987605168,
+        34.57811091496394,
+        1.8502144446739806
+      ]
+    },
+    {
+      "candidate_id": 8,
+      "volume_mm3": 102.62500000000003,
+      "centroid_world_mm": [
+        -52.29552401172113,
+        52.341649751279874,
+        -25.749687176238602
+      ]
+    },
+    {
+      "candidate_id": 9,
+      "volume_mm3": 8.625000000000002,
+      "centroid_world_mm": [
+        -51.37089162633039,
+        61.106817715409875,
+        -26.038024128347203
+      ]
+    },
+    {
+      "candidate_id": 10,
+      "volume_mm3": 2.3750000000000004,
+      "centroid_world_mm": [
+        -49.586375989412005,
+        26.293697959498353,
+        8.820862217953334
+      ]
+    },
+    {
+      "candidate_id": 11,
+      "volume_mm3": 1.1250000000000002,
+      "centroid_world_mm": [
+        -49.139007568359375,
+        61.69135877821181,
+        44.715599060058594
+      ]
+    },
+    {
+      "candidate_id": 12,
+      "volume_mm3": 3.000000000000001,
+      "centroid_world_mm": [
+        -48.889007568359375,
+        25.677469889322914,
+        -27.117734273274742
+      ]
+    },
+    {
+      "candidate_id": 13,
+      "volume_mm3": 3.625000000000001,
+      "centroid_world_mm": [
+        -48.86314549939385,
+        97.35994115369073,
+        -27.04302162959658
+      ]
+    },
+    {
+      "candidate_id": 14,
+      "volume_mm3": 1.1250000000000002,
+      "centroid_world_mm": [
+        -48.972340901692704,
+        61.41358100043402,
+        9.77115461561415
+      ]
+    },
+    {
+      "candidate_id": 15,
+      "volume_mm3": 15.875000000000004,
+      "centroid_world_mm": [
+        -46.24924378883182,
+        27.990133931317665,
+        -24.646605664350858
+      ]
+    },
+    {
+      "candidate_id": 16,
+      "volume_mm3": 10.375000000000002,
+      "centroid_world_mm": [
+        -47.14503166474492,
+        61.967128523861064,
+        -26.416931060423337
+      ]
+    },
+    {
+      "candidate_id": 17,
+      "volume_mm3": 0.5000000000000001,
+      "centroid_world_mm": [
+        -47.389007568359375,
+        166.13580322265625,
+        9.465599060058594
+      ]
+    },
+    {
+      "candidate_id": 18,
+      "volume_mm3": 3.750000000000001,
+      "centroid_world_mm": [
+        -34.105674235026044,
+        56.16913655598958,
+        52.198932393391914
+      ]
+    },
+    {
+      "candidate_id": 19,
+      "volume_mm3": 17.875000000000004,
+      "centroid_world_mm": [
+        -12.890755820107614,
+        96.07286615971918,
+        10.694620039079567
+      ]
+    },
+    {
+      "candidate_id": 20,
+      "volume_mm3": 5.625000000000001,
+      "centroid_world_mm": [
+        -12.49456312391493,
+        24.880247667100697,
+        -26.495512051052515
+      ]
+    },
+    {
+      "candidate_id": 21,
+      "volume_mm3": 4.375000000000001,
+      "centroid_world_mm": [
+        -13.15329328264508,
+        133.5786603655134,
+        9.358456202915733
+      ]
+    },
+    {
+      "candidate_id": 22,
+      "volume_mm3": 0.7500000000000002,
+      "centroid_world_mm": [
+        -12.722340901692718,
+        61.30246988932292,
+        44.715599060058594
+      ]
+    },
+    {
+      "candidate_id": 23,
+      "volume_mm3": 8.250000000000002,
+      "centroid_world_mm": [
+        -3.9041590835108764,
+        77.8782274650805,
+        -37.52682518236565
+      ]
+    },
+    {
+      "candidate_id": 24,
+      "volume_mm3": 7.625000000000002,
+      "centroid_world_mm": [
+        19.35279571032916,
+        97.85711469806608,
+        -28.98931897272829
+      ]
+    },
+    {
+      "candidate_id": 25,
+      "volume_mm3": 0.8750000000000002,
+      "centroid_world_mm": [
+        22.28956386021204,
+        60.35008893694196,
+        44.64417048863001
+      ]
+    },
+    {
+      "candidate_id": 26,
+      "volume_mm3": 3.375000000000001,
+      "centroid_world_mm": [
+        23.87951095015913,
+        96.95061803747106,
+        44.715599060058594
+      ]
+    },
+    {
+      "candidate_id": 27,
+      "volume_mm3": 0.7500000000000002,
+      "centroid_world_mm": [
+        23.610992431640625,
+        59.80246988932292,
+        -26.95106760660807
+      ]
+    },
+    {
+      "candidate_id": 28,
+      "volume_mm3": 0.5000000000000001,
+      "centroid_world_mm": [
+        23.735992431640625,
+        61.01080322265625,
+        42.215599060058594
+      ]
+    },
+    {
+      "candidate_id": 29,
+      "volume_mm3": 14.125000000000004,
+      "centroid_world_mm": [
+        24.622054378543282,
+        63.777396143010236,
+        -27.12953368330424
+      ]
+    }
+  ],
+  "candidate_identity_scope": "visit",
+  "prediction_sha256": "320426cc07d5ca69adbd47095019d5d664a875ad69c5c60e5249c55b9531bf63",
+  "reference_shape": [
+    512,
+    512,
+    360
+  ],
+  "reference_affine": [
+    [
+      0.5,
+      0.0,
+      0.0,
+      -145.13900756835938
+    ],
+    [
+      0.0,
+      0.5,
+      0.0,
+      -34.86419677734375
+    ],
+    [
+      0.0,
+      0.0,
+      0.5,
+      -86.7844009399414
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "spatial_units": "mm"
+}

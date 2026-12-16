@@ -1,0 +1,13 @@
+{
+  "exam_id": "BMETS0238_01",
+  "component_id": 3,
+  "threshold": 0.2,
+  "component_volume_mm3": 1872.4448638914957,
+  "centroid_world_mm": [
+    -46.69364051707541,
+    28.574860864591557,
+    -32.89790013919404
+  ],
+  "mean_probability": 0.9167734980583191,
+  "max_probability": 0.9999949932098389
+}

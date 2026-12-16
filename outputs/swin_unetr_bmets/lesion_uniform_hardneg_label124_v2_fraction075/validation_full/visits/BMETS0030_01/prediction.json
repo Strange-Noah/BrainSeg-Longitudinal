@@ -1,0 +1,189 @@
+{
+  "checkpoint_ref": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\outputs\\swin_unetr_bmets\\lesion_uniform_hardneg_label124_v2_fraction075\\best_checkpoint.pt",
+  "framework_version": "torch=2.15.0+cu132; monai=1.6.1",
+  "source": {
+    "git_sha": "4dd07508c56398800df662fd7e298403a56d630b",
+    "working_tree_dirty": true,
+    "experiment_code_sha256": "7a7725f3cefd90756f6cc420d6b20cec2cbd86013bb7b43341c70881082934da"
+  },
+  "model_config": {
+    "architecture": "MONAI SwinUNETR",
+    "initialization": "resumed from C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\outputs\\swin_unetr_bmets\\lesion_uniform_hardneg_label124_v2_fraction075\\last_training_state.pt",
+    "in_channels": 4,
+    "out_channels": 2,
+    "feature_size": 24,
+    "roi": 96,
+    "target": "enhancing tissue, original label 3",
+    "input_order": [
+      "T1",
+      "T1c",
+      "T2",
+      "FLAIR"
+    ],
+    "normalization": "per-volume z-score over nonzero voxels per modality",
+    "sampling": "lesion_uniform",
+    "sampling_details": {
+      "patient_draws_per_epoch": "uniform patient allocation; full training set yields two or three crops per patient",
+      "visit_rotation": "round-robin through each patient's visits by epoch",
+      "crop_center": "selected connected lesion component or negative crop",
+      "lesion_connectivity": 26,
+      "component_selection": "uniform among available connected components",
+      "without_replacement": "per visit within epoch until all components have been sampled",
+      "negative_crop_probability": 0.25,
+      "hard_negative_fraction_of_negative_crops": 0.75,
+      "hard_negative_source_labels": [
+        1,
+        2,
+        4
+      ]
+    },
+    "local_crop_scale": 0.75,
+    "local_crop_probability": 0.5,
+    "support_mask": "none",
+    "support_mask_definition": "largest 26-connected component of the union of nonzero input voxels",
+    "loss": "baseline",
+    "lesion_weight_statistics": null,
+    "lesion_weight_rule": null,
+    "tversky_alpha_fp": 0.6,
+    "tversky_beta_fn": 0.4,
+    "validation_selection_visits": 45,
+    "seed": 42,
+    "optimizer": "AdamW lr=1e-4 weight_decay=1e-5",
+    "amp": "CUDA float16",
+    "split_sha256": "57f5af55141e16ecb0b85fdda63cc355175d9b35271126784eb22766698b36f0",
+    "manifest_sha256": "040ec6c523d5beae43a30b64fede2bee226e1a08e8c14b2cca8043b01b9c39f4",
+    "epoch": 21
+  },
+  "patient_id": "BMETS0030",
+  "exam_id": "BMETS0030_01",
+  "model_version": "swinunetr-lesionuniform-hardneg-label124-v2-f075",
+  "git_sha": "4dd07508c56398800df662fd7e298403a56d630b",
+  "task": "enhancing",
+  "split_sha256": "57f5af55141e16ecb0b85fdda63cc355175d9b35271126784eb22766698b36f0",
+  "probability_threshold": 0.5,
+  "minimum_component_volume_mm3": 0.0,
+  "raw_positive_labels": [
+    3
+  ],
+  "prediction_labels": {
+    "0": "background",
+    "1": "enhancing"
+  },
+  "candidates": [
+    {
+      "candidate_id": 1,
+      "volume_mm3": 73.43292236328125,
+      "centroid_world_mm": [
+        -20.211951920022535,
+        -59.76229107555494,
+        -0.9729378303469929
+      ]
+    },
+    {
+      "candidate_id": 2,
+      "volume_mm3": 9.5367431640625,
+      "centroid_world_mm": [
+        -19.0523301430797,
+        11.750707361140158,
+        27.055825458493302
+      ]
+    },
+    {
+      "candidate_id": 3,
+      "volume_mm3": 344.27642822265625,
+      "centroid_world_mm": [
+        -10.147404057153878,
+        -9.978362896051735,
+        -56.57042912571498
+      ]
+    },
+    {
+      "candidate_id": 4,
+      "volume_mm3": 37.19329833984375,
+      "centroid_world_mm": [
+        -1.7108336279615344,
+        -25.950980894238256,
+        -61.17869381709103
+      ]
+    },
+    {
+      "candidate_id": 5,
+      "volume_mm3": 34.332275390625,
+      "centroid_world_mm": [
+        1.3474013360666959,
+        -28.948413585466284,
+        -70.1400685903268
+      ]
+    },
+    {
+      "candidate_id": 6,
+      "volume_mm3": 20.9808349609375,
+      "centroid_world_mm": [
+        2.384919415290682,
+        -23.424228705843703,
+        -62.41637856888123
+      ]
+    },
+    {
+      "candidate_id": 7,
+      "volume_mm3": 11.444091796875,
+      "centroid_world_mm": [
+        2.271893126260821,
+        -35.70938108477441,
+        -58.50467206909206
+      ]
+    },
+    {
+      "candidate_id": 8,
+      "volume_mm3": 0.95367431640625,
+      "centroid_world_mm": [
+        3.715820343622184,
+        -44.4428326925765,
+        -61.161713055387224
+      ]
+    },
+    {
+      "candidate_id": 9,
+      "volume_mm3": 0.95367431640625,
+      "centroid_world_mm": [
+        4.788796167910547,
+        -44.458171870530556,
+        -59.21179974795054
+      ]
+    }
+  ],
+  "candidate_identity_scope": "visit",
+  "prediction_sha256": "43f4887272089b2d450c0bb73a2565f099ea9952e2e44055ce3b4a5e5096de17",
+  "reference_shape": [
+    200,
+    256,
+    176
+  ],
+  "reference_affine": [
+    [
+      0.9752762862606387,
+      0.01532086508137766,
+      0.0488497690138588,
+      -80.37735748291016
+    ],
+    [
+      -0.015339177952525321,
+      0.9764420238938873,
+      -7.646633977051454e-13,
+      -106.63841247558594
+    ],
+    [
+      -0.0476989673226529,
+      -0.0007493152990975795,
+      0.9988061373796682,
+      -101.1014633178711
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "spatial_units": "mm"
+}

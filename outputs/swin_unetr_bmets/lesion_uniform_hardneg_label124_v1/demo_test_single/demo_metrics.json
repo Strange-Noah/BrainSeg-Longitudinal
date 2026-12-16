@@ -1,0 +1,39 @@
+{
+  "partition": "test",
+  "patient_id": "BMETS0110",
+  "exam_id": "BMETS0110_01",
+  "model_architecture": "MONAI SwinUNETR",
+  "checkpoint": "C:\\Users\\chany\\Desktop\\BlendEd\\Novo Nordisk Project\\bmets\\bmets-project\\outputs\\swin_unetr_bmets\\lesion_uniform_hardneg_label124_v1\\best_checkpoint.pt",
+  "threshold": 0.2,
+  "minimum_component_volume_mm3": 0.5,
+  "raw_threshold_metrics": {
+    "dice": 0.8833585803938542,
+    "hd95_mm": 120.70889549267304,
+    "hd95_defined": true,
+    "lesion_sensitivity": 1.0,
+    "false_positives": 25,
+    "truth_lesions": 1,
+    "matched_lesions": 1,
+    "signed_volume_error_mm3": 87.25,
+    "absolute_volume_error_mm3": 87.25
+  },
+  "threshold_plus_component_filter_metrics": {
+    "dice": 0.8858506944444444,
+    "hd95_mm": 120.64348208305218,
+    "hd95_defined": true,
+    "lesion_sensitivity": 1.0,
+    "false_positives": 12,
+    "truth_lesions": 1,
+    "matched_lesions": 1,
+    "signed_volume_error_mm3": 84.0,
+    "absolute_volume_error_mm3": 84.0
+  },
+  "slice_index": 94,
+  "image_panels": [
+    "T1c input",
+    "Reference label 3 overlay",
+    "Filtered model prediction overlay",
+    "Combined reference/prediction overlay"
+  ],
+  "warning": "Single-visit result; illustrative only, not cohort performance. Do not use this case to tune the model."
+}
