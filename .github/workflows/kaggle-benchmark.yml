@@ -73,6 +73,12 @@ jobs:
           ref: ${{ steps.route.outputs.source_sha }}
           persist-credentials: false
           fetch-depth: 0
+      - name: Materialize the approved event wrapper over the original P0 dispatcher
+        if: matrix.workstream == 'met23-p0-chain' && steps.route.outputs.enabled == 'true'
+        env:
+          CHAIN_SHA: ${{ steps.route.outputs.chain_sha }}
+        run: |
+          git restore --source="$CHAIN_SHA" -- experiments/met23_p0/chain.py experiments/met23_p0/queue_p0.py
       - if: steps.route.outputs.enabled == 'true'
         run: python -m pip install -q kaggle==2.2.4 -r cloud/requirements.txt
       - name: LesionLocator CPU publisher dependencies
@@ -98,6 +104,8 @@ jobs:
           NOVO_APPROVED_WORKSTREAM_REF: ${{ steps.route.outputs.approved_ref }}
           NOVO_REPOSITORY: ${{ github.repository }}
           ENTRYPOINT: ${{ steps.route.outputs.entrypoint }}
+          MET23_CPU_PLAN_SHA256: ${{ matrix.workstream == 'met23-p0-chain' && vars.MET23_CPU_PLAN_SHA256 || '' }}
+          MET23_GPU_PLAN_SHA256: ${{ matrix.workstream == 'met23-p0-chain' && vars.MET23_GPU_PLAN_SHA256 || '' }}
           P0_PLAN_DIGEST: ${{ matrix.workstream == 'met23-p0-cpu' && vars.MET23_CPU_PLAN_SHA256 || matrix.workstream == 'met23-p0-gpu' && vars.MET23_GPU_PLAN_SHA256 || '' }}
           R2_ENDPOINT_URL: ${{ vars.R2_ENDPOINT_URL }}
           R2_BUCKET: novo-nordisk-pbl
