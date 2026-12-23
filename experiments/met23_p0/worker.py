@@ -58,8 +58,8 @@ def run():
                 path=(root/m.name).resolve()
                 require(path.is_relative_to(root) and path!=blob)
                 t.extract(m,root,filter='data')
-        blob.unlink()
-        end=start+seconds-90
+        if not plan['gpu']:blob.unlink()
+        end=start+seconds-(300 if plan["gpu"] else 90)
         require(time.time()<end)
         out=root/'result'
         out.mkdir()
@@ -68,7 +68,14 @@ def run():
         (root/'transfer.json').write_text(json.dumps(stat))
         env=dict(child,P0_PLATFORM='kaggle',P0_ABSOLUTE_DEADLINE=str(end))
         print('MET23_PHASE entry',flush=True)
-        proc=subprocess.run([sys.executable,'run_p0.py','gpu' if plan['gpu'] else 'cpu'],cwd=root,
+        if plan['formal']:
+            require(not plan['gpu'])
+            env.update(PYTHONPATH=str(root/'vendor'),PYTHONNOUSERSITE='1',OMP_NUM_THREADS='2',
+                       OPENBLAS_NUM_THREADS='1',MKL_NUM_THREADS='2',PYTHONDONTWRITEBYTECODE='1')
+            cmd=[sys.executable,'formal_hgb.py']
+        else:
+            cmd=[sys.executable,'run_p0.py','gpu' if plan['gpu'] else 'cpu']
+        proc=subprocess.run(cmd,cwd=root,
             env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=end-time.time())
         # Never forward subprocess output or arbitrary exception text.
         marker=root/'phase.txt'
@@ -76,6 +83,16 @@ def run():
             phase=marker.read_text()
             if phase in ('hash','native','preflight','prepare','bench-cpu','bench-gpu','verify','recover'):
                 print('MET23_PHASE child_'+phase,flush=True)
+        if proc.returncode:
+            import re
+            for name in ('detail','location'):
+                f=root/(name+'.txt')
+                if not f.is_file() or f.is_symlink() or f.stat().st_size>24:continue
+                v=f.read_text()
+                if ((name=='detail' and v in ('split','environment','scope','partition','selection','tables',
+                    'HRNet','ResEncM','Long','common','bank','probe','timing','recover','hgb'))
+                    or (name=='location' and re.fullmatch(r'[0-6]\.[1-9][0-9]{0,3}\.(?:[0-9]|1[0-3])',v))):
+                    print('MET23_NATIVE',name,v,flush=True)
         require(proc.returncode==0 and (out/'hash.json').is_file())
         print('MET23_PHASE archive',flush=True)
         archive=root/'output.tar'
@@ -87,6 +104,30 @@ def run():
             f.seek(0)
             require(requests.put(plan['put'],data=f,headers=headers,timeout=55,allow_redirects=False).status_code in (200,201,204))
         require(requests.put(plan['receipt'],json={'sha256':digest,'plan':plan['plan']},headers=headers,timeout=20,allow_redirects=False).status_code in (200,201,204))
-        print('P0 output',digest)
+        print('P1 output' if plan['formal'] else 'P0 output',digest,flush=True)
+        if plan['gpu']:
+            # Only a short GET of this immutable output and receipt. Empty working directory and fresh interpreter.
+            with tempfile.TemporaryDirectory() as folder:
+                fresh=Path(folder)
+                with tarfile.open(blob) as t:
+                    for m in t:
+                        require(m.isfile() and (fresh/m.name).resolve().is_relative_to(fresh))
+                        t.extract(m,fresh,filter='data')
+                with requests.get(plan['proof_get'],timeout=15,allow_redirects=False) as r:
+                    require(r.status_code==200 and len(r.content)<2048)
+                    require(r.json()=={'sha256':digest,'plan':plan['plan']})
+                    (fresh/'receipt.json').write_bytes(r.content)
+                with requests.get(plan['restore'],stream=True,timeout=60,allow_redirects=False) as r:
+                    require(r.status_code==200 and int(r.headers['Content-Length'])==archive.stat().st_size)
+                    with (fresh/'state.tar').open('xb') as f:
+                        for piece in r.iter_content(4194304):
+                            require(f.tell()+len(piece)<=archive.stat().st_size)
+                            f.write(piece)
+                with (fresh/'state.tar').open('rb') as f:require(hashlib.file_digest(f,'sha256').hexdigest()==digest)
+                sub=dict(child,KAILE_ROOT=str(fresh/'kaile'),UPSTREAM=str(fresh/'upstream'),
+                         PYTHONPATH=str(fresh/'vendor'),PYTHONNOUSERSITE='1')
+                subprocess.run([sys.executable,'-B','-m','bench.restore',plan['plan']],cwd=fresh,env=sub,
+                    timeout=start+seconds-time.time()-15,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True)
+                print('MET23_REMOTE',digest,flush=True)
 try:run()
 except Exception:raise RuntimeError('Private P0 failure; inspect sealed job status') from None

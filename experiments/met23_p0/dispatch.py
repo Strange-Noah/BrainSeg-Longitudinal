@@ -44,10 +44,14 @@ def publish(e,api,source,output,role,pin,plan,inputs):
     out,dest=output
     gpu=role=='gpu'
     sec=plan['seconds']
-    slug='met23-p0-'+role
+    formal=role=='hgb'
+    require(role in ('cpu','gpu','hgb'))
+    if formal:
+        require(e['MODE']=='formal' and e['FORMAL_TRAINING_AUTHORIZED']=='true' and plan['role']=='met23-p1-hgb')
+    slug='met23-p1-hgb' if formal else 'met23-p0-'+role
     prefix="private-bench/"+slug+"/"+pin
     key=prefix+"/result.tar"
-    stem=slug+'-d06-'+pin[:10]
+    stem=slug+('-d08-' if formal else '-d07-')+pin[:10]
     dataset='mathewzhou/'+stem+'-inputs'
     kernel_id='mathewzhou/'+stem+'-bench'
     def sign(client,method,b,k):
@@ -58,9 +62,12 @@ def publish(e,api,source,output,role,pin,plan,inputs):
     require(re.fullmatch('[0-9a-f]{64}',item))
     input_key="private-bench/bundles/"+item+".tar"
     require(src.head_object(Bucket=bucket,Key=input_key)['Metadata']['sha256']==item)
-    pkg=dict(inputs=inputs,plan=pin,expires=int(time.time())+14400,seconds=sec,gpu=gpu,sha=item,
+    pkg=dict(formal=formal,inputs=inputs,plan=pin,expires=int(time.time())+14400,seconds=sec,gpu=gpu,sha=item,
              url=sign(src,'get_object',bucket,input_key),
              put=sign(out,'put_object',dest,key),receipt=sign(out,'put_object',dest,key+'.receipt'))
+    if gpu:
+        pkg['restore']=sign(out,'get_object',dest,key)
+        pkg['proof_get']=sign(out,'get_object',dest,key+'.receipt')
     for ds in api.dataset_list(mine=True,search=stem):
         require(ds.ref!=dataset)
     for kernel in api.kernels_list(mine=True,search=stem):
@@ -73,7 +80,7 @@ def publish(e,api,source,output,role,pin,plan,inputs):
         digest=hashlib.sha256(body).hexdigest()
         (data/'p0.json').write_bytes(body)
         (data/'dataset-metadata.json').write_text(json.dumps(dict(id=dataset,title=stem.replace('-',' ')+' inputs',licenses=[{'name':'other'}],isPrivate=True)))
-        out.put_object(Bucket=dest,Key="private-bench/met23-p0-d06/"+role+"/claim.json",IfNoneMatch='*',Body=json.dumps(dict(plan=pin,grant_sha=digest,run=e['GITHUB_RUN_ID'])).encode())
+        out.put_object(Bucket=dest,Key=("private-bench/met23-p1-hgb/d08/claim.json" if formal else "private-bench/met23-p0-d07/"+role+"/claim.json"),IfNoneMatch='*',Body=json.dumps(dict(plan=pin,grant_sha=digest,run=e['GITHUB_RUN_ID'])).encode())
         cli('datasets','create','-p',str(data),'-q','-t')
         for _ in range(36):
             try:
@@ -91,4 +98,4 @@ def publish(e,api,source,output,role,pin,plan,inputs):
         result=cli('kernels','push','-p',str(folder),'-t',str(sec),*(['--accelerator','NvidiaTeslaT4'] if gpu else []))
         match=re.search(r'version\s+(\d+)',result,re.I)
         require(match and int(match[1])==1)
-        print(json.dumps(dict(event='submitted',kernel=kernel_id,attempt=plan['attempt'],version=int(match[1]),grant=digest)))
+        print(json.dumps(dict(event='submitted',kernel=kernel_id,attempt=plan['attempt'],version=int(match[1]),grant=digest)),flush=True)
