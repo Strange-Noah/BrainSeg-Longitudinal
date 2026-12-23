@@ -91,7 +91,7 @@
   },
   "met23-p0-cpu": {
     "branch": "model/longitudinal-tracking",
-    "source_sha": "6b6ef4521a778c225f601ef3c90e16aeb1881055",
+    "source_sha": "4498309318aa4a5b4c238185c66934132b4e8398",
     "authorized_actor": "Strange-Noah",
     "entrypoint": "experiments.met23_p0.dispatch",
     "dataset": "mathewzhou/met23-p0-cpu-inputs",
@@ -101,7 +101,7 @@
   },
   "met23-p0-gpu": {
     "branch": "model/longitudinal-tracking",
-    "source_sha": "6b6ef4521a778c225f601ef3c90e16aeb1881055",
+    "source_sha": "4498309318aa4a5b4c238185c66934132b4e8398",
     "authorized_actor": "Strange-Noah",
     "entrypoint": "experiments.met23_p0.dispatch",
     "dataset": "mathewzhou/met23-p0-gpu-inputs",
