@@ -12,6 +12,20 @@ def route(name, source, actor, ref, event, mode='', dataset='', kernel='', cpu=F
     if ref != 'refs/heads/main':
         raise PermissionError('Credential-bearing dispatch must originate on main')
     registry = json.loads(Path('cloud/workstreams.json').read_text())
+    if name == 'met23-p0-chain':
+        if cpu or event != 'workflow_dispatch' or mode not in ('validate','benchmark') or source or dataset or kernel:
+            raise PermissionError('Fixed P0 pair only')
+        # Resolve both original roles independently, pin only the event wrapper separately.
+        routes = [route('met23-p0-'+role,'',actor,ref,event,mode) for role in ('cpu','gpu')]
+        base = '4498309318aa4a5b4c238185c66934132b4e8398'
+        branch = 'origin/model/longitudinal-tracking'
+        wrapper = 'b00d3d6ce496b5576ebd15d7a154536243ca3f56'
+        if any(r['source_sha'] != base or r['approved_ref'] != branch or
+               r['entrypoint'] != 'experiments.met23_p0.dispatch' for r in routes):
+            raise PermissionError('P0 dispatcher drift')
+        subprocess.run(['git','merge-base','--is-ancestor',wrapper,branch],check=True)
+        return dict(enabled='true', source_sha=base, approved_ref=branch,
+                    chain_sha=wrapper, entrypoint='experiments.met23_p0.chain')
     record = registry[name]
     if event == 'schedule' and not record['auto_recover']:
         return {'enabled': 'false', 'reason': 'automatic recovery disabled'}
