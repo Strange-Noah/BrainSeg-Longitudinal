@@ -26,6 +26,10 @@ def route(name, source, actor, ref, event, mode='', dataset='', kernel='', cpu=F
         subprocess.run(['git','merge-base','--is-ancestor',wrapper,branch],check=True)
         return dict(enabled='true', source_sha=base, approved_ref=branch,
                     chain_sha=wrapper, entrypoint='experiments.met23_p0.chain')
+    if name in ('met23-p0-summary','met23-p0-native'):
+        modes = ('collect',) if name == 'met23-p0-summary' else ('validate','benchmark','collect')
+        if cpu or event != 'workflow_dispatch' or mode not in modes or source or dataset or kernel:
+            raise PermissionError('D06 only permits fixed private P0 inputs')
     record = registry[name]
     if event == 'schedule' and not record['auto_recover']:
         return {'enabled': 'false', 'reason': 'automatic recovery disabled'}
