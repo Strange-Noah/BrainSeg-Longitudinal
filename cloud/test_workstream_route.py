@@ -42,7 +42,7 @@ class RoutingTests(unittest.TestCase):
                             dict(cpu=True),dict(kernel='user/custom'),dict(dataset='another')]:
                     with self.assertRaises(PermissionError):
                         self.call(**(dict(name=name,mode=mode)|bad))
-                self.assertEqual(self.call(name=name,event='schedule')['enabled'],'false')
+                with self.assertRaises(PermissionError):self.call(name=name,event='schedule')
             with self.assertRaises(PermissionError):
                 self.call(name='met23-p0-summary',mode='benchmark')
 
