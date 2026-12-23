@@ -24,6 +24,21 @@ def validate(env):
         require(env["FREE_RESOURCE_AUTHORIZED"]=="true" and sec<=int(env["APPROVED_GPU_BUDGET_SECONDS"])<=2700)
     return slug,gpu,sec
 
+def retry_names(plan,slug,sec,pin):
+    require(re.fullmatch('met23-p0-(cpu|gpu)',slug) and re.fullmatch('[0-9a-f]{64}',pin))
+    require(type(sec) is int and 210 < sec <= 2700)
+    # P0 retry after operator reconciliation. Use a new, reviewed plan digest.
+    # Pinning is controlled by the protected environment, never CLI parameters.
+    require(plan.get('attempt') in (2,3,4) and type(plan['attempt']) is int)
+    require(plan.get('predecessor_terminal') == 'ERROR')
+    require(type(plan.get('prior_seconds')) is int and 0 < plan['prior_seconds'] <= 2700-sec)
+    # Each attempt gets its own pair. Do not publish a new version over another job.
+    # Only approved fixed MET23 slugs may acquire this suffix.
+    stem=slug+'-r'+str(plan['attempt'])+'-'+pin[:10]
+    dataset='mathewzhou/'+stem+'-inputs'
+    kernel_id='mathewzhou/'+stem+'-bench'
+    return stem,dataset,kernel_id
+
 def main():
     e=os.environ
     slug,gpu,sec=validate(e)
@@ -49,6 +64,7 @@ def main():
         require(h.hexdigest()==proof['sha256'] and proof['plan']==pin)
         print('Independent result digest',h.hexdigest())
         return
+    stem,dataset,kernel_id=retry_names(plan,slug,sec,pin)
     from kaggle.api.kaggle_api_extended import KaggleApi
     api=KaggleApi()
     api.authenticate()
@@ -66,11 +82,10 @@ def main():
     pkg=dict(plan=pin,expires=int(time.time())+14400,seconds=sec,gpu=gpu,sha=item,
              url=sign(src,'get_object',bucket,input_key),
              put=sign(out,'put_object',dest,key),receipt=sign(out,'put_object',dest,key+'.receipt'))
-    # First version only. A collision requires reconciliation, never version an unknown asset.
-    for ds in api.dataset_list(mine=True,search=slug):
-        require(ds.ref!=e['DATASET'])
-    for kernel in api.kernels_list(mine=True,search=slug):
-        require(kernel.ref!=e['KERNEL'])
+    for ds in api.dataset_list(mine=True,search=stem):
+        require(ds.ref!=dataset)
+    for kernel in api.kernels_list(mine=True,search=stem):
+        require(kernel.ref!=kernel_id)
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp)
         data=root/'input'
@@ -78,12 +93,12 @@ def main():
         body=json.dumps(pkg,sort_keys=True).encode()
         digest=hashlib.sha256(body).hexdigest()
         (data/'p0.json').write_bytes(body)
-        (data/'dataset-metadata.json').write_text(json.dumps(dict(id=e['DATASET'],title=slug.replace('-',' ')+' inputs',licenses=[{'name':'other'}],isPrivate=True)))
+        (data/'dataset-metadata.json').write_text(json.dumps(dict(id=dataset,title=stem.replace('-',' ')+' inputs',licenses=[{'name':'other'}],isPrivate=True)))
         out.put_object(Bucket=dest,Key=prefix+'/claim.json',IfNoneMatch='*',Body=json.dumps(dict(grant_sha=digest,run=e['GITHUB_RUN_ID'])).encode())
         cli('datasets','create','-p',str(data),'-q','-t')
         for _ in range(36):
             try:
-                api.dataset_download_files(e['DATASET'],path=tmp,force=True,quiet=True)
+                api.dataset_download_files(dataset,path=tmp,force=True,quiet=True)
                 with zipfile.ZipFile(next(root.glob('*.zip'))) as z:
                     require(z.read('p0.json')==body)
                 break
@@ -92,12 +107,12 @@ def main():
         folder=root/'job'
         folder.mkdir()
         (folder/'main.py').write_text('EXPECTED='+repr(digest)+'\n'+Path(__file__).with_name('worker.py').read_text())
-        (folder/'kernel-metadata.json').write_text(json.dumps(dict(id=e['KERNEL'],title=slug.replace('-',' ')+' bench',code_file='main.py',
-          language='python',kernel_type='script',is_private=True,enable_gpu=gpu,enable_internet=True,dataset_sources=[e['DATASET']],competition_sources=[],kernel_sources=[])))
+        (folder/'kernel-metadata.json').write_text(json.dumps(dict(id=kernel_id,title=stem.replace('-',' ')+' bench',code_file='main.py',
+          language='python',kernel_type='script',is_private=True,enable_gpu=gpu,enable_internet=True,dataset_sources=[dataset],competition_sources=[],kernel_sources=[])))
         result=cli('kernels','push','-p',str(folder),'-t',str(sec),*(['--accelerator','NvidiaTeslaT4'] if gpu else []))
         match=re.search(r'version\s+(\d+)',result,re.I)
         require(match)
-        print(json.dumps(dict(event='submitted',version=int(match[1]),grant=digest)))
+        print(json.dumps(dict(event='submitted',kernel=kernel_id,attempt=plan['attempt'],version=int(match[1]),grant=digest)))
 if __name__=='__main__':
     try:main()
     except Exception as exc:raise RuntimeError('P0 dispatch failed: '+type(exc).__name__) from None
