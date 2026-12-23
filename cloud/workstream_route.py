@@ -30,6 +30,9 @@ def route(name, source, actor, ref, event, mode='', dataset='', kernel='', cpu=F
         modes = ('collect',) if name == 'met23-p0-summary' else ('validate','benchmark','collect')
         if cpu or event != 'workflow_dispatch' or mode not in modes or source or dataset or kernel:
             raise PermissionError('D06 only permits fixed private P0 inputs')
+    if name == 'met23-p1-hgb':
+        if cpu or event != 'workflow_dispatch' or mode not in ('formal','collect') or source or dataset or kernel:
+            raise PermissionError('Formal private CPU HGB only')
     record = registry[name]
     if event == 'schedule' and not record['auto_recover']:
         return {'enabled': 'false', 'reason': 'automatic recovery disabled'}
