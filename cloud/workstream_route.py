@@ -19,6 +19,9 @@ def route(name, source, actor, ref, event, mode='', dataset='', kernel='', cpu=F
         raise PermissionError('Unsupported dispatch event')
     if actor != record['authorized_actor']:
         raise PermissionError('Unauthorized dispatch actor')
+    if name in ('met23-p0-cpu','met23-p0-gpu'):
+        if cpu or event!='workflow_dispatch' or mode not in ('validate','benchmark','collect'):
+            raise PermissionError('Private benchmark bridge only')
     if cpu:
         if not re.fullmatch('[0-9a-f]{40}', source):
             raise PermissionError('Expected immutable source SHA')
