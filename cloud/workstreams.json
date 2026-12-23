@@ -108,5 +108,25 @@
     "kernel": "mathewzhou/met23-p0-gpu-bench",
     "auto_recover": false,
     "formal_enabled": false
+  },
+  "met23-p0-summary": {
+    "branch": "model/longitudinal-tracking",
+    "source_sha": "a838943b1e2a3241584f67c5429839bb4caf53ec",
+    "authorized_actor": "Strange-Noah",
+    "entrypoint": "experiments.met23_p0.summary",
+    "dataset": "",
+    "kernel": "",
+    "auto_recover": false,
+    "formal_enabled": false
+  },
+  "met23-p0-native": {
+    "branch": "model/longitudinal-tracking",
+    "source_sha": "a838943b1e2a3241584f67c5429839bb4caf53ec",
+    "authorized_actor": "Strange-Noah",
+    "entrypoint": "experiments.met23_p0.native",
+    "dataset": "",
+    "kernel": "",
+    "auto_recover": false,
+    "formal_enabled": false
   }
 }

@@ -73,6 +73,9 @@ jobs:
           ref: ${{ steps.route.outputs.source_sha }}
           persist-credentials: false
           fetch-depth: 0
+      - name: Validate exact D06 code without provider credentials
+        if: (matrix.workstream == 'met23-p0-summary' || matrix.workstream == 'met23-p0-native') && steps.route.outputs.enabled == 'true'
+        run: python -B -m unittest experiments.met23_p0.test_d06 experiments.met23_p0.test_chain experiments.met23_p0.test_retry
       - name: Materialize the approved event wrapper over the original P0 dispatcher
         if: matrix.workstream == 'met23-p0-chain' && steps.route.outputs.enabled == 'true'
         env:
@@ -104,6 +107,8 @@ jobs:
           NOVO_APPROVED_WORKSTREAM_REF: ${{ steps.route.outputs.approved_ref }}
           NOVO_REPOSITORY: ${{ github.repository }}
           ENTRYPOINT: ${{ steps.route.outputs.entrypoint }}
+          MET23_NATIVE_CPU_SHA256: ${{ matrix.workstream == 'met23-p0-native' && vars.MET23_NATIVE_CPU_SHA256 || '' }}
+          MET23_NATIVE_GPU_SHA256: ${{ matrix.workstream == 'met23-p0-native' && vars.MET23_NATIVE_GPU_SHA256 || '' }}
           MET23_CPU_PLAN_SHA256: ${{ matrix.workstream == 'met23-p0-chain' && vars.MET23_CPU_PLAN_SHA256 || '' }}
           MET23_GPU_PLAN_SHA256: ${{ matrix.workstream == 'met23-p0-chain' && vars.MET23_GPU_PLAN_SHA256 || '' }}
           P0_PLAN_DIGEST: ${{ matrix.workstream == 'met23-p0-cpu' && vars.MET23_CPU_PLAN_SHA256 || matrix.workstream == 'met23-p0-gpu' && vars.MET23_GPU_PLAN_SHA256 || '' }}
