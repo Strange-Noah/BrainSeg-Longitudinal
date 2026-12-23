@@ -38,17 +38,3 @@ jobs:
           assert all(panel.size for panel in (x, y, z))
           assert "0.502 mL" in summary
           PY
-
-      - name: Check approved P0 controller in isolation for this review
-        if: github.event_name == 'pull_request' && github.event.pull_request.number == 85
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-          ref: a838943b1e2a3241584f67c5429839bb4caf53ec
-          path: controller
-      - name: Exercise D06 offline without secrets
-        if: github.event_name == 'pull_request' && github.event.pull_request.number == 85
-        working-directory: controller
-        run: |
-          python -m compileall -q experiments/met23_p0
-          python -B -m unittest experiments.met23_p0.test_d06 experiments.met23_p0.test_chain experiments.met23_p0.test_retry -v
