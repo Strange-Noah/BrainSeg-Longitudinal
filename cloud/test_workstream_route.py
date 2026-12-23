@@ -31,6 +31,21 @@ class RoutingTests(unittest.TestCase):
         args.update(kw)
         return route(**args)
 
+    def test_d06_route(self):
+        with patch('cloud.resolve_workstream.subprocess.run'):
+            for key,mode in [('summary','collect'),('native','validate'),('native','collect'),('native','benchmark')]:
+                name='met23-p0-'+key
+                result=self.call(name=name,mode=mode)
+                self.assertEqual(result['entrypoint'],'experiments.met23_p0.'+key)
+                self.assertEqual(result['source_sha'],self.policy[name]['source_sha'])
+                for bad in [dict(actor='other'),dict(mode='formal'),dict(source='a'*40),
+                            dict(cpu=True),dict(kernel='user/custom'),dict(dataset='another')]:
+                    with self.assertRaises(PermissionError):
+                        self.call(**(dict(name=name,mode=mode)|bad))
+                self.assertEqual(self.call(name=name,event='schedule')['enabled'],'false')
+            with self.assertRaises(PermissionError):
+                self.call(name='met23-p0-summary',mode='benchmark')
+
     def test_scheduled_disabled_without_personal_code(self):
         with patch('cloud.workstream_route.resolve', side_effect=AssertionError('must not resolve model')):
             self.assertEqual(self.call(event='schedule', actor='scheduler')['enabled'],'false')
