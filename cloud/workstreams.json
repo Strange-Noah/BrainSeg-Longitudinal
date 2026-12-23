@@ -121,12 +121,22 @@
   },
   "met23-p0-native": {
     "branch": "model/longitudinal-tracking",
-    "source_sha": "a838943b1e2a3241584f67c5429839bb4caf53ec",
+    "source_sha": "66dbcf07c7bc09454ae7dc255f52d1542f13f6c9",
     "authorized_actor": "Strange-Noah",
     "entrypoint": "experiments.met23_p0.native",
     "dataset": "",
     "kernel": "",
     "auto_recover": false,
     "formal_enabled": false
+  },
+  "met23-p1-hgb": {
+    "branch": "model/longitudinal-tracking",
+    "source_sha": "66dbcf07c7bc09454ae7dc255f52d1542f13f6c9",
+    "authorized_actor": "Strange-Noah",
+    "entrypoint": "experiments.met23_p0.formal",
+    "dataset": "",
+    "kernel": "",
+    "auto_recover": false,
+    "formal_enabled": true
   }
 }
