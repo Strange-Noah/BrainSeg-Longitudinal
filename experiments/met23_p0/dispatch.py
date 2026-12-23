@@ -39,38 +39,17 @@ def retry_names(plan,slug,sec,pin):
     kernel_id='mathewzhou/'+stem+'-bench'
     return stem,dataset,kernel_id
 
-def main():
-    e=os.environ
-    slug,gpu,sec=validate(e)
-    if e['MODE']=='validate':
-        print('P0 route validated; no submission')
-        return
-    pin=e['P0_PLAN_DIGEST']
-    require(re.fullmatch('[0-9a-f]{64}',pin))
-    src,bucket=connect()
-    out,dest=connect(output=True)
+def publish(e,api,source,output,role,pin,plan,inputs):
+    src,bucket=source
+    out,dest=output
+    gpu=role=='gpu'
+    sec=plan['seconds']
+    slug='met23-p0-'+role
     prefix="private-bench/"+slug+"/"+pin
-    doc=src.get_object(Bucket=bucket,Key=prefix+"/plan.json")["Body"].read()
-    require(hashlib.sha256(doc).hexdigest()==pin)
-    plan=json.loads(doc)
-    require(plan['role']==slug and plan['controller']==e['NOVO_SOURCE_SHA'])
-    require(plan['p0_only'] is True and plan['seconds']==sec)
     key=prefix+"/result.tar"
-    if e['MODE']=='collect':
-        proof=json.loads(out.get_object(Bucket=dest,Key=key+'.receipt')['Body'].read())
-        body=out.get_object(Bucket=dest,Key=key)['Body']
-        h=hashlib.sha256()
-        for part in body.iter_chunks(8388608):h.update(part)
-        require(h.hexdigest()==proof['sha256'] and proof['plan']==pin)
-        print('Independent result digest',h.hexdigest())
-        return
-    stem,dataset,kernel_id=retry_names(plan,slug,sec,pin)
-    from kaggle.api.kaggle_api_extended import KaggleApi
-    api=KaggleApi()
-    api.authenticate()
-    if gpu:
-        q=api.quota_view().gpu_quota
-        require(not q.is_pay_to_scale_enabled and (q.total_time_allowed-q.time_used-q.time_reserved).total_seconds()>=sec)
+    stem=slug+'-d06-'+pin[:10]
+    dataset='mathewzhou/'+stem+'-inputs'
+    kernel_id='mathewzhou/'+stem+'-bench'
     def sign(client,method,b,k):
         p=dict(Bucket=b,Key=k)
         if method=='put_object':p['IfNoneMatch']='*'
@@ -79,7 +58,7 @@ def main():
     require(re.fullmatch('[0-9a-f]{64}',item))
     input_key="private-bench/bundles/"+item+".tar"
     require(src.head_object(Bucket=bucket,Key=input_key)['Metadata']['sha256']==item)
-    pkg=dict(plan=pin,expires=int(time.time())+14400,seconds=sec,gpu=gpu,sha=item,
+    pkg=dict(inputs=inputs,plan=pin,expires=int(time.time())+14400,seconds=sec,gpu=gpu,sha=item,
              url=sign(src,'get_object',bucket,input_key),
              put=sign(out,'put_object',dest,key),receipt=sign(out,'put_object',dest,key+'.receipt'))
     for ds in api.dataset_list(mine=True,search=stem):
@@ -94,7 +73,7 @@ def main():
         digest=hashlib.sha256(body).hexdigest()
         (data/'p0.json').write_bytes(body)
         (data/'dataset-metadata.json').write_text(json.dumps(dict(id=dataset,title=stem.replace('-',' ')+' inputs',licenses=[{'name':'other'}],isPrivate=True)))
-        out.put_object(Bucket=dest,Key=prefix+'/claim.json',IfNoneMatch='*',Body=json.dumps(dict(grant_sha=digest,run=e['GITHUB_RUN_ID'])).encode())
+        out.put_object(Bucket=dest,Key="private-bench/met23-p0-d06/"+role+"/claim.json",IfNoneMatch='*',Body=json.dumps(dict(plan=pin,grant_sha=digest,run=e['GITHUB_RUN_ID'])).encode())
         cli('datasets','create','-p',str(data),'-q','-t')
         for _ in range(36):
             try:
@@ -106,13 +85,10 @@ def main():
         else:raise RuntimeError("Private input readback failed")
         folder=root/'job'
         folder.mkdir()
-        (folder/'main.py').write_text('EXPECTED='+repr(digest)+'\n'+Path(__file__).with_name('worker.py').read_text())
+        (folder/'main.py').write_text('EXPECTED='+repr(digest)+'\n'+Path(__file__).with_name('device.py').read_text()+'\n'+Path(__file__).with_name('worker.py').read_text())
         (folder/'kernel-metadata.json').write_text(json.dumps(dict(id=kernel_id,title=stem.replace('-',' ')+' bench',code_file='main.py',
           language='python',kernel_type='script',is_private=True,enable_gpu=gpu,enable_internet=True,dataset_sources=[dataset],competition_sources=[],kernel_sources=[])))
         result=cli('kernels','push','-p',str(folder),'-t',str(sec),*(['--accelerator','NvidiaTeslaT4'] if gpu else []))
         match=re.search(r'version\s+(\d+)',result,re.I)
-        require(match)
+        require(match and int(match[1])==1)
         print(json.dumps(dict(event='submitted',kernel=kernel_id,attempt=plan['attempt'],version=int(match[1]),grant=digest)))
-if __name__=='__main__':
-    try:main()
-    except Exception as exc:raise RuntimeError('P0 dispatch failed: '+type(exc).__name__) from None
