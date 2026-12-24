@@ -100,6 +100,11 @@ def publish(api,src,out,role,pin,index,base,attempt,stem,seconds,done,names):
     pkg=dict(plan=pin,role=role,formal=True,attempt=attempt,source=SOURCE,inputs=grants,outputs=outputs,
              completed=done,expires=int(time.time())+ttl,seconds=seconds,bundle=BUNDLE,
              bundle_url=sign(src,'private-bench/bundles/'+BUNDLE+'.tar'))
+    submit(api,out,base,stem,pkg)
+
+def submit(api,out,base,stem,pkg):
+    gpu=pkg['role'] in ('b','l')
+    attempt,seconds,pin,grants=(pkg[k] for k in ('attempt','seconds','plan','inputs'))
     body=dump(pkg);digest=sha(body)
     dataset='mathewzhou/'+stem+'-inputs';kernel='mathewzhou/'+stem+'-batch'
     check(not any(d.ref==dataset for d in api.dataset_list(mine=True,search=stem)))

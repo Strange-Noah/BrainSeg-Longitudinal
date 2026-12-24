@@ -7,8 +7,8 @@ def run_batch():
     valid=[p for p in Path('/kaggle/input').rglob('lease.json') if hashlib.sha256(p.read_bytes()).hexdigest()==EXPECTED]
     if len(valid)!=1:raise ValueError('mount')
     d=json.loads(valid[0].read_bytes())
-    gpu=d['role']=='b'
-    if d['role'] not in ['a','b'] or d['plan']!=PIN or d['expires']<start+d['seconds']+120:raise ValueError('lease')
+    gpu=d['role'] in ('b','l')
+    if d['role'] not in ['a','b','l'] or d['plan']!=PIN or d['expires']<start+d['seconds']+120:raise ValueError('lease')
     env=device(gpu)
     with tempfile.TemporaryDirectory() as wd:
         root=Path(wd)
@@ -23,7 +23,7 @@ def run_batch():
         env.update(PYTHONPATH=str(root/'vendor'),PYTHONNOUSERSITE='1',KAILE_ROOT=str(root/'kaile'),
                    UPSTREAM=str(root/'upstream'),OMP_NUM_THREADS='2',MKL_NUM_THREADS='2',OPENBLAS_NUM_THREADS='1')
         print('P1_ENTRY',d['role'],d['attempt'],flush=True)
-        proc=subprocess.Popen([sys.executable,'-B','-u','-m','p1.production'],cwd=wd,env=env,
+        proc=subprocess.Popen([sys.executable,'-B','-u','-m','p1.long_gpu' if d['role']=='l' else 'p1.production'],cwd=wd,env=env,
                 stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
         for line in proc.stdout:
             if re.fullmatch(r'P1_(?:PROGRESS|STOP|IMPORT) [A-Za-z0-9@.,_ -]{1,280}',line.strip()):
