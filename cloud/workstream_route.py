@@ -36,6 +36,9 @@ def route(name, source, actor, ref, event, mode='', dataset='', kernel='', cpu=F
     if name == 'met23-p1-index':
         if cpu or event != 'workflow_dispatch' or mode != 'prepare' or source or dataset or kernel:
             raise PermissionError('Only frozen TRAIN index preparation is allowed')
+    if name in ('met23-p1-targets','met23-p1-resenc'):
+        if cpu or event != 'workflow_dispatch' or mode not in ('formal','collect','recover') or source or dataset or kernel:
+            raise PermissionError('Fixed formal neural roles only')
     record = registry[name]
     if event == 'schedule' and not record['auto_recover']:
         return {'enabled': 'false', 'reason': 'automatic recovery disabled'}
@@ -54,7 +57,7 @@ def route(name, source, actor, ref, event, mode='', dataset='', kernel='', cpu=F
             return {'enabled': 'true', 'source_sha': source, 'approved_ref': 'origin/main'}
     elif mode == 'formal' and not record['formal_enabled']:
         raise PermissionError('Formal training disabled for archived campaign')
-    elif mode == 'recover' and not record['auto_recover']:
+    elif mode == 'recover' and not record['auto_recover'] and name not in ('met23-p1-targets','met23-p1-resenc'):
         return {'enabled': 'false', 'reason': 'automatic recovery disabled'}
     source = source or record['source_sha']
     record = resolve(name, source, actor)
