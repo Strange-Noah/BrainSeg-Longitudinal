@@ -8,10 +8,16 @@ from .p1_index import get,ROOT,WEIGHTS
 from .inputs import ARCH,RAW,VIS,MP,MAPS
 from .formal import SCR,SLUG,read,sha,check,IMAGE
 
-SOURCE='a05f1902a118839feba62a378ddcb2806820dde9'
-BUNDLE='10d4f68df6d960f9a1c2d865e9665b0d90545ec8a2e56c91da0a27d315770b6a'
+SOURCE='22c1de1c9e720840df52e5bb10199f89cdc58897'
+BUNDLE='9e72b08004b295d7da65aa68ed9294fa0cb151489d02b3451afd39257d4b2b69'
+OLD='a05f1902a118839feba62a378ddcb2806820dde9'
+ORIGINAL='10d4f68df6d960f9a1c2d865e9665b0d90545ec8a2e56c91da0a27d315770b6a'
 INDEX='11584eb5607de2369ed9bcd49900283b2730e8d1876ce95382faa335c77c6a1a'
 BUDGET=14400
+PRIOR={
+ 'b':('f702adc9dd56f44ca8c690b5c36287f1bc6ec1c4cafb0213f97542ab56d6269c',127,'3a9920b8af459fbb9d128f7931280f52417f7422f7f7420666269ac4ce5939ea'),
+ 'a':('5ebe6e38ba840d18768b96a038625680e83671e121cf4f8c26281418c175162a',26,'9b84194ad9b13446db318c253f1234e03d25f4e1b390fda8e426addc05da6ea3')}
+
 def dump(v):return json.dumps(v,sort_keys=True,separators=(',',':')).encode()
 
 def ls(pair,prefix):
@@ -24,16 +30,27 @@ def save(pair,key,data):
     c.put_object(Bucket=b,Key=key,Body=data,IfNoneMatch='*',Metadata={'sha256':sha(data)})
     check(read(pair,key,len(data))==data)
 
-def audit(out,base,pin,names,keys):
+def audit(out,base,pin,names,keys,source=SOURCE):
     done={}
     def verify(key):
         rec=json.loads(read(out,base+key+'.json',2048))
         tag=rec['name']
-        check(rec['source']==SOURCE and rec['plan']==pin and (tag==key or
+        check(rec['source']==source and rec['plan']==pin and (tag==key or
               ('-pause-' in key and tag.startswith(key+'-') and tag[len(key)+1:].isdigit())))
         check(key in names or re.fullmatch(r'I(?:-minus|0|2)-[0-4]-pause-[1-9]',key))
         b=read(out,base+key,950000000)
         check(len(b)==rec['n'] and sha(b)==rec['sha'])
+        if key.startswith('case-') and b.startswith(b'{"parts":'):
+            import hashlib
+            obj=json.loads(b)
+            full=hashlib.sha256();n=0
+            for i,h in enumerate(obj['parts']):
+                part=key+'-part-'+str(i)
+                check(part in keys and part+'.json' in keys)
+                v=read(out,base+part,24*1024*1024)
+                check(sha(v)==h)
+                full.update(v);n+=len(v)
+            check(n==obj['size'] and full.hexdigest()==obj['sha'])
         return tag,dict(rec,object=key)
     tasks=[k[:-5] for k in keys if k.endswith('.json') and k[:-5] in keys]
     with ThreadPoolExecutor(4) as pool:done.update(pool.map(verify,tasks))
@@ -77,7 +94,9 @@ def publish(api,src,out,role,pin,index,base,attempt,stem,seconds,done,names):
     for key in names-set(done):
         k=base+key
         outputs[key]=dict(get=sign(out,k),put=sign(out,k,True),receipt=sign(out,k+'.json',True),proof=sign(out,k+'.json'))
-    for key,rec in done.items():outputs[key]=dict(get=sign(out,base+rec['object']))
+    for key,rec in done.items():
+        location=base if rec['plan']==pin else 'private-bench/met23-p1-d10/'+PRIOR[role][0]+'/'
+        outputs[key]=dict(get=sign(out,location+rec['object']))
     pkg=dict(plan=pin,role=role,formal=True,attempt=attempt,source=SOURCE,inputs=grants,outputs=outputs,
              completed=done,expires=int(time.time())+ttl,seconds=seconds,bundle=BUNDLE,
              bundle_url=sign(src,'private-bench/bundles/'+BUNDLE+'.tar'))
@@ -88,7 +107,7 @@ def publish(api,src,out,role,pin,index,base,attempt,stem,seconds,done,names):
     def quota():
         q=api.quota_view().gpu_quota
         check(not q.is_pay_to_scale_enabled)
-        if gpu:check((q.total_time_allowed-q.time_used-q.time_reserved).total_seconds()>=32400+seconds)
+        if gpu:check((q.total_time_allowed-q.time_used-q.time_reserved).total_seconds()>=10800+seconds)
     quota()
     with tempfile.TemporaryDirectory() as tmp:
         path=Path(tmp);data=path/'data';data.mkdir()
@@ -123,7 +142,7 @@ def start(role):
           and e['GITHUB_REF']=='refs/heads/main' and e['GITHUB_EVENT_NAME']=='workflow_dispatch'
           and e['MODE'] in ('formal','collect','recover') and e['FORMAL_TRAINING_AUTHORIZED']=='true'
           and e['FREE_RESOURCE_AUTHORIZED']=='true' and int(e['APPROVED_GPU_BUDGET_SECONDS'])==(BUDGET if gpu else 0))
-    seconds=BUDGET if gpu else 10800
+    seconds=BUDGET if gpu else 21600
     check(int(e['GPU_SESSION_SECONDS'])==seconds)
     src,out=connect(),connect(output=True)
     index=json.loads(get(out,ROOT+INDEX+'.json',INDEX))
@@ -140,11 +159,18 @@ def start(role):
         check(v['current_epoch']==300 and v['fold']==0 and v['is_long'] and v['fusion']==30)
         check(len(set(groups['long']))==168 and not set(groups['long'])&set(groups['f0']))
     get(src,'private-bench/bundles/'+BUNDLE+'.tar',BUNDLE,16000000)
-    # The observer tracks the original D10 plan and claim.
-    plan=dump(dict(role=role,source=SOURCE,code='0a62c2b301112aa81747d504a437ccb0824c7282',bundle=BUNDLE,index=INDEX,seconds=seconds,
+    parent,count,verified=PRIOR[role]
+    prior='private-bench/met23-p1-d10/'+parent+'/'
+    raw=json.loads(get(out,prior+'plan',parent))
+    check(raw['source']==OLD and raw['bundle']==ORIGINAL and raw['index']==INDEX and raw['role']==role)
+    oldkeys=ls(out,prior)
+    inherited={'case-'+str(i) for i in range(count)}|{'weights'}
+    check(not any(x+'.json' not in oldkeys or x not in oldkeys for x in inherited))
+    print('P1_OLD',count,'unreceipted_next',int('case-'+str(count) in oldkeys),flush=True)
+    plan=dump(dict(role=role,source=SOURCE,code=os.environ['NOVO_SOURCE_SHA'],parent=parent,parent_digest=verified,reserve=10800,bundle=BUNDLE,index=INDEX,seconds=seconds,
                    task='met23-p0-20261223T193006-031c45',phase='P1',formal=True))
     pin=sha(plan)
-    base='private-bench/met23-p1-d10/'+pin+'/'
+    base='private-bench/met23-p1-d11/'+pin+'/'
     keys=ls(out,base)
     if 'plan' not in keys:
         check(e['MODE']=='formal' and not keys)
@@ -168,29 +194,35 @@ def start(role):
         state=api.kernels_status(slug).status.name.upper()
         print('P1_STATE',slug,int(meta['id']),1,state,flush=True)
         return state
+    required=names.copy()
+    if gpu:names.update('case-'+str(i)+'-part-'+str(j) for i in range(count,140) for j in range(64))
     attempt=sum(k.startswith('claim-') for k in keys)
-    print('P1_PLAN',role,pin,attempt,flush=True)
     if attempt:
         check(json.loads(read(out,base+'claim-'+str(attempt),2048))['plan']==pin)
         state=status(attempt)
-        print('P1_RECEIPTS',sum(k.endswith('.json') for k in keys),flush=True)
-        print('P1_HEALTH',int('weights.json' in keys),sum(k.startswith('case-') and k.endswith('.json') for k in keys),
+        print('P1_HEALTH',count+sum(bool(re.fullmatch(r'case-[0-9]+\.json',k)) for k in keys),
               sum(k.startswith('I') and k.endswith('.json') for k in keys),flush=True)
         if state not in ('COMPLETE','ERROR'):return
+    else:check(e['MODE']=='formal')
+    done=audit(out,prior,parent,inherited,oldkeys,OLD)
+    check(set(done)==inherited and sha(dump(done))==verified)
+    print('P1_INHERITED',len(done),verified,flush=True)
+    print('P1_PLAN',role,pin,attempt,flush=True)
+    if attempt:
         logs=api.kernels_logs('mathewzhou/'+stem(attempt)+'-batch/1')
         for m in re.findall(r'P1_(?:STOP|IMPORT|PROGRESS) [A-Za-z0-9@.,_ -]{1,180}',logs)[-5:]:
             print(m,flush=True)
-        done=audit(out,base,pin,names,keys)
+        extra=audit(out,base,pin,names,keys)
+        check(not set(extra)&set(done))
+        done.update(extra)
         print('P1_VERIFIED',len(done),sha(dump(done)),flush=True)
         if 'final' in done:
-            check(set(done)>=names and state=='COMPLETE' and done['final']['sha'] in logs)
+            check(set(done)>=required and state=='COMPLETE' and done['final']['sha'] in logs)
             print('P1_ACCEPTED',role,done['final']['sha'],flush=True)
             return
         check(state=='COMPLETE' and 'P1_PROGRESS paused' in logs)
         if e['MODE']!='recover':return
-    else:
-        check(e['MODE']=='formal')
-        done={}
+
     attempt+=1
     check(1<=attempt<=4)
     if gpu:names.update(s+'-pause-'+str(attempt) for s in stems)
