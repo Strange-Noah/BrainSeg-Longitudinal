@@ -151,7 +151,7 @@
   },
   "met23-p1-targets": {
     "branch": "model/longitudinal-tracking",
-    "source_sha": "0a62c2b301112aa81747d504a437ccb0824c7282",
+    "source_sha": "1b61ad38263032b882b8950bc6b81b2ef37f15e4",
     "authorized_actor": "Strange-Noah",
     "entrypoint": "experiments.met23_p0.p1_targets",
     "dataset": "",
@@ -161,7 +161,7 @@
   },
   "met23-p1-resenc": {
     "branch": "model/longitudinal-tracking",
-    "source_sha": "0a62c2b301112aa81747d504a437ccb0824c7282",
+    "source_sha": "1b61ad38263032b882b8950bc6b81b2ef37f15e4",
     "authorized_actor": "Strange-Noah",
     "entrypoint": "experiments.met23_p0.p1_resenc",
     "dataset": "",
