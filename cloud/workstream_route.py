@@ -33,6 +33,9 @@ def route(name, source, actor, ref, event, mode='', dataset='', kernel='', cpu=F
     if name == 'met23-p1-hgb':
         if cpu or event != 'workflow_dispatch' or mode not in ('formal','collect') or source or dataset or kernel:
             raise PermissionError('Formal private CPU HGB only')
+    if name == 'met23-p1-index':
+        if cpu or event != 'workflow_dispatch' or mode != 'prepare' or source or dataset or kernel:
+            raise PermissionError('Only frozen TRAIN index preparation is allowed')
     record = registry[name]
     if event == 'schedule' and not record['auto_recover']:
         return {'enabled': 'false', 'reason': 'automatic recovery disabled'}
