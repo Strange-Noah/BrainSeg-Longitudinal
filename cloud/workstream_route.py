@@ -33,6 +33,9 @@ def route(name, source, actor, ref, event, mode='', dataset='', kernel='', cpu=F
     if name == 'met23-p1-hgb':
         if cpu or event != 'workflow_dispatch' or mode not in ('formal','collect') or source or dataset or kernel:
             raise PermissionError('Formal private CPU HGB only')
+    if name == 'met23-p1-verify':
+        if cpu or event != 'workflow_dispatch' or mode != 'collect' or source or dataset or kernel:
+            raise PermissionError('Fixed D11 read-only verification only')
     if name == 'met23-p1-index':
         if cpu or event != 'workflow_dispatch' or mode != 'prepare' or source or dataset or kernel:
             raise PermissionError('Only frozen TRAIN index preparation is allowed')
