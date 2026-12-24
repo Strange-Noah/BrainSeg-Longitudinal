@@ -140,7 +140,8 @@ def start(role):
         check(v['current_epoch']==300 and v['fold']==0 and v['is_long'] and v['fusion']==30)
         check(len(set(groups['long']))==168 and not set(groups['long'])&set(groups['f0']))
     get(src,'private-bench/bundles/'+BUNDLE+'.tar',BUNDLE,16000000)
-    plan=dump(dict(role=role,source=SOURCE,code=e['NOVO_SOURCE_SHA'],bundle=BUNDLE,index=INDEX,seconds=seconds,
+    # The observer tracks the original D10 plan and claim.
+    plan=dump(dict(role=role,source=SOURCE,code='0a62c2b301112aa81747d504a437ccb0824c7282',bundle=BUNDLE,index=INDEX,seconds=seconds,
                    task='met23-p0-20261223T193006-031c45',phase='P1',formal=True))
     pin=sha(plan)
     base='private-bench/met23-p1-d10/'+pin+'/'
@@ -157,9 +158,13 @@ def start(role):
     def status(i):
         slug='mathewzhou/'+stem(i)+'-batch'
         req=ApiGetKernelRequest();req.user_name,req.kernel_slug=slug.split('/')
-        with api.build_kaggle_client() as client:meta=client.kernels.kernels_api_client.get_kernel(req).to_dict()['metadata']
-        check(meta['ref']==slug and meta['isPrivate'] and meta['currentVersionNumber']==1 and
-              meta['dockerImage'].endswith('@sha256:'+IMAGE['gpu' if gpu else 'cpu']))
+        for _ in range(16):
+            with api.build_kaggle_client() as client:
+                meta=client.kernels.kernels_api_client.get_kernel(req).to_dict()['metadata']
+            check(meta['ref']==slug and meta['isPrivate'] and meta['currentVersionNumber']==1)
+            if meta.get('dockerImage'):break
+            time.sleep(5)
+        check(meta.get('dockerImage','').endswith('@sha256:'+IMAGE['gpu' if gpu else 'cpu']))
         state=api.kernels_status(slug).status.name.upper()
         print('P1_STATE',slug,int(meta['id']),1,state,flush=True)
         return state
@@ -169,6 +174,8 @@ def start(role):
         check(json.loads(read(out,base+'claim-'+str(attempt),2048))['plan']==pin)
         state=status(attempt)
         print('P1_RECEIPTS',sum(k.endswith('.json') for k in keys),flush=True)
+        print('P1_HEALTH',int('weights.json' in keys),sum(k.startswith('case-') and k.endswith('.json') for k in keys),
+              sum(k.startswith('I') and k.endswith('.json') for k in keys),flush=True)
         if state not in ('COMPLETE','ERROR'):return
         logs=api.kernels_logs('mathewzhou/'+stem(attempt)+'-batch/1')
         for m in re.findall(r'P1_(?:STOP|IMPORT|PROGRESS) [A-Za-z0-9@.,_ -]{1,180}',logs)[-5:]:
