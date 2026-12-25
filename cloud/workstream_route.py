@@ -36,7 +36,7 @@ def route(name, source, actor, ref, event, mode='', dataset='', kernel='', cpu=F
     if name == 'met23-p1-verify':
         if cpu or event != 'workflow_dispatch' or mode != 'collect' or source or dataset or kernel:
             raise PermissionError('Fixed D11 read-only verification only')
-    if name == 'met23-p1-f0':
+    if name in ('met23-p1-f0','met23-p1-f0-eval'):
         if cpu or event != 'workflow_dispatch' or mode not in ('prepare','collect','recover') or source or dataset or kernel:
             raise PermissionError('Fixed D12 inference only')
     if name == 'met23-p1-index':
@@ -63,7 +63,7 @@ def route(name, source, actor, ref, event, mode='', dataset='', kernel='', cpu=F
             return {'enabled': 'true', 'source_sha': source, 'approved_ref': 'origin/main'}
     elif mode == 'formal' and not record['formal_enabled']:
         raise PermissionError('Formal training disabled for archived campaign')
-    elif mode == 'recover' and not record['auto_recover'] and name not in ('met23-p1-targets','met23-p1-resenc','met23-p1-long','met23-p1-f0'):
+    elif mode == 'recover' and not record['auto_recover'] and name not in ('met23-p1-targets','met23-p1-resenc','met23-p1-long','met23-p1-f0','met23-p1-f0-eval'):
         return {'enabled': 'false', 'reason': 'automatic recovery disabled'}
     source = source or record['source_sha']
     record = resolve(name, source, actor)
