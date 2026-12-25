@@ -8,7 +8,7 @@ def run_batch():
     if len(valid)!=1:raise ValueError('mount')
     d=json.loads(valid[0].read_bytes())
     gpu=d['role'] in ('b','l')
-    if d['role'] not in ['a','b','l','f'] or d['plan']!=PIN or d['expires']<start+d['seconds']+120:raise ValueError('lease')
+    if d['role'] not in ['a','b','l','f','e'] or d['plan']!=PIN or d['expires']<start+d['seconds']+120:raise ValueError('lease')
     if d['role']=='f':
         n=int(subprocess.check_output([sys.executable,'-c','import torch; print(torch.cuda.device_count())'],text=True))
         if d['formal'] or n not in (1,2):raise ValueError('F0 allocation')
@@ -31,7 +31,7 @@ def run_batch():
         env.update(PYTHONPATH=str(root/'vendor'),PYTHONNOUSERSITE='1',KAILE_ROOT=str(root/'kaile'),
                    UPSTREAM=str(root/'upstream'),OMP_NUM_THREADS='2',MKL_NUM_THREADS='2',OPENBLAS_NUM_THREADS='1')
         print('P1_ENTRY',d['role'],d['attempt'],flush=True)
-        proc=subprocess.Popen([sys.executable,'-B','-u','-m','p1.f0_predict' if d['role']=='f' else 'p1.long_gpu' if d['role']=='l' else 'p1.production'],cwd=wd,env=env,
+        proc=subprocess.Popen([sys.executable,'-B','-u','-m','p1.f0_cases' if d['role']=='e' else 'p1.f0_predict' if d['role']=='f' else 'p1.long_gpu' if d['role']=='l' else 'p1.production'],cwd=wd,env=env,
                 stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
         for line in proc.stdout:
             if re.fullmatch(r'P1_(?:PROGRESS|STOP|IMPORT) [A-Za-z0-9@.,_ -]{1,280}',line.strip()):
