@@ -103,7 +103,7 @@ def publish(api,src,out,role,pin,index,base,attempt,stem,seconds,done,names):
     submit(api,out,base,stem,pkg)
 
 def submit(api,out,base,stem,pkg):
-    gpu=pkg['role'] in ('b','l')
+    gpu=pkg['role'] in ('b','l','f')
     attempt,seconds,pin,grants=(pkg[k] for k in ('attempt','seconds','plan','inputs'))
     body=dump(pkg);digest=sha(body)
     dataset='mathewzhou/'+stem+'-inputs';kernel='mathewzhou/'+stem+'-batch'
