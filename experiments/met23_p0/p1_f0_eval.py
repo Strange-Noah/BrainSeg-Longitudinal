@@ -105,6 +105,19 @@ def results(out,base,pin,done):
     encoded=base64.b64encode(zlib.compress(payload,9)).decode()
     for i in range(0,len(encoded),1600):print('P1_AGG',i,encoded[i:i+1600],flush=True)
 
+def audited_r1(api,logs,parent,prior):
+    # One known pre-PUT capacity failure, independently verified in run 51802992681.
+    from kaggle.api.kaggle_api_extended import ApiGetKernelRequest
+    q=ApiGetKernelRequest();q.user_name='mathewzhou';q.kernel_slug='met23-p1-f-e9c990238c-r1-batch'
+    with api.build_kaggle_client() as client:
+        m=client.kernels.kernels_api_client.get_kernel(q).to_dict()['metadata']
+    check(str(m['id'])=='154929096' and m['currentVersionNumber']==1 and m['isPrivate'])
+    check('P1_STOP ValueError thread.py@59,_contextlib.py@124,f0_predict.py@178,_base.py@453,_base.py@402,thread.py@59,f0_predict.py@139,native.py@21' in logs)
+    check(logs.count('P1_STOP')==1 and 'P1_IMPORT' not in logs)
+    check(set(parent)=={a+'-'+str(i) for a in f.ARMS for i in (0,1)})
+    check(sha(dump(parent))=='33cea86358d12d81b094f45b2f625dff3cc8416101eb43d0f551b4ab0ad8ced3')
+    check(all(k in ('plan','claim-1') or k.split('.')[0] in parent for k in prior))
+
 def start():
     from kaggle.api.kaggle_api_extended import KaggleApi
     e=os.environ;mode=e['MODE'];seconds=int(e['GPU_SESSION_SECONDS'])
@@ -145,7 +158,10 @@ def start():
     parent=f.verify(out,PRED,GPU,prior)
     if 'final' not in parent:
         if mode!='recover':return
-        check(state=='COMPLETE' and 'P1_PROGRESS paused '+str(len(parent)) in logs and 'P1_STOP' not in logs)
+        if state=='ERROR' and i==1:
+            audited_r1(api,logs,parent,prior)
+        else:
+            check(state=='COMPLETE' and 'P1_PROGRESS paused '+str(len(parent)) in logs and 'P1_STOP' not in logs)
         check(0<len(parent)<420 and i<10 and not keys)
         check(all(k.split('.')[0] in parent for k in prior if '.block' in k))
         f.launch(api,src,out,PRED,GPU,i+1,kernel(i+1),parent,seconds)

@@ -15,7 +15,25 @@ def plan(rev):
         task='met23-p0-20261223T193006-031c45',phase='D12',training=False,reserve=10800,arms=ARMS,fold=0,
         gaussian=True,step=.5,tta=False,threshold=.1,edge=.5,steps=7500))
 
+def block_count(index,tag):
+    # Same axes and physical steps as f0_predict.lattice. Bound even a dense
+    # selection, allow one rounding voxel per axis and NPZ headers/metadata.
+    import math
+    check(tag in NAMES)
+    arm,i=tag.split('-')
+    grid=index['grid'][index['test'][int(i)]]
+    shape=grid['shape'];aff=grid['aff']
+    check(len(shape)==3 and all(type(n) is int and n>0 for n in shape))
+    net=[]
+    for axis,spacing in enumerate((.5,.5,.6)):
+        scale=math.hypot(*(aff[j][axis] for j in range(3)))
+        check(math.isfinite(scale) and scale>0)
+        net.append(math.ceil((shape[axis]-1)*scale/spacing)+2)
+    size=4*math.prod(shape)+(10 if arm=='A2' else 8)*math.prod(net)+1048576
+    return max(16,(size+CHUNK-1)//CHUNK)
+
 def verify(out,base,pin,keys):
+    index=json.loads(get(out,ROOT+INDEX+'.json',INDEX))
     def one(k):
         r=json.loads(read(out,base+k+'.json',2048))
         check(r['name']==k and r['source']==CODE and r['plan']==pin)
@@ -23,10 +41,12 @@ def verify(out,base,pin,keys):
         check(len(b)==r['n'])
         if k!='final':
             meta=json.loads(b)
-            check(meta['name']==k and meta['plan']==pin and 1<=len(meta['parts'])<=16)
+            check(meta['name']==k and meta['plan']==pin and 1<=len(meta['parts'])<=block_count(index,k))
+            check(len(meta['parts'])==(meta['n']+CHUNK-1)//CHUNK)
             h=hashlib.sha256();n=0
             for i,d in enumerate(meta['parts']):
                 part=get(out,base+k+'.block'+str(i),d,CHUNK)
+                check(len(part)==min(CHUNK,meta['n']-n))
                 h.update(part);n+=len(part)
             check(n==meta['n'] and h.hexdigest()==meta['sha'])
         return k,r
@@ -87,7 +107,7 @@ def launch(api,src,out,base,pin,attempt,stem,done,seconds):
         k=base+tag
         rec=obj(k)
         rec.update(receipt=sign(out,k+'.json',True),proof=sign(out,k+'.json'))
-        if tag!='final':rec['blocks']=[obj(k+'.block'+str(i)) for i in range(16)]
+        if tag!='final':rec['blocks']=[obj(k+'.block'+str(i)) for i in range(block_count(index,tag))]
         outputs[tag]=rec
     pkg=dict(plan=pin,role='f',formal=False,attempt=attempt,parent=PARENT,source=CODE,inputs=inputs,outputs=outputs,
              completed=done,expires=int(time.time())+ttl,seconds=seconds,bundle=PACKAGE,
