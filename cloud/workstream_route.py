@@ -21,9 +21,9 @@ def route(name, source, actor, ref, event, mode='', dataset='', kernel='', cpu=F
                 or source or dataset or kernel):
             raise PermissionError('Bounded two-device pilot only')
     if name == 'met23-p1-d16':
-        if (cpu or event != 'workflow_dispatch' or mode not in ('formal', 'collect')
+        if (cpu or event != 'workflow_dispatch' or mode != 'collect'
                 or source or dataset or kernel):
-            raise PermissionError('Fixed manual pair only')
+            raise PermissionError('D16 independent readback only')
     if name == 'met23-p0-chain':
         if cpu or event != 'workflow_dispatch' or mode not in ('validate','benchmark') or source or dataset or kernel:
             raise PermissionError('Fixed P0 pair only')

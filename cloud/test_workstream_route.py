@@ -63,16 +63,15 @@ class RoutingTests(unittest.TestCase):
                 with self.assertRaises(PermissionError):
                     self.call(name=name, **override)
 
-    def test_d16_formal_pair(self):
+    def test_d16_collect_only(self):
         name = 'met23-p1-d16'
         with patch('cloud.resolve_workstream.subprocess.run'):
-            for mode in ('formal', 'collect'):
-                r = self.call(name=name, mode=mode)
-                self.assertEqual(r['entrypoint'], 'experiments.met23_p0.d16_long')
-                self.assertEqual(r['source_sha'], self.policy[name]['source_sha'])
-            self.assertTrue(self.policy[name]['formal_enabled'])
+            r = self.call(name=name, mode='collect')
+            self.assertEqual(r['entrypoint'], 'experiments.met23_p0.d16_readback')
+            self.assertEqual(r['source_sha'], self.policy[name]['source_sha'])
+            self.assertFalse(self.policy[name]['formal_enabled'])
             self.assertFalse(self.policy[name]['auto_recover'])
-            for override in (dict(mode='validate'), dict(mode='benchmark'), dict(mode='recover'), dict(mode='prepare'),
+            for override in (dict(mode='formal'), dict(mode='validate'), dict(mode='benchmark'), dict(mode='recover'), dict(mode='prepare'),
                              dict(cpu=True), dict(actor='other'), dict(source='1'*40),
                              dict(event='schedule'), dict(kernel='other'), dict(dataset='other'),
                              dict(ref='refs/heads/other')):
