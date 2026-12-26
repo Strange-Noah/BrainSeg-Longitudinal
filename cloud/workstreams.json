@@ -208,5 +208,15 @@
     "kernel": "",
     "auto_recover": false,
     "formal_enabled": false
+  },
+  "met23-p0-d14": {
+    "branch": "model/longitudinal-tracking",
+    "source_sha": "0b34ba67e24b472e09a6d59497f1f8a10181b432",
+    "authorized_actor": "Strange-Noah",
+    "entrypoint": "experiments.met23_p0.d14_test",
+    "dataset": "",
+    "kernel": "",
+    "auto_recover": false,
+    "formal_enabled": false
   }
 }
