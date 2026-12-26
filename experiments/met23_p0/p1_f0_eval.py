@@ -1,4 +1,5 @@
 """D12 exact prediction continuation and native paired scoring. No optimizer or team test."""
+import subprocess
 from . import p1_f0 as f, p1_dispatch as c
 from .p1_f0_metrics import analyze, MODELS
 from .p1_dispatch import dump,sha,check,get,read,ls,save,connect,INDEX,ROOT,RAW,VIS,ARCH,MP,MAPS
@@ -74,6 +75,30 @@ def launch(api,src,out,base,pin,attempt,stem,done,parent):
              bundle_url=sign(src,'private-bench/bundles/'+PACKAGE+'.tar'))
     c.submit(api,out,base,stem,pkg)
 
+
+from array import array
+
+class ScoreRows:
+    """Preserve row order and every field used by match and cutoff, including ties."""
+    def __init__(self, rows):
+        self.keys=array('I')
+        self.peaks=array('d')
+        self.sizes=array('I')
+        self.points=array('I')
+        self.hits={}
+        for i,(j,peak,n,hits,at,*_) in enumerate(rows):
+            self.keys.append(j)
+            self.peaks.append(peak)
+            self.sizes.append(n)
+            self.points.append(at)
+            if hits:
+                self.hits[i]=hits
+    def __iter__(self):
+        for i,(j,peak,n,at) in enumerate(zip(self.keys,self.peaks,self.sizes,self.points)):
+            yield j,peak,n,self.hits.get(i,()),at
+    def __len__(self):
+        return len(self.keys)
+
 def results(out,base,pin,done):
     idx=json.loads(get(out,ROOT+INDEX+'.json',INDEX))
     def one(i):
@@ -93,8 +118,14 @@ def results(out,base,pin,done):
                     check(pts.dtype==np.int32 and len(np.unique(pts))==len(pts) and np.all((pts>=0)&(pts<np.prod(record['shape']))))
                     check(len(v['lost'])+len(v['rows'])==v['network'] and sum(r[2] for r in v['rows'])==len(pts))
                     check({r[0] for r in v['rows']}|set(v['lost'])==set(range(v['network'])))
+                    v['rows']=ScoreRows(v['rows'])
             return record
-    with ThreadPoolExecutor(4) as pool:records=list(pool.map(one,range(140)))
+    import resource
+    records=[]
+    for i in range(140):
+        records.append(one(i))
+        if (i+1)%20==0:
+            print('P1_RESTORED',i+1,resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,flush=True)
     aggregate=analyze(records)
     payload=dump(aggregate);h=sha(payload)
     key=base+'aggregate-'+h
@@ -131,9 +162,14 @@ def start():
     src,out=connect(),connect(output=True)
     api=KaggleApi();api.authenticate()
     check(get(out,PRED+'plan',GPU)==f.plan(GPU_REV))
-    data=plan(e['NOVO_SOURCE_SHA'])
+    # This verifier can only read the already completed, immutable D12 plan.
+    check(mode=='collect')
+    check(e['NOVO_SOURCE_SHA']==subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip())
+    data=plan('1bf7b33c86b986d585c5e334e058a379002665a1')
     pin=sha(data);base='private-bench/met23-p1-paired/'+pin+'/'
+    check(pin=='4619e2d27224acf55ba5cd31b4bd9206f6a4f4d46c95bd41d4b3a856416d6ede')
     keys=ls(out,base)
+    check('final' in keys and 'claim-1' in keys and 'claim-2' not in keys)
     stem=lambda i:'met23-p1-e-'+pin[:10]+'-r'+str(i)
     print('P1_PLAN e',pin,flush=True)
     done={};attempt=0
@@ -143,6 +179,7 @@ def start():
         if not logs:return
         done=c.audit(out,base,pin,SCANS|{'final'},keys,CODE)
         print('P1_VERIFIED e',len(done),sha(dump(done)),flush=True)
+        check(sha(dump(done))=='67145193638220a0307998b3cfef52028a1fcd753d034e799a511e2a034d89af')
         if 'final' in done:
             check(state=='COMPLETE' and set(done)==SCANS|{'final'} and done['final']['sha'] in logs)
             check(sha(dump({k:done[k]['sha'] for k in SCANS}))==done['final']['sha'])
