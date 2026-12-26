@@ -47,6 +47,22 @@ class RoutingTests(unittest.TestCase):
                 with self.assertRaises(PermissionError):
                     self.call(name=name, **override)
 
+    def test_d15_test_only(self):
+        name = 'met23-p0-d15'
+        with patch('cloud.resolve_workstream.subprocess.run'):
+            for mode in ('validate', 'benchmark', 'collect'):
+                r = self.call(name=name, mode=mode)
+                self.assertEqual(r['entrypoint'], 'experiments.met23_p0.d15_test')
+                self.assertEqual(r['source_sha'], self.policy[name]['source_sha'])
+            self.assertFalse(self.policy[name]['formal_enabled'])
+            self.assertFalse(self.policy[name]['auto_recover'])
+            for override in (dict(mode='formal'), dict(mode='recover'), dict(mode='prepare'),
+                             dict(cpu=True), dict(actor='other'), dict(source='1'*40),
+                             dict(event='schedule'), dict(kernel='other'), dict(dataset='other'),
+                             dict(ref='refs/heads/other')):
+                with self.assertRaises(PermissionError):
+                    self.call(name=name, **override)
+
     def test_d06_route(self):
         with patch('cloud.resolve_workstream.subprocess.run'):
             for key,mode in [('summary','collect'),('native','validate'),('native','collect'),('native','benchmark')]:
