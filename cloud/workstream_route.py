@@ -67,6 +67,18 @@ def route(name, source, actor, ref, event, mode='', dataset='', kernel='', cpu=F
         return {'enabled': 'false', 'reason': 'automatic recovery disabled'}
     source = source or record['source_sha']
     record = resolve(name, source, actor)
+    if name == 'met23-p1-f0-eval' and mode == 'collect':
+        # Keep the original D12 producer and authorize only its fixed reader.
+        if (source != '1bf7b33c86b986d585c5e334e058a379002665a1' or
+                record['branch'] != 'model/longitudinal-tracking' or
+                record['entrypoint'] != 'experiments.met23_p0.p1_f0_eval'):
+            raise PermissionError('Unexpected D12 source')
+        audit = 'f83d3b752703fcba27fdf07f09690db2fa58ee87'
+        branch = 'origin/'+record['branch']
+        subprocess.run(['git', 'merge-base', '--is-ancestor', source, audit], check=True)
+        subprocess.run(['git', 'merge-base', '--is-ancestor', audit, branch], check=True)
+        return dict(enabled='true', source_sha=audit, approved_ref=branch,
+                    dataset='', kernel='', entrypoint=record['entrypoint'])
     if name == 'met23-p1-hgb' and mode == 'collect':
         # The original formal plan and claim stay bound to their submission controller.
         if (source != '66dbcf07c7bc09454ae7dc255f52d1542f13f6c9' or
