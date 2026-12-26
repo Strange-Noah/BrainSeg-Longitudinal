@@ -12,6 +12,10 @@ def route(name, source, actor, ref, event, mode='', dataset='', kernel='', cpu=F
     if ref != 'refs/heads/main':
         raise PermissionError('Credential-bearing dispatch must originate on main')
     registry = json.loads(Path('cloud/workstreams.json').read_text())
+    if name == 'met23-p0-d14':
+        if (cpu or event != 'workflow_dispatch' or mode not in ('validate', 'benchmark', 'collect')
+                or source or dataset or kernel):
+            raise PermissionError('Fixed synthetic CPU checks only')
     if name == 'met23-p0-chain':
         if cpu or event != 'workflow_dispatch' or mode not in ('validate','benchmark') or source or dataset or kernel:
             raise PermissionError('Fixed P0 pair only')
