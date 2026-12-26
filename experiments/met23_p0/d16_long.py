@@ -44,15 +44,15 @@ def wait_for_slot(api):
         state=api.kernels_status(PREVIOUS).status.name.upper()
         if last!=state:print('D16_PRIOR',155282978,1,state,flush=True)
         last=state
-        if state in ('COMPLETE','ERROR','CANCELLED'):return
-        check(state in ('RUNNING','QUEUED') and time.monotonic()<until)
+        if state in ('COMPLETE','ERROR','CANCEL_ACKNOWLEDGED'):return
+        check(state in ('RUNNING','QUEUED','CANCEL_REQUESTED') and time.monotonic()<until)
         time.sleep(45)
 
 def idle(api):
     for k in api.kernels_list(mine=True, sort_by='dateRun', page_size=30):
         if k.ref.startswith('mathewzhou/'):
-            check(api.kernels_status(k.ref).status.name in ('COMPLETE','ERROR','CANCELLED'))
-    check(api.kernels_status(PREVIOUS).status.name in ('COMPLETE','ERROR','CANCELLED'))
+            check(api.kernels_status(k.ref).status.name in ('COMPLETE','ERROR','CANCEL_ACKNOWLEDGED'))
+    check(api.kernels_status(PREVIOUS).status.name in ('COMPLETE','ERROR','CANCEL_ACKNOWLEDGED'))
 
 def verify(out,base,pin,keys):
     done={}
@@ -215,13 +215,14 @@ def start():
     src,out=connect(),connect(output=True)
     keys=ls(out,base)
     if mode=='formal':
-        check(keys<=set(['plan']))
+        check(not keys and not ls(out,'private-bench/met23-p1-d16/'))
         wait_for_slot(api)
         idle(api)
         index=json.loads(get(out,ROOT+INDEX+'.json',INDEX))
         check(index['weights']==WEIGHTS and not index['off_grid'] and not index['prior_differences'] and index['visits']==VIS)
         if 'plan' not in keys:save(out,base+'plan',plan)
         check(get(out,base+'plan',pin)==plan and ls(out,base)=={'plan'})
+        check(not any(k.ref.startswith('mathewzhou/met23-p1-d16-') for k in api.kernels_list(mine=True,sort_by='dateRun',page_size=30)))
         launch(api,src,out,base,pin,1,stem,{},32400,index)
         return
     check(mode=='collect' and get(out,base+'plan',pin)==plan)
@@ -229,7 +230,7 @@ def start():
     check(claim['plan']==pin and claim['code']==os.environ['NOVO_SOURCE_SHA'] and claim['seconds']==32400)
     slug='mathewzhou/'+stem+'-batch'
     state=provider(api,slug,True)
-    if state not in ('COMPLETE','ERROR','CANCELLED'):return
+    if state not in ('COMPLETE','ERROR','CANCEL_ACKNOWLEDGED'):return
     logs=api.kernels_logs(slug+'/1')
     done=verify(out,base,pin,keys)
     check(state=='COMPLETE' and 'native' in done and 'D16_DEVICE T4 2' in logs and 'P1_PROGRESS start16 '+pin in logs)
