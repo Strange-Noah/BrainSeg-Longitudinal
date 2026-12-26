@@ -231,7 +231,7 @@
   },
   "met23-p1-d16": {
     "branch": "model/longitudinal-tracking",
-    "source_sha": "63e6c544550c1fb7d39904918dfe02fc353119e8",
+    "source_sha": "570c3918c812c10cbe05b03dee8bf24a081e3059",
     "authorized_actor": "Strange-Noah",
     "entrypoint": "experiments.met23_p0.d16_long",
     "dataset": "",
