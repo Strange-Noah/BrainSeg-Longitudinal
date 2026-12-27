@@ -63,6 +63,22 @@ class RoutingTests(unittest.TestCase):
                 with self.assertRaises(PermissionError):
                     self.call(name=name, **override)
 
+    def test_d18_formal_pair(self):
+        name = 'met23-p1-d18'
+        with patch('cloud.resolve_workstream.subprocess.run'):
+            for mode in ('formal', 'collect'):
+                r = self.call(name=name, mode=mode)
+                self.assertEqual(r['entrypoint'], 'experiments.met23_p0.d18_continue')
+                self.assertEqual(r['source_sha'], self.policy[name]['source_sha'])
+            self.assertTrue(self.policy[name]['formal_enabled'])
+            self.assertFalse(self.policy[name]['auto_recover'])
+            for override in (dict(mode='validate'), dict(mode='benchmark'), dict(mode='recover'), dict(mode='prepare'),
+                             dict(cpu=True), dict(actor='other'), dict(source='1'*40),
+                             dict(event='schedule'), dict(kernel='other'), dict(dataset='other'),
+                             dict(ref='refs/heads/other')):
+                with self.assertRaises(PermissionError):
+                    self.call(name=name, **override)
+
     def test_d17_formal_pair(self):
         name = 'met23-p1-d17'
         with patch('cloud.resolve_workstream.subprocess.run'):
