@@ -20,6 +20,10 @@ def route(name, source, actor, ref, event, mode='', dataset='', kernel='', cpu=F
         if (cpu or event != 'workflow_dispatch' or mode not in ('validate', 'benchmark', 'collect')
                 or source or dataset or kernel):
             raise PermissionError('Bounded two-device pilot only')
+    if name == 'met23-p1-d17':
+        if (cpu or event != 'workflow_dispatch' or mode not in ('formal', 'collect')
+                or source or dataset or kernel):
+            raise PermissionError('D17 fixed pair continuation only')
     if name == 'met23-p1-d16':
         if (cpu or event != 'workflow_dispatch' or mode != 'collect'
                 or source or dataset or kernel):
