@@ -225,6 +225,27 @@ class RoutingTests(unittest.TestCase):
     def test_cpu_invalid_sha_refused(self):
         with self.assertRaises(PermissionError):self.call(cpu=True,source='main')
 
+    def test_read19_lease_only(self):
+        args = ('met23-p1-read19','','Strange-Noah','refs/heads/main')
+        for event, mode in [('schedule','prepare'),('workflow_dispatch','formal'),
+                            ('workflow_dispatch','collect'),('workflow_dispatch','recover'),
+                            ('workflow_dispatch','benchmark'),('workflow_dispatch','validate')]:
+            with self.assertRaises(PermissionError):
+                route(*args,event,mode)
+        for kw in [dict(cpu=True),dict(dataset='other'),dict(kernel='other')]:
+            with self.assertRaises(PermissionError):
+                route(*args,'workflow_dispatch','prepare',**kw)
+        for i in (1,2,3):
+            bad = list(args)
+            bad[i] = 'other'
+            with self.assertRaises(PermissionError):
+                route(*bad,'workflow_dispatch','prepare')
+        with patch('cloud.resolve_workstream.subprocess.run'):
+            r = route(*args,'workflow_dispatch','prepare')
+            self.assertEqual(r['source_sha'],'8e8abcbc939c67ef1f4c703016d0c7f26a46d150')
+            self.assertEqual(r['entrypoint'],'experiments.met23_p0.read19')
+            self.assertEqual((r['dataset'],r['kernel']),('',''))
+
     def test_input19_scope(self):
         args = ('met23-p1-input19','','Strange-Noah','refs/heads/main')
         for event, mode in [('schedule','prepare'),('workflow_dispatch','formal'),
