@@ -47,7 +47,7 @@ def submit(api,out,base,stem,pkg):
         left=(q.total_time_allowed-q.time_used-q.time_reserved).total_seconds()
         check(left>=10800)
         print('D19_FREE',int(left),flush=True)
-    idle(api)
+    idle(api, cpu_job=True)
     quota()
     with tempfile.TemporaryDirectory() as tmp:
         path=Path(tmp);data=path/'data';data.mkdir()
@@ -83,7 +83,7 @@ def submit(api,out,base,stem,pkg):
         (folder/'main.py').write_text(source)
         (folder/'kernel-metadata.json').write_bytes(dump(dict(id=kernel,title=stem.replace('-',' ')+' batch',code_file='main.py',
           language='python',kernel_type='script',is_private=True,enable_gpu=gpu,enable_internet=True,dataset_sources=[dataset],competition_sources=[],kernel_sources=[])))
-        idle(api)
+        idle(api, cpu_job=True)
         quota()
         check(not pkg['completed'] and ls(out,base)=={'plan','claim-1'})
         result=cli('kernels','push','-p',str(folder),'-t',str(seconds),*(['--accelerator','NvidiaTeslaT4'] if gpu else []))
@@ -153,7 +153,7 @@ def start():
         check(get(out,PREFIX+prior+'/plan',prior)==old)
         print('D19_PRIOR_PLAN_ONLY',prior,flush=True)
         api=KaggleApi();api.authenticate()
-        idle(api)
+        idle(api, cpu_job=True)
         check(not api.quota_view().gpu_quota.is_pay_to_scale_enabled)
         check(not any(k.ref.startswith('mathewzhou/met23-p1-table19-') for k in api.kernels_list(mine=True,search='met23-p1-table19')))
         save(out,base+'plan',plan)
