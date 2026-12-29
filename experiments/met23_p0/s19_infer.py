@@ -88,6 +88,17 @@ def verify(out,base,pin,keys):
     print('S19_VERIFIED',len(done),sha(dump(done)),flush=True)
     return done
 
+def lease_bytes(api, dataset):
+    with tempfile.TemporaryDirectory() as scratch:
+        api.dataset_download_file(dataset+'/1','lease.json',path=scratch,force=True,quiet=True)
+        candidate,=Path(scratch).iterdir()
+        if zipfile.is_zipfile(candidate):
+            with zipfile.ZipFile(candidate) as z:
+                if z.namelist()!=['lease.json']:
+                    raise ValueError('unexpected input members')
+                return z.read('lease.json')
+        return candidate.read_bytes()
+
 def submit(api,out,base,stem,pkg):
     check(pkg['role']=='sphere19' and pkg['attempt']==1 and pkg['seconds']==8400)
     gpu=True
@@ -122,16 +133,15 @@ def submit(api,out,base,stem,pkg):
         else:
             raise RuntimeError('input pending')
         check(len(items) == 1 and items[0].is_private and items[0].current_version_number == 1)
-        for _ in range(30):
+        for i in range(16):
             try:
-                api.dataset_download_files(dataset, path=tmp, force=True, quiet=True)
-                with zipfile.ZipFile(next(path.glob('*.zip'))) as archive:
-                    check(archive.namelist() == ['lease.json'] and archive.read('lease.json') == body)
+                received=lease_bytes(api,dataset)
                 break
-            except Exception:
+            except Exception as ex:
+                if i==15:raise
                 time.sleep(5)
-        else:
-            raise RuntimeError('input readback')
+        check(received==body and sha(received)==digest)
+        print('D19_FILE_OK',len(received),digest,flush=True)
         folder=path/'job';folder.mkdir()
         source='EXPECTED='+repr(digest)+'\nPIN='+repr(pin)+'\n'
         source+=Path(__file__).with_name('device.py').read_text()+'\n'+Path(__file__).with_name('s19_worker.py').read_text()

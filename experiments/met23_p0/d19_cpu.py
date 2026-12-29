@@ -33,6 +33,17 @@ def authorize(e):
     return dict(PINNED,role='table19',code=e['NOVO_SOURCE_SHA'],index=INDEX,scratch=SCR,maps=MP,
                 image=IMAGE['cpu'],gpu=False,phase='P1.1',seed=20261223,reserve=10800,task='met23-p0-20261223T193006-031c45')
 
+def lease_bytes(api, dataset):
+    with tempfile.TemporaryDirectory() as scratch:
+        api.dataset_download_file(dataset+'/1','lease.json',path=scratch,force=True,quiet=True)
+        candidate,=Path(scratch).iterdir()
+        if zipfile.is_zipfile(candidate):
+            with zipfile.ZipFile(candidate) as z:
+                if z.namelist()!=['lease.json']:
+                    raise ValueError('unexpected input members')
+                return z.read('lease.json')
+        return candidate.read_bytes()
+
 def submit(api,out,base,stem,pkg):
     check(pkg['role']=='table19' and pkg['attempt']==1 and pkg['seconds']==7200)
     gpu=False
@@ -67,16 +78,15 @@ def submit(api,out,base,stem,pkg):
         else:
             raise RuntimeError('input pending')
         check(len(items) == 1 and items[0].is_private and items[0].current_version_number == 1)
-        for _ in range(30):
+        for i in range(16):
             try:
-                api.dataset_download_files(dataset, path=tmp, force=True, quiet=True)
-                with zipfile.ZipFile(next(path.glob('*.zip'))) as archive:
-                    check(archive.namelist() == ['lease.json'] and archive.read('lease.json') == body)
+                received=lease_bytes(api,dataset)
                 break
-            except Exception:
+            except Exception as ex:
+                if i==15:raise
                 time.sleep(5)
-        else:
-            raise RuntimeError('input readback')
+        check(received==body and sha(received)==digest)
+        print('D19_FILE_OK',len(received),digest,flush=True)
         folder=path/'job';folder.mkdir()
         source='EXPECTED='+repr(digest)+'\nPIN='+repr(pin)+'\n'
         source+=Path(__file__).with_name('device.py').read_text()+'\n'+Path(__file__).with_name('d19_worker.py').read_text()
@@ -148,7 +158,15 @@ def start():
     out=connect(output=True)
     if os.environ['MODE']=='formal':
         prior='34c06c12ad1bf2c89e8d9779b5c3ed18ed6ad27db372fccba3202cd5ddd4fba8'
-        check(ls(out,PREFIX)=={prior+'/plan'} and prior!=pin)
+        failed='3ecc7aceab2b30480cc457a63d9c00f181e18628c3b27dbe1e72af3b04d69769'
+        check(pin not in (failed,prior))
+        check(ls(out,PREFIX)=={prior+'/plan',failed+'/plan',failed+'/claim-1'})
+        previous=dump(authorize(dict(os.environ,NOVO_SOURCE_SHA='3b1b6248d1afbb8b338bbdaf6e3b66aedd64a071')))
+        check(get(out,PREFIX+failed+'/plan',failed)==previous)
+        abandoned=json.loads(read(out,PREFIX+failed+'/claim-1',2048))
+        check(abandoned==dict(run='52436917317',plan=failed,code='3b1b6248d1afbb8b338bbdaf6e3b66aedd64a071',
+             grant='446b26541394e9c91e4c309df853303fbb4c0a9b8651643484c5016154faa789',seconds=7200,expires=1798549042))
+        print('D19_UNSTARTED_VERIFIED',failed,flush=True)
         old=dump(authorize(dict(os.environ,NOVO_SOURCE_SHA='119cdf2e18964a8370857ed40eb4f31bfb7991ef')))
         check(get(out,PREFIX+prior+'/plan',prior)==old)
         print('D19_PRIOR_PLAN_ONLY',prior,flush=True)
