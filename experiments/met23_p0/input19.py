@@ -52,6 +52,15 @@ def run():
     api.authenticate()
     src=connect()
     out=connect(output=True)
+    # Atomically consume the single publication for both plans before any upload.
+    # save() uses If-None-Match "*" and reads the exact receipt back.
+    marker=ROOT+'publication/'+sha(dump([GPU,CPU]))
+    for pin in (GPU,CPU):
+        check(not ls(out,ROOT+pin+'/'))
+        p=json.loads(get(src,ROOT+pin+'/plan',pin))
+        ds='mathewzhou/'+a.stem(p,pin)+'-inputs'
+        check(not any(v.ref==ds for v in api.dataset_list(mine=True,search=a.stem(p,pin))))
+    a.save(out,marker,dump(dict(plans=[GPU,CPU],source=e['NOVO_SOURCE_SHA'],run=e['GITHUB_RUN_ID'])))
     failed=False
     for pin in (GPU,CPU):
         try:materialize(api,src,out,pin)
