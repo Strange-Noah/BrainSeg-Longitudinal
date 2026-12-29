@@ -261,7 +261,7 @@
   },
   "met23-p1-table19": {
     "branch": "model/longitudinal-tracking",
-    "source_sha": "09ed2f1b570e3eba5384b0e2cae6de67f950173a",
+    "source_sha": "3b1b6248d1afbb8b338bbdaf6e3b66aedd64a071",
     "authorized_actor": "Strange-Noah",
     "entrypoint": "experiments.met23_p0.d19_cpu",
     "dataset": "",
@@ -271,7 +271,7 @@
   },
   "met23-p1-sphere19": {
     "branch": "model/longitudinal-tracking",
-    "source_sha": "09ed2f1b570e3eba5384b0e2cae6de67f950173a",
+    "source_sha": "3b1b6248d1afbb8b338bbdaf6e3b66aedd64a071",
     "authorized_actor": "Strange-Noah",
     "entrypoint": "experiments.met23_p0.s19_infer",
     "dataset": "",
