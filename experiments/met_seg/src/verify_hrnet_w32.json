@@ -1,0 +1,96 @@
+{
+  "status": "passed",
+  "verified_utc": "2026-11-19T05:09:10.219014+00:00",
+  "checkpoint": {
+    "path": "checkpoints\\2d_model.pth",
+    "bytes": 119337875,
+    "sha256": "b88691d42fe410eeb900a93235ce6b39588739af3adfc704dde7f8bb132e7508",
+    "layout": "state_dict entry"
+  },
+  "source": {
+    "repository": "https://github.com/JonOttesen/Met-Seg",
+    "commit": "59e9fad69a8a250c682b0dcb8d390714fb7982a1",
+    "compatibility_patch": "hrnet2d_runtime.patch"
+  },
+  "model": {
+    "configuration": "Met-Seg HRNet-W32 with checkpoint-matching attention disabled",
+    "attention_ratio": null,
+    "activation": "SiLU",
+    "normalization": "batch_norm",
+    "scale_factor": 2.0,
+    "script_ratio_default_audit": {
+      "ratio": 0.125,
+      "missing_state_count_including_bn_counters": 1080,
+      "all_missing_keys_are_optional_attention": true,
+      "unexpected_state_count": 0,
+      "shape_difference_count": 0
+    },
+    "checkpoint_records_attention_ratio": false,
+    "checkpoint_attention_ratio": null,
+    "input_channels": 20,
+    "output_channels": 1,
+    "state_tensors": 1862,
+    "stem_weight_shape": [
+      64,
+      20,
+      3,
+      3
+    ],
+    "strict_load": true,
+    "weights_only": true,
+    "missing_keys": [],
+    "unexpected_keys": []
+  },
+  "runtime": {
+    "python_executable": "D:\\conda_envs\\gpu312\\python.exe",
+    "python": "3.12.14",
+    "pytorch": "2.11.0+cu128",
+    "numpy": "2.5.2",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "device": "cuda:0"
+  },
+  "forward": {
+    "input_kind": "synthetic normal tensor",
+    "random_seed": 42,
+    "input_shape": [
+      1,
+      20,
+      176,
+      176
+    ],
+    "input_dtype": "torch.float32",
+    "logits_shape": [
+      1,
+      1,
+      176,
+      176
+    ],
+    "logits_dtype": "torch.float32",
+    "auxiliary_shapes": [
+      [
+        1,
+        1,
+        176,
+        176
+      ],
+      [
+        1,
+        1,
+        176,
+        176
+      ],
+      [
+        1,
+        1,
+        176,
+        176
+      ]
+    ],
+    "all_outputs_finite": true,
+    "logit_min": -20.99462127685547,
+    "logit_max": -6.826497554779053,
+    "elapsed_seconds_including_first_forward_setup": 1.6673940000182483,
+    "torch_peak_allocated_bytes": 377475584
+  }
+}

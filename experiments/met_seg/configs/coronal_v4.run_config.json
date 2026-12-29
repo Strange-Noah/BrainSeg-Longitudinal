@@ -1,0 +1,167 @@
+{
+  "dataset": "UCSD-BMETS-Longitudinal v1 (TCIA DOI 10.7937/5ejb-9g94)",
+  "manifest_sha256": "040ec6c523d5beae43a30b64fede2bee226e1a08e8c14b2cca8043b01b9c39f4",
+  "split_sha256": "57f5af55141e16ecb0b85fdda63cc355175d9b35271126784eb22766698b36f0",
+  "local_sha256_manifest": "sha256_audit\\sha256_manifest.tsv",
+  "local_sha256_manifest_sha256": "9f9bb05ff01f99a48f9726b316d1be35b6d4cfd7778b9c17ae28f9f645831cf9",
+  "team_commit": "b7fd309102b338185d477f979f2b18753f3bd48f",
+  "metseg_commit": "59e9fad69a8a250c682b0dcb8d390714fb7982a1",
+  "compatibility_patch_sha256": "2d2220a22ad0eaa67917accbfd3937d58c52809a992128fc3d5ecebd0adda28a",
+  "code_sha256": {
+    "finetune_ucsd.py": "9c50bd2578f53324596e57438b5adee8ea60e0a94015f7b88635e39b213126ed",
+    "ucsd_bmets_metseg.py": "695ac6253e9836b79829e0e4a2e282918b6fe4e7c66a0f71f14854098eb24890",
+    "train_t2_smoke.py": "7d442f0140960eda01380ad47088e23adb7eb1e943498375df9053a0f137b813",
+    "verify_hrnet_w32.py": "ba38fa9687b24e1020f8a9f3172f913f395fd8d3533c465006d491922b97b91e",
+    "retrain_v2_finetuned.py": "47db3fcb5f31129db5edae0685c1ffcbc518c8387f612ac680d7a2cd3b9cea63",
+    "retrain_balanced_loss.py": "a24a76031a65c4bb1d7f3a271d499dbf9381967e23f5050b512a319bb84008f6",
+    "retrain_v3_combined.py": "d7adab675f6b31766321f08fa551267ea2540abfbf1572a60b3e71fe8c7d1eca",
+    "hessian_prior.py": "38aed6ff3410e7e0664f8a7f8c3a1c3cd3e4a5baed28d0c30d991054e6554169",
+    "finetune_from_anatomy.py": "cdb5d16fc1699d8c9da4a3612a5365ec442e707476bc54336d8cae090631f572",
+    "pretrain_anatomy.py": "1d7a623b1338b90430ff34341e62337b24c61a8b86ad4b09b419bd55f103c489",
+    "retrain_v4.py": "c9223ca006c14028a68fa47ab2858c20865532911a0f92372152fad619bc3e5a",
+    "gpu_throttle.py": "09db48e8a597e59d61c312e9b1ae20fc4e64d9952fca2701e4c7744780c60a3e",
+    "retrain_view.py": "ac7e4dc8d9a48785cb20b3714f44620c08b61dc0e2fdab7d0f9dfc1bbc09ce4d"
+  },
+  "initialization": {
+    "anatomy_pretrained_file": "<workspace>/outputs/met_seg/anatomy_pretrain_v1/epoch_15.pth",
+    "anatomy_pretrained_sha256": "aa52a2aabbcc78ba9fc8763825e22fe7a7f5c18104b747f341a525a8c3c6679c",
+    "shared_effective_state_sha256": "2abe077a11e5bd266b3c6f0a1684453b4e860b913c45353955c86a9a4006452d",
+    "binary_head": "original",
+    "new_stem_kernels": "20 extra input channels initialised to zero"
+  },
+  "training": {
+    "architecture": "Met-Seg HRNet-W32",
+    "attention_ratio": null,
+    "loss": "SymmetricBatchDiceLoss(smooth=1.0) + standard BCEWithLogitsLoss (1:1 unweighted)",
+    "seed": 42,
+    "epochs": 8,
+    "patches_per_visit": 32,
+    "crop_xy": [
+      224,
+      224
+    ],
+    "sampler": "50% instance-balanced ET; remainder 3/8 V2 hard negatives (L4/L1/L2/bright T1c), 3/8 vessel/dural hard negatives (T1c z>=1.0 and TUBE>=0.3, or 4.0 mm surface band outside FastSurfer labels; >= 3.0 mm from ET), 1/4 brain negatives",
+    "optimizer": "AdamW",
+    "batch_size": 8,
+    "weight_decay": 0.0002,
+    "adapted_stem_and_head_lr": 0.0002,
+    "backbone_lr": 5e-05,
+    "gradient_clip_l2": 5.0,
+    "batch_norm_running_stats": "frozen",
+    "deep_supervision": false,
+    "mixed_precision": "bfloat16, FP32 loss and optimizer",
+    "lr_schedule": "0.5-epoch linear warmup + Cosine decay to 2% LR",
+    "augmentation": "random 90deg rotations, H/V flips, per-modality intensity scale [0.9,1.1], Gaussian noise 0.05; intensity augmentation on MR channels only; prior dropout as above",
+    "final_tta4_evaluation": "not run in training; TTA4 logits from ensemble_views.py infer"
+  },
+  "preprocessing": {
+    "task": "enhancing",
+    "native_raw_positive_label": 3,
+    "team_modality_order": [
+      "T1",
+      "T1c",
+      "T2",
+      "FLAIR"
+    ],
+    "model_modality_order": [
+      "T2",
+      "T1c",
+      "T1",
+      "FLAIR"
+    ],
+    "slice_offsets": [
+      -2,
+      -1,
+      0,
+      1,
+      2
+    ],
+    "working_orientation": "LPS",
+    "working_spacing_mm": [
+      0.7,
+      0.7,
+      0.7
+    ],
+    "normalization": "per-visit and modality z-score over nonzero voxels",
+    "image_interpolation": "linear in physical space",
+    "training_target_interpolation": "nearest in physical space after seg == 3",
+    "validation_coverage": "every working axial slice and full XY FOV, with zero padding",
+    "probability_threshold": 0.5,
+    "threshold_source": "fixed before validation",
+    "postprocessing": "binary nearest-neighbor restoration to native T1c; no component filter"
+  },
+  "runtime": {
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "python": "3.12.14",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "nibabel": "5.5.0",
+    "numpy": "2.5.2",
+    "scipy": "1.18.1"
+  },
+  "cohorts": {
+    "train_patients": 210,
+    "train_visits": 746,
+    "validation_patients": 45,
+    "validation_visits": 159
+  },
+  "v3_inputs": {
+    "modalities": [
+      "T2",
+      "T1c",
+      "T1",
+      "FLAIR",
+      "TUBE",
+      "BLOB",
+      "PRIOR_T1c",
+      "PRIOR_ET"
+    ],
+    "channels": 40,
+    "shape_prior": "Hessian tube/blob (hessian_prior.py), sigmas [0.7, 1.4, 2.8] mm, max over scales, x3.0, zero outside brain",
+    "prior_visit": "immediately preceding exam of the same patient (exam number order); zeros for visit 1",
+    "prior_mask_training": "previous annotation (label 3), dropped p=0.5; whole prior dropped p=0.1",
+    "prior_mask_validation": "none"
+  },
+  "v4": {
+    "working_spacing_mm": [
+      0.7,
+      0.7,
+      0.7
+    ],
+    "slices": 5,
+    "channels": 40,
+    "epochs": 8,
+    "eval_epochs": [
+      4,
+      8
+    ],
+    "init": "anatomy",
+    "stem_init": "5-slice kernels on the central slices of each channel, other kernels zero",
+    "gpu_limiter": "sleeps only (gpu_throttle.DutyController); computation unchanged",
+    "extra_axial_oversampling": {
+      "repeat_per_epoch": 1,
+      "scans": {
+        "count": 29,
+        "sha256_of_sorted_newline_joined": "332893c84acb8db90a31d539afbd2afd7019a63b6f4edc08b9fb91b5451853de"
+      },
+      "rule": "stratified_analysis.py rule on training labels only (>= 90% of label-3 voxels within 3 mm of the brain-mask surface and no label 2)",
+      "source": "<workspace>/outputs/met_seg/diagnostics_v4/extra_axial_train.json",
+      "source_sha256": "2aea594e8866ccc32e28d1bbde734fff55f9ebcd3cfd5734ce1ae8a136d9de9e",
+      "visits_per_epoch": 746
+    }
+  },
+  "view": {
+    "view": "coronal",
+    "transpose_from_axial_zxy": [
+      2,
+      0,
+      1
+    ],
+    "note": "volume built on the axial working grid, transposed so the 2.5D window slides along the view's slice axis; predictions transposed back before resampling to native"
+  },
+  "_shared_note": {
+    "source_file": "v4_z070_s5_e8_anatomy_coronal/run_config.json",
+    "source_sha256": "19deeeab3148f8564ecf32d2335e047fd77f0a56c97c27949f1ce23c8409982f",
+    "sanitised": "absolute local paths replaced by <workspace>/; otherwise verbatim"
+  }
+}

@@ -1,0 +1,6 @@
+# Versions used for the reported results (Python 3.12.14). Install PyTorch first, with the CUDA build for your GPU,
+# from https://pytorch.org (used: torch 2.11.0+cu128). The GPU must support bfloat16 (Ampere or newer).
+nibabel==5.5.0
+numpy==2.5.2
+scipy==1.18.1
+scikit-learn==1.9.1
