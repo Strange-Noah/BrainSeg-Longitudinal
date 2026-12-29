@@ -1,4 +1,4 @@
-from .d16_long import idle
+from .d19_idle import idle
 from . import p1_dispatch as c
 from .p1_dispatch import dump,sha,check,get,read,ls,save,connect,INDEX,ROOT,WEIGHTS,RAW,VIS,ARCH,IMAGE
 from concurrent.futures import ThreadPoolExecutor

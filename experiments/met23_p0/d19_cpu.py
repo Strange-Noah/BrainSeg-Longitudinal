@@ -1,4 +1,4 @@
-from .d16_long import idle
+from .d19_idle import idle
 from . import p1_dispatch as c
 from .p1_dispatch import dump,sha,check,get,read,ls,save,connect,INDEX,ROOT,WEIGHTS,RAW,VIS,ARCH,IMAGE
 from concurrent.futures import ThreadPoolExecutor
@@ -147,7 +147,11 @@ def start():
     print('D19_PLAN',pin,PACKAGE,flush=True)
     out=connect(output=True)
     if os.environ['MODE']=='formal':
-        check(not ls(out,PREFIX))
+        prior='34c06c12ad1bf2c89e8d9779b5c3ed18ed6ad27db372fccba3202cd5ddd4fba8'
+        check(ls(out,PREFIX)=={prior+'/plan'} and prior!=pin)
+        old=dump(authorize(dict(os.environ,NOVO_SOURCE_SHA='119cdf2e18964a8370857ed40eb4f31bfb7991ef')))
+        check(get(out,PREFIX+prior+'/plan',prior)==old)
+        print('D19_PRIOR_PLAN_ONLY',prior,flush=True)
         api=KaggleApi();api.authenticate()
         idle(api)
         check(not api.quota_view().gpu_quota.is_pay_to_scale_enabled)
