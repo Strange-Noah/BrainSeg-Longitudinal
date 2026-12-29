@@ -195,6 +195,9 @@ def start():
     session=json.loads(read(out,base+'session',2048))
     check(session['plan']==pin and session['devices']==0 and session['lease']==claim['grant'])
     print('R19_CLAIM',claim['run'],claim['grant'],flush=True)
+    verify_response(out,base,pin)
+
+def verify_response(out,base,pin):
     keys=ls(out,base)
     done=c.audit(out,base,pin,NAMES,keys,CODE)
     print('R19_VERIFIED',len(done),sha(dump(done)),flush=True)
@@ -211,6 +214,7 @@ def start():
         check(row['n']==len(case['supports']) and row['bytes']==done['response-'+str(i)]['n'])
         check(all(0<=row[k]<=row['n'] for k in ('rescued','truncated','padding')))
     print('R19_COMPLETE',pin,done['final']['sha'],sha(dump(done)),flush=True)
+    return done
 
 if __name__=='__main__':
     try:start()

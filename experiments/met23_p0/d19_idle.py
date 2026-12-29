@@ -42,7 +42,7 @@ def compatible(api, ref, cpu_job):
         check(m.enable_gpu and m.machine_shape == 'NvidiaTeslaT4')
     else:
         check((ref == TABLE and int(m.id) == 155910390) or
-              re.fullmatch(r'mathewzhou/met23-p1-response19-[a-f0-9]{10}-r1-batch',ref))
+              re.fullmatch(r'mathewzhou/met23-p1-(?:response19|br19)-[a-f0-9]{10}-r1-batch',ref))
         check(not m.enable_gpu and m.machine_shape.lower() in ('none', '', 'cpu'))
 
 def idle(api, *, cpu_job=False):

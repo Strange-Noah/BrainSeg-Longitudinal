@@ -36,9 +36,9 @@ def authorize(e):
     return dict(PINNED,role='sphere19',code=e['NOVO_SOURCE_SHA'],index=INDEX,indices=INDICES,parent=PARENT,
                 final=FINAL,training=False,image=IMAGE['gpu'],phase='P1.1',reserve=10800,task='met23-p0-20261223T193006-031c45')
 
-def block_count(index,tag):
+def block_count(index,tag,names=NAMES):
     import math
-    check(tag in NAMES)
+    check(tag in names)
     a,i=tag.split('-')
     g=index['grid'][index['test'][int(i)]]
     n=1
@@ -48,7 +48,7 @@ def block_count(index,tag):
         n*=math.ceil((g['shape'][axis]-1)*scale/spacing)+2
     return (n*(16 if a=='S0' else 20)+CHUNK-1)//CHUNK
 
-def verify(out,base,pin,keys):
+def verify(out,base,pin,keys,names=NAMES):
     import zlib,numpy as np
     index=json.loads(get(out,ROOT+INDEX+'.json',INDEX))
     def one(tag):
@@ -68,7 +68,7 @@ def verify(out,base,pin,keys):
             mat=np.eye(4);mat[:3,:3]=np.diag(step)[::-1]
             check(v['shape']==[4 if a=='S0' else 5,*shape.tolist()] and np.allclose(v['grid'],aff@mat,rtol=0,atol=1e-7))
             check(np.allclose(v['aff'],aff,rtol=0,atol=1e-7))
-            check(v['n']==int(np.prod(v['shape']))*4 and len(v['parts'])==(v['n']+CHUNK-1)//CHUNK<=block_count(index,tag))
+            check(v['n']==int(np.prod(v['shape']))*4 and len(v['parts'])==(v['n']+CHUNK-1)//CHUNK<=block_count(index,tag,names))
             total=hashlib.sha256();n=0
             for j,(h,size,unpacked) in enumerate(v['parts']):
                 block=get(out,base+tag+'.block'+str(j),h,CHUNK+65536)
@@ -82,9 +82,9 @@ def verify(out,base,pin,keys):
             check(total.hexdigest()==v['sha'] and n==v['n'])
         return tag,rec
     with ThreadPoolExecutor(8) as pool:
-        done=dict(pool.map(one,sorted(k for k in NAMES|{'final'} if k+'.json' in keys)))
+        done=dict(pool.map(one,sorted(k for k in names|{'final'} if k+'.json' in keys)))
     if 'final' in done:
-        check(set(done)==NAMES|{'final'} and sha(dump({k:done[k]['sha'] for k in NAMES}))==done['final']['sha'])
+        check(set(done)==names|{'final'} and sha(dump({k:done[k]['sha'] for k in names}))==done['final']['sha'])
     print('S19_VERIFIED',len(done),sha(dump(done)),flush=True)
     return done
 
@@ -155,7 +155,8 @@ def submit(api,out,base,stem,pkg):
         check(re.search(r'version\s+1\b',result,re.I))
         print('S19_SUBMITTED',pin,kernel,1,int(items[0].id),digest,len(grants),pkg['expires'],flush=True)
 
-def launch(api,src,out,base,pin,attempt,stem,done,seconds):
+def launch(api,src,out,base,pin,attempt,stem,done,seconds,*,arms=ARMS,indices=INDICES,publish=submit):
+    names={a+'-'+str(i) for a in arms for i in indices}
     index=json.loads(get(out,ROOT+INDEX+'.json',INDEX))
     check(not index['off_grid'] and not index['prior_differences'] and index['visits']==VIS)
     g=index['groups']
@@ -183,7 +184,7 @@ def launch(api,src,out,base,pin,attempt,stem,done,seconds):
     vk=RAW+'manifests/'+VIS+'/visits.jsonl'
     add('visits',src,vk,VIS)
     add('final',out,prior+'final',FINAL)
-    for a in ARMS:
+    for a in arms:
         k=a+'-7500';h=final[a]['sha']
         rec=json.loads(read(out,prior+k+'.json',2048))
         check(rec['plan']==PARENT and rec['source']==TRAIN and rec['name']==k and rec['sha']==h)
@@ -194,7 +195,7 @@ def launch(api,src,out,base,pin,attempt,stem,done,seconds):
         for j,d in enumerate(meta['parts']):add(k+'-'+str(j),out,prior+k+'.block'+str(j),d)
     by={v['exam_id']:v for v in map(json.loads,get(src,vk,VIS).splitlines()) if v['exam_id'] in set(test)}
     check(len(by)==140 and {v['patient_id'] for v in by.values()}==set(g['f0']))
-    need={test[i] for i in INDICES}
+    need={test[i] for i in indices}
     need|={index['history'][e] for e in list(need) if index['history'][e] is not None}
     check(need<=set(by))
     paths={v['modalities'][k] for v in by.values() if v['exam_id'] in need for k in ('t1n','t1c','t2','t2f')}
@@ -204,16 +205,16 @@ def launch(api,src,out,base,pin,attempt,stem,done,seconds):
     with ThreadPoolExecutor(12) as pool:list(pool.map(grant,sorted(paths)))
     def obj(k):return dict(get=sign(out,k),put=sign(out,k,True))
     outputs={}
-    for tag in (NAMES|{'final'})-set(done):
+    for tag in (names|{'final'})-set(done):
         k=base+tag
         rec=obj(k)
         rec.update(receipt=sign(out,k+'.json',True),proof=sign(out,k+'.json'))
-        if tag!='final':rec['blocks']=[obj(k+'.block'+str(i)) for i in range(block_count(index,tag))]
+        if tag!='final':rec['blocks']=[obj(k+'.block'+str(i)) for i in range(block_count(index,tag,names))]
         outputs[tag]=rec
-    pkg=dict(plan=pin,role='sphere19',session=obj(base+'session'),indices=INDICES,formal=False,attempt=attempt,parent=PARENT,source=CODE,inputs=inputs,outputs=outputs,
+    pkg=dict(plan=pin,role='sphere19',session=obj(base+'session'),indices=indices,formal=False,attempt=attempt,parent=PARENT,source=CODE,inputs=inputs,outputs=outputs,
              completed=done,expires=int(time.time())+ttl,seconds=seconds,bundle=PACKAGE,
              bundle_url=sign(src,'private-bench/bundles/'+PACKAGE+'.tar'))
-    submit(api,out,base,stem,pkg)
+    publish(api,out,base,stem,pkg)
 
 def start():
     from kaggle.api.kaggle_api_extended import KaggleApi
