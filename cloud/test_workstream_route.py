@@ -225,6 +225,17 @@ class RoutingTests(unittest.TestCase):
     def test_cpu_invalid_sha_refused(self):
         with self.assertRaises(PermissionError):self.call(cpu=True,source='main')
 
+    def test_input19_scope(self):
+        args = ('met23-p1-input19','','Strange-Noah','refs/heads/main')
+        for event, mode in [('schedule','prepare'),('workflow_dispatch','formal'),
+                            ('workflow_dispatch','collect'),('workflow_dispatch','recover')]:
+            with self.assertRaises(PermissionError):
+                route(*args,event,mode)
+        with patch('cloud.resolve_workstream.subprocess.run'):
+            r = route(*args,'workflow_dispatch','prepare')
+            self.assertEqual(r['entrypoint'],'experiments.met23_p0.input19')
+            self.assertEqual((r['dataset'],r['kernel']),('',''))
+
     def test_auto19(self):
         for event in ('schedule','workflow_dispatch'):
             for mode in ('recover','formal','validate'):

@@ -12,6 +12,9 @@ def route(name, source, actor, ref, event, mode='', dataset='', kernel='', cpu=F
     if ref != 'refs/heads/main':
         raise PermissionError('Credential-bearing dispatch must originate on main')
     registry = json.loads(Path('cloud/workstreams.json').read_text())
+    if name == 'met23-p1-input19':
+        if (cpu or event != 'workflow_dispatch' or mode != 'prepare' or source or dataset or kernel):
+            raise PermissionError('D19 fixed private input publication only')
     if name == 'met23-p1-auto19':
         raise PermissionError('D19 scheduler retired by owner')
     if name == 'met23-p0-d14':
