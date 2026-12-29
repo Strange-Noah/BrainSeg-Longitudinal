@@ -226,21 +226,10 @@ class RoutingTests(unittest.TestCase):
         with self.assertRaises(PermissionError):self.call(cpu=True,source='main')
 
     def test_auto19(self):
-        name='met23-p1-auto19'
-        actor='Strange-Noah'
-        ref='refs/heads/main'
-        with patch('subprocess.run') as call:
-            for event,mode in [('schedule','recover'),('workflow_dispatch','formal'),('workflow_dispatch','validate')]:
-                result=route(name,'',actor,ref,event,mode)
-                self.assertEqual(result['entrypoint'],'experiments.met23_p0.auto19')
-                self.assertEqual(result['source_sha'],self.policy[name]['source_sha'])
-                self.assertEqual(result['approved_ref'],'origin/model/longitudinal-tracking')
-            for event,mode,kw in [('schedule','formal',{}),('schedule','validate',{}),('push','recover',{}),
-                    ('workflow_dispatch','prepare',{}),('workflow_dispatch','formal',{'cpu':True}),
-                    ('schedule','recover',{'dataset':'other'}),('schedule','recover',{'kernel':'other'})]:
-                with self.assertRaises(PermissionError):route(name,'',actor,ref,event,mode,**kw)
-            for source,user,branch in [('a'*40,actor,ref),('','other',ref),('',actor,'refs/heads/other')]:
-                with self.assertRaises(PermissionError):route(name,source,user,branch,'schedule','recover')
+        for event in ('schedule','workflow_dispatch'):
+            for mode in ('recover','formal','validate'):
+                with self.assertRaises(PermissionError):
+                    route('met23-p1-auto19','','Strange-Noah','refs/heads/main',event,mode)
 
     def test_workflow_order_and_secret_boundary(self):
         import yaml

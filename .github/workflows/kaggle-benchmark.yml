@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        workstream: ${{ fromJSON(github.event_name == 'schedule' && '["unet25d","lesionlocator","lesionlocator-decision-gpu","met23-p1-auto19"]' || format('["{0}"]', inputs.workstream)) }}
+        workstream: ${{ fromJSON(github.event_name == 'schedule' && '["unet25d","lesionlocator","lesionlocator-decision-gpu"]' || format('["{0}"]', inputs.workstream)) }}
     concurrency:
       group: ${{ matrix.workstream == 'met23-p1-auto19' && 'novo-private-kaggle-met23-auto19' || matrix.workstream == 'lesionlocator-decision-gpu' && 'novo-private-kaggle-lesionlocator-decision' || matrix.workstream == 'lesionlocator' && 'novo-private-kaggle-lesionlocator' || 'novo-private-kaggle-bridge' }}
       cancel-in-progress: false

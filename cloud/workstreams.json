@@ -296,7 +296,7 @@
     "entrypoint": "experiments.met23_p0.auto19",
     "dataset": "",
     "kernel": "",
-    "auto_recover": true,
-    "formal_enabled": true
+    "auto_recover": false,
+    "formal_enabled": false
   }
 }
