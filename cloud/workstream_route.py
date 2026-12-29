@@ -24,6 +24,10 @@ def route(name, source, actor, ref, event, mode='', dataset='', kernel='', cpu=F
         if (cpu or event != 'workflow_dispatch' or mode not in ('formal', 'collect')
                 or source or dataset or kernel):
             raise PermissionError('D19 fixed CPU baselines only')
+    if name == 'met23-p1-response19':
+        if (cpu or event != 'workflow_dispatch' or mode not in ('prepare', 'collect')
+                or source or dataset or kernel):
+            raise PermissionError('D19 frozen CPU response crops only')
     if name == 'met23-p1-sphere19':
         if (cpu or event != 'workflow_dispatch' or mode not in ('prepare', 'collect')
                 or source or dataset or kernel):
